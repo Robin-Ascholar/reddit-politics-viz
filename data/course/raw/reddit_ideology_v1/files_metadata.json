@@ -1,0 +1,137 @@
+[
+  {
+    "folder": {
+      "id": "bd784f6d-c80d-45d3-840d-a669ac14dc2e",
+      "name": "All articles",
+      "created_date": "2023-09-20T17:46:13.214"
+    },
+    "files": [
+      {
+        "filename": "Conservative.json",
+        "id": "c5b94416-c481-4fa8-b045-99a4edfeed34",
+        "folder_id": "bd784f6d-c80d-45d3-840d-a669ac14dc2e",
+        "content_details": {
+          "id": "d6bcd704-68a0-429a-86b8-dec66224f5de",
+          "sha256_hash": "4dbf2429c5965603b7189b87f9b9f8054a9fc6d42d16efe2ad084c780782cf78",
+          "content_type": "application/json",
+          "size": 1532378358,
+          "created_date": "2023-09-20T17:48:17.479Z",
+          "download_url": "https://data.mendeley.com/public-files/datasets/2tdr9sjd83/files/c5b94416-c481-4fa8-b045-99a4edfeed34/file_downloaded",
+          "view_url": "https://data.mendeley.com/public-files/datasets/2tdr9sjd83/files/c5b94416-c481-4fa8-b045-99a4edfeed34/file_viewed",
+          "download_expiry_time": "2126-12-13T11:14:05.227334159Z"
+        },
+        "size": 1532378358,
+        "last_modified_date": "2023-09-20T17:48:17.479Z",
+        "status": "COMPLETED"
+      },
+      {
+        "filename": "Liberal.json",
+        "id": "acd02346-ebef-4edb-91f8-4cc4a356e910",
+        "folder_id": "bd784f6d-c80d-45d3-840d-a669ac14dc2e",
+        "content_details": {
+          "id": "73b55ca0-20bd-4311-aa48-3ea017c01780",
+          "sha256_hash": "eeb046b04c2a02250b5734e2dfb38d77553f435307a8e03230f149217e741f44",
+          "content_type": "application/json",
+          "size": 217882880,
+          "created_date": "2023-09-20T17:47:18.486Z",
+          "download_url": "https://data.mendeley.com/public-files/datasets/2tdr9sjd83/files/acd02346-ebef-4edb-91f8-4cc4a356e910/file_downloaded",
+          "view_url": "https://data.mendeley.com/public-files/datasets/2tdr9sjd83/files/acd02346-ebef-4edb-91f8-4cc4a356e910/file_viewed",
+          "download_expiry_time": "2126-12-13T11:14:05.227340439Z"
+        },
+        "size": 217882880,
+        "last_modified_date": "2023-09-20T17:47:18.486Z",
+        "status": "COMPLETED"
+      }
+    ]
+  },
+  {
+    "folder": {
+      "id": "1d8a4e4e-7787-4979-a89b-d9d0a56c180d",
+      "name": "Annotated articles",
+      "created_date": "2023-09-20T17:46:47.215"
+    },
+    "files": [
+      {
+        "filename": "Conservative.json",
+        "id": "3ad4c48d-6bc5-4586-85db-8fbe06e768b5",
+        "folder_id": "1d8a4e4e-7787-4979-a89b-d9d0a56c180d",
+        "content_details": {
+          "id": "0cb30508-3d53-4124-9403-eab012af1f68",
+          "sha256_hash": "2d80cd13d7666bdc566f6cac222e9db700a46c1114a28a8dc3f66301e0544f92",
+          "content_type": "application/json",
+          "size": 11776774,
+          "created_date": "2023-09-20T17:47:43.291Z",
+          "download_url": "https://data.mendeley.com/public-files/datasets/2tdr9sjd83/files/3ad4c48d-6bc5-4586-85db-8fbe06e768b5/file_downloaded",
+          "view_url": "https://data.mendeley.com/public-files/datasets/2tdr9sjd83/files/3ad4c48d-6bc5-4586-85db-8fbe06e768b5/file_viewed",
+          "download_expiry_time": "2126-12-13T11:14:05.826572981Z"
+        },
+        "size": 11776774,
+        "last_modified_date": "2023-09-20T17:47:43.291Z",
+        "status": "COMPLETED"
+      },
+      {
+        "filename": "Liberal.json",
+        "id": "d33a22bd-6e5c-4627-9e47-84c6bce77070",
+        "folder_id": "1d8a4e4e-7787-4979-a89b-d9d0a56c180d",
+        "content_details": {
+          "id": "c1cd2586-dbf3-4c15-b96e-df61d464b8a1",
+          "sha256_hash": "f0215c8091e0b338bea2fe78c63d0e71aabc0bedd5a4ecc17d8686de9d548d91",
+          "content_type": "application/json",
+          "size": 17583295,
+          "created_date": "2023-09-20T17:47:38.797Z",
+          "download_url": "https://data.mendeley.com/public-files/datasets/2tdr9sjd83/files/d33a22bd-6e5c-4627-9e47-84c6bce77070/file_downloaded",
+          "view_url": "https://data.mendeley.com/public-files/datasets/2tdr9sjd83/files/d33a22bd-6e5c-4627-9e47-84c6bce77070/file_viewed",
+          "download_expiry_time": "2126-12-13T11:14:05.826577091Z"
+        },
+        "size": 17583295,
+        "last_modified_date": "2023-09-20T17:47:38.797Z",
+        "status": "COMPLETED"
+      }
+    ]
+  },
+  {
+    "folder": {
+      "id": "f54afa12-612f-4d2d-910e-27e9a9843c7e",
+      "name": "Class balanced articles",
+      "created_date": "2023-09-20T17:46:29.933"
+    },
+    "files": [
+      {
+        "filename": "Conservative.json",
+        "id": "d21f079a-5f2a-44fe-adc5-f9cdd509fc1f",
+        "folder_id": "f54afa12-612f-4d2d-910e-27e9a9843c7e",
+        "content_details": {
+          "id": "30a4bae2-8757-450e-acec-cf1f9a7879b1",
+          "sha256_hash": "5173235e95c0312fbd65482316f24b4ec4ef48bf99713c53b35fa894ad81afd2",
+          "content_type": "application/json",
+          "size": 175420842,
+          "created_date": "2023-09-20T17:48:13.572Z",
+          "download_url": "https://data.mendeley.com/public-files/datasets/2tdr9sjd83/files/d21f079a-5f2a-44fe-adc5-f9cdd509fc1f/file_downloaded",
+          "view_url": "https://data.mendeley.com/public-files/datasets/2tdr9sjd83/files/d21f079a-5f2a-44fe-adc5-f9cdd509fc1f/file_viewed",
+          "download_expiry_time": "2126-12-13T11:14:06.428939658Z"
+        },
+        "size": 175420842,
+        "last_modified_date": "2023-09-20T17:48:13.572Z",
+        "status": "COMPLETED"
+      },
+      {
+        "filename": "Liberal.json",
+        "id": "eb1016b5-31b2-4825-bc06-c44ee0735efc",
+        "folder_id": "f54afa12-612f-4d2d-910e-27e9a9843c7e",
+        "content_details": {
+          "id": "401744d9-beb7-49cb-b060-e8a5ee9dca55",
+          "sha256_hash": "eeb046b04c2a02250b5734e2dfb38d77553f435307a8e03230f149217e741f44",
+          "content_type": "application/json",
+          "size": 217882880,
+          "created_date": "2023-09-20T17:48:16.719Z",
+          "download_url": "https://data.mendeley.com/public-files/datasets/2tdr9sjd83/files/eb1016b5-31b2-4825-bc06-c44ee0735efc/file_downloaded",
+          "view_url": "https://data.mendeley.com/public-files/datasets/2tdr9sjd83/files/eb1016b5-31b2-4825-bc06-c44ee0735efc/file_viewed",
+          "download_expiry_time": "2126-12-13T11:14:06.428943828Z"
+        },
+        "size": 217882880,
+        "last_modified_date": "2023-09-20T17:48:16.719Z",
+        "status": "COMPLETED"
+      }
+    ]
+  }
+]

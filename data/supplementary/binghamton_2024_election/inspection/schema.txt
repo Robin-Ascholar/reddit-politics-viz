@@ -1,0 +1,40 @@
+conversations: list<element: struct<content: string, metadata: struct<author: string, controversiality: int64, created_utc: int64, downvotes: int64, flair: string, is_submitter: bool, no_follow: bool, removed_by_category: string, score: int64, suggested_sort: string, title: string, total_awards_received: int64, upvote_ratio: double, upvotes: int64>, role: string>>
+  child 0, element: struct<content: string, metadata: struct<author: string, controversiality: int64, created_utc: int64, downvotes: int64, flair: string, is_submitter: bool, no_follow: bool, removed_by_category: string, score: int64, suggested_sort: string, title: string, total_awards_received: int64, upvote_ratio: double, upvotes: int64>, role: string>
+      child 0, content: string
+      child 1, metadata: struct<author: string, controversiality: int64, created_utc: int64, downvotes: int64, flair: string, is_submitter: bool, no_follow: bool, removed_by_category: string, score: int64, suggested_sort: string, title: string, total_awards_received: int64, upvote_ratio: double, upvotes: int64>
+          child 0, author: string
+          child 1, controversiality: int64
+          child 2, created_utc: int64
+          child 3, downvotes: int64
+          child 4, flair: string
+          child 5, is_submitter: bool
+          child 6, no_follow: bool
+          child 7, removed_by_category: string
+          child 8, score: int64
+          child 9, suggested_sort: string
+          child 10, title: string
+          child 11, total_awards_received: int64
+          child 12, upvote_ratio: double
+          child 13, upvotes: int64
+      child 2, role: string
+metadata: struct<controversiality: int64, normalized_controversiality: double, post: struct<author: string, created_utc: int64, downvotes: int64, flair: string, no_follow: bool, removed_by_category: string, score: int64, suggested_sort: string, title: string, total_awards_received: int64, upvote_ratio: double, upvotes: int64>, subreddit: struct<name: string, subscribers: int64>>
+  child 0, controversiality: int64
+  child 1, normalized_controversiality: double
+  child 2, post: struct<author: string, created_utc: int64, downvotes: int64, flair: string, no_follow: bool, removed_by_category: string, score: int64, suggested_sort: string, title: string, total_awards_received: int64, upvote_ratio: double, upvotes: int64>
+      child 0, author: string
+      child 1, created_utc: int64
+      child 2, downvotes: int64
+      child 3, flair: string
+      child 4, no_follow: bool
+      child 5, removed_by_category: string
+      child 6, score: int64
+      child 7, suggested_sort: string
+      child 8, title: string
+      child 9, total_awards_received: int64
+      child 10, upvote_ratio: double
+      child 11, upvotes: int64
+  child 3, subreddit: struct<name: string, subscribers: int64>
+      child 0, name: string
+      child 1, subscribers: int64
+-- schema metadata --
+huggingface: '{"info": {"features": {"conversations": [{"content": {"dtyp' + 1742

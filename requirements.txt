@@ -1,0 +1,4 @@
+# Parquet inspection/export; collection scripts otherwise use the standard library.
+# pyarrow 14 wheels use NumPy 1.x. Verified locally with Python 3.12.
+numpy>=1.24,<2
+pyarrow==14.0.2

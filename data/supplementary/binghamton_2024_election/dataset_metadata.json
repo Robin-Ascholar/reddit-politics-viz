@@ -1,0 +1,215 @@
+{
+  "_id": "674cfd8b1e1ca74a419b7d3f",
+  "id": "BinghamtonUniversity/2024-election-subreddit-threads-173k",
+  "author": "BinghamtonUniversity",
+  "sha": "c458be09f5c3bc8522a6ce2f5f41f2c302e7e75d",
+  "lastModified": "2024-12-04T17:38:26.000Z",
+  "private": false,
+  "gated": false,
+  "disabled": false,
+  "tags": [
+    "size_categories:100K<n<1M",
+    "format:parquet",
+    "modality:text",
+    "library:datasets",
+    "library:pandas",
+    "library:polars",
+    "library:mlcroissant",
+    "region:us"
+  ],
+  "description": "\n\t\n\t\t\n\t\n\t\n\t\tAbout\n\t\n\nThis dataset contains threads from 23 political subreddits from July 2024 - November 2024 (about a week after the US election).\nUse this dataset as a baseline for subsets pertaining to Reddit's opinion on the 2024 election. We recommend using each thread's metadata as guidance.\nE.g.,\n\nr/politics subset\ncontroversial comments subset\nhighly upvoted posts subset\nleftist/liberal threads subset\n\netc.\n\n\t\n\t\t\n\t\n\t\n\t\tSubreddits\n\t\n\nThese are the subreddits scraped. Each… See the full description on the dataset page: https://huggingface.co/datasets/BinghamtonUniversity/2024-election-subreddit-threads-173k.",
+  "downloads": 38,
+  "likes": 2,
+  "cardData": {
+    "configs": [
+      {
+        "config_name": "default",
+        "data_files": [
+          {
+            "split": "train",
+            "path": "data/train-*"
+          }
+        ]
+      }
+    ],
+    "dataset_info": {
+      "features": [
+        {
+          "name": "conversations",
+          "list": [
+            {
+              "name": "content",
+              "dtype": "string"
+            },
+            {
+              "name": "metadata",
+              "struct": [
+                {
+                  "name": "author",
+                  "dtype": "string"
+                },
+                {
+                  "name": "controversiality",
+                  "dtype": "int64"
+                },
+                {
+                  "name": "created_utc",
+                  "dtype": "int64"
+                },
+                {
+                  "name": "downvotes",
+                  "dtype": "int64"
+                },
+                {
+                  "name": "flair",
+                  "dtype": "string"
+                },
+                {
+                  "name": "is_submitter",
+                  "dtype": "bool"
+                },
+                {
+                  "name": "no_follow",
+                  "dtype": "bool"
+                },
+                {
+                  "name": "removed_by_category",
+                  "dtype": "string"
+                },
+                {
+                  "name": "score",
+                  "dtype": "int64"
+                },
+                {
+                  "name": "suggested_sort",
+                  "dtype": "string"
+                },
+                {
+                  "name": "title",
+                  "dtype": "string"
+                },
+                {
+                  "name": "total_awards_received",
+                  "dtype": "int64"
+                },
+                {
+                  "name": "upvote_ratio",
+                  "dtype": "float64"
+                },
+                {
+                  "name": "upvotes",
+                  "dtype": "int64"
+                }
+              ]
+            },
+            {
+              "name": "role",
+              "dtype": "string"
+            }
+          ]
+        },
+        {
+          "name": "metadata",
+          "struct": [
+            {
+              "name": "controversiality",
+              "dtype": "int64"
+            },
+            {
+              "name": "normalized_controversiality",
+              "dtype": "float64"
+            },
+            {
+              "name": "post",
+              "struct": [
+                {
+                  "name": "author",
+                  "dtype": "string"
+                },
+                {
+                  "name": "created_utc",
+                  "dtype": "int64"
+                },
+                {
+                  "name": "downvotes",
+                  "dtype": "int64"
+                },
+                {
+                  "name": "flair",
+                  "dtype": "string"
+                },
+                {
+                  "name": "no_follow",
+                  "dtype": "bool"
+                },
+                {
+                  "name": "removed_by_category",
+                  "dtype": "string"
+                },
+                {
+                  "name": "score",
+                  "dtype": "int64"
+                },
+                {
+                  "name": "suggested_sort",
+                  "dtype": "string"
+                },
+                {
+                  "name": "title",
+                  "dtype": "string"
+                },
+                {
+                  "name": "total_awards_received",
+                  "dtype": "int64"
+                },
+                {
+                  "name": "upvote_ratio",
+                  "dtype": "float64"
+                },
+                {
+                  "name": "upvotes",
+                  "dtype": "int64"
+                }
+              ]
+            },
+            {
+              "name": "subreddit",
+              "struct": [
+                {
+                  "name": "name",
+                  "dtype": "string"
+                },
+                {
+                  "name": "subscribers",
+                  "dtype": "int64"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "splits": [
+        {
+          "name": "train",
+          "num_bytes": 306220492,
+          "num_examples": 173713
+        }
+      ],
+      "download_size": 157899301,
+      "dataset_size": 306220492
+    }
+  },
+  "siblings": [
+    {
+      "rfilename": ".gitattributes"
+    },
+    {
+      "rfilename": "README.md"
+    },
+    {
+      "rfilename": "data/train-00000-of-00001.parquet"
+    }
+  ],
+  "createdAt": "2024-12-02T00:21:31.000Z",
+  "usedStorage": 275563157
+}

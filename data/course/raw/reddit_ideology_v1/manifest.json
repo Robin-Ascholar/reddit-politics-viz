@@ -1,0 +1,65 @@
+{
+  "dataset": "Reddit Ideology Database",
+  "version": 1,
+  "doi": "10.17632/2tdr9sjd83.1",
+  "source_url": "https://data.mendeley.com/datasets/2tdr9sjd83/1",
+  "retrieved_at_utc": "2026-12-13T11:17:52.667923+00:00",
+  "license": "CC BY 4.0",
+  "files": [
+    {
+      "path": "data/course/raw/reddit_ideology_v1/all_articles/Conservative.json",
+      "collection": "All articles",
+      "file_id": "c5b94416-c481-4fa8-b045-99a4edfeed34",
+      "bytes": 1532378358,
+      "sha256": "4dbf2429c5965603b7189b87f9b9f8054a9fc6d42d16efe2ad084c780782cf78",
+      "download_url": "https://data.mendeley.com/public-files/datasets/2tdr9sjd83/files/c5b94416-c481-4fa8-b045-99a4edfeed34/file_downloaded"
+    },
+    {
+      "path": "data/course/raw/reddit_ideology_v1/all_articles/Liberal.json",
+      "collection": "All articles",
+      "file_id": "acd02346-ebef-4edb-91f8-4cc4a356e910",
+      "bytes": 217882880,
+      "sha256": "eeb046b04c2a02250b5734e2dfb38d77553f435307a8e03230f149217e741f44",
+      "download_url": "https://data.mendeley.com/public-files/datasets/2tdr9sjd83/files/acd02346-ebef-4edb-91f8-4cc4a356e910/file_downloaded"
+    },
+    {
+      "path": "data/course/raw/reddit_ideology_v1/annotated/Conservative.json",
+      "collection": "Annotated articles",
+      "file_id": "3ad4c48d-6bc5-4586-85db-8fbe06e768b5",
+      "bytes": 11776774,
+      "sha256": "2d80cd13d7666bdc566f6cac222e9db700a46c1114a28a8dc3f66301e0544f92",
+      "download_url": "https://data.mendeley.com/public-files/datasets/2tdr9sjd83/files/3ad4c48d-6bc5-4586-85db-8fbe06e768b5/file_downloaded"
+    },
+    {
+      "path": "data/course/raw/reddit_ideology_v1/annotated/Liberal.json",
+      "collection": "Annotated articles",
+      "file_id": "d33a22bd-6e5c-4627-9e47-84c6bce77070",
+      "bytes": 17583295,
+      "sha256": "f0215c8091e0b338bea2fe78c63d0e71aabc0bedd5a4ecc17d8686de9d548d91",
+      "download_url": "https://data.mendeley.com/public-files/datasets/2tdr9sjd83/files/d33a22bd-6e5c-4627-9e47-84c6bce77070/file_downloaded"
+    },
+    {
+      "path": "data/course/raw/reddit_ideology_v1/class_balanced/Conservative.json",
+      "collection": "Class balanced articles",
+      "file_id": "d21f079a-5f2a-44fe-adc5-f9cdd509fc1f",
+      "bytes": 175420842,
+      "sha256": "5173235e95c0312fbd65482316f24b4ec4ef48bf99713c53b35fa894ad81afd2",
+      "download_url": "https://data.mendeley.com/public-files/datasets/2tdr9sjd83/files/d21f079a-5f2a-44fe-adc5-f9cdd509fc1f/file_downloaded"
+    },
+    {
+      "path": "data/course/raw/reddit_ideology_v1/class_balanced/Liberal.json",
+      "collection": "Class balanced articles",
+      "file_id": "eb1016b5-31b2-4825-bc06-c44ee0735efc",
+      "bytes": 217882880,
+      "sha256": "eeb046b04c2a02250b5734e2dfb38d77553f435307a8e03230f149217e741f44",
+      "download_url": "https://data.mendeley.com/public-files/datasets/2tdr9sjd83/files/eb1016b5-31b2-4825-bc06-c44ee0735efc/file_downloaded",
+      "identical_to": "data/course/raw/reddit_ideology_v1/all_articles/Liberal.json"
+    }
+  ],
+  "unique_download_bytes": 1955042149,
+  "all_checksums_verified": true,
+  "source_id": "course_reddit_ideology_v1",
+  "source_role": "course_primary",
+  "official_course_dataset": true,
+  "platform": "Reddit"
+}

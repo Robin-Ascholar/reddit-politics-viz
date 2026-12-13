@@ -1,0 +1,507 @@
+{
+  "source_url": "https://data.mendeley.com/datasets/2tdr9sjd83/1",
+  "version": 1,
+  "inspection_date": "2026-12-13",
+  "all_records_scanned": true,
+  "totals_by_collection_do_not_add": {
+    "all_articles": 226010,
+    "class_balanced": 45108,
+    "annotated": 4000
+  },
+  "files": [
+    {
+      "path": "data/course/raw/reddit_ideology_v1/all_articles/Conservative.json",
+      "bytes": 1532378358,
+      "records": 203456,
+      "records_with_nonempty_text": 203400,
+      "unique_exact_texts": 203009,
+      "unique_exact_urls": 203441,
+      "fields_present": {
+        "urls": 203456,
+        "articles": 203456,
+        "created_utc": 203456,
+        "num_upvotes": 203456,
+        "num_comments": 203456,
+        "flair": 203456,
+        "url_domain": 203456,
+        "Frequency": 203456,
+        "totalwords": 203456
+      },
+      "fields_nonempty": {
+        "urls": 203456,
+        "articles": 203400,
+        "created_utc": 203456,
+        "num_upvotes": 203456,
+        "num_comments": 203456,
+        "url_domain": 203456,
+        "Frequency": 203456,
+        "totalwords": 203456,
+        "flair": 12896
+      },
+      "field_types": {
+        "urls": {
+          "str": 203456
+        },
+        "articles": {
+          "str": 203456
+        },
+        "created_utc": {
+          "int": 203456
+        },
+        "num_upvotes": {
+          "int": 203186,
+          "list": 270
+        },
+        "num_comments": {
+          "int": 203456
+        },
+        "flair": {
+          "list": 190560,
+          "str": 12896
+        },
+        "url_domain": {
+          "str": 203456
+        },
+        "Frequency": {
+          "int": 203456
+        },
+        "totalwords": {
+          "int": 203456
+        }
+      },
+      "valid_timestamps": 203456,
+      "invalid_timestamps": 0,
+      "first_timestamp_utc": "2008-02-04T19:51:25+00:00",
+      "last_timestamp_utc": "2021-08-10T07:38:38+00:00",
+      "text_whitespace_words": {
+        "total": 233775408,
+        "min": 1,
+        "p50": 664,
+        "p95": 2568,
+        "max": 3414730,
+        "records_at_least_100_words": 202944,
+        "records_over_10000_words": 1582,
+        "records_over_100000_words": 36
+      },
+      "records_with_positive_comment_count": 140223,
+      "annotation_labels": {},
+      "collection": "all_articles",
+      "community": "Conservative"
+    },
+    {
+      "path": "data/course/raw/reddit_ideology_v1/all_articles/Liberal.json",
+      "bytes": 217882880,
+      "records": 22554,
+      "records_with_nonempty_text": 22554,
+      "unique_exact_texts": 22544,
+      "unique_exact_urls": 22554,
+      "fields_present": {
+        "urls": 22554,
+        "articles": 22554,
+        "created_utc": 22554,
+        "num_upvotes": 22554,
+        "num_comments": 22554,
+        "flair": 22554,
+        "url_domain": 22554,
+        "Frequency": 22554,
+        "totalwords": 22554
+      },
+      "fields_nonempty": {
+        "urls": 22554,
+        "articles": 22554,
+        "created_utc": 22554,
+        "num_upvotes": 22554,
+        "num_comments": 22554,
+        "url_domain": 22554,
+        "Frequency": 22554,
+        "totalwords": 22554,
+        "flair": 702
+      },
+      "field_types": {
+        "urls": {
+          "str": 22554
+        },
+        "articles": {
+          "str": 22554
+        },
+        "created_utc": {
+          "int": 22554
+        },
+        "num_upvotes": {
+          "int": 22554
+        },
+        "num_comments": {
+          "int": 22554
+        },
+        "flair": {
+          "list": 21852,
+          "str": 702
+        },
+        "url_domain": {
+          "str": 22554
+        },
+        "Frequency": {
+          "int": 22554
+        },
+        "totalwords": {
+          "int": 22554
+        }
+      },
+      "valid_timestamps": 22554,
+      "invalid_timestamps": 0,
+      "first_timestamp_utc": "2009-05-02T19:53:22+00:00",
+      "last_timestamp_utc": "2021-08-06T16:34:00+00:00",
+      "text_whitespace_words": {
+        "total": 33625858,
+        "min": 1,
+        "p50": 870,
+        "p95": 3742,
+        "max": 1013911,
+        "records_at_least_100_words": 22523,
+        "records_over_10000_words": 233,
+        "records_over_100000_words": 10
+      },
+      "records_with_positive_comment_count": 11584,
+      "annotation_labels": {},
+      "collection": "all_articles",
+      "community": "Liberal"
+    },
+    {
+      "path": "data/course/raw/reddit_ideology_v1/annotated/Conservative.json",
+      "bytes": 11776774,
+      "records": 2000,
+      "records_with_nonempty_text": 2000,
+      "unique_exact_texts": 2000,
+      "unique_exact_urls": 0,
+      "fields_present": {
+        "id": 2000,
+        "text": 2000,
+        "new_label": 2000
+      },
+      "fields_nonempty": {
+        "id": 2000,
+        "text": 2000,
+        "new_label": 2000
+      },
+      "field_types": {
+        "id": {
+          "int": 2000
+        },
+        "text": {
+          "str": 2000
+        },
+        "new_label": {
+          "str": 2000
+        }
+      },
+      "valid_timestamps": 0,
+      "invalid_timestamps": 0,
+      "first_timestamp_utc": null,
+      "last_timestamp_utc": null,
+      "text_whitespace_words": {
+        "total": 1855455,
+        "min": 2,
+        "p50": 550,
+        "p95": 2270,
+        "max": 47038,
+        "records_at_least_100_words": 1739,
+        "records_over_10000_words": 20,
+        "records_over_100000_words": 0
+      },
+      "records_with_positive_comment_count": 0,
+      "annotation_labels": {
+        "Yes": 1724,
+        "No": 276
+      },
+      "collection": "annotated",
+      "community": "Conservative"
+    },
+    {
+      "path": "data/course/raw/reddit_ideology_v1/annotated/Liberal.json",
+      "bytes": 17583295,
+      "records": 2000,
+      "records_with_nonempty_text": 2000,
+      "unique_exact_texts": 2000,
+      "unique_exact_urls": 0,
+      "fields_present": {
+        "id": 2000,
+        "text": 2000,
+        "new_label": 2000
+      },
+      "fields_nonempty": {
+        "id": 2000,
+        "text": 2000,
+        "new_label": 2000
+      },
+      "field_types": {
+        "id": {
+          "int": 2000
+        },
+        "text": {
+          "str": 2000
+        },
+        "new_label": {
+          "str": 2000
+        }
+      },
+      "valid_timestamps": 0,
+      "invalid_timestamps": 0,
+      "first_timestamp_utc": null,
+      "last_timestamp_utc": null,
+      "text_whitespace_words": {
+        "total": 2761165,
+        "min": 2,
+        "p50": 813,
+        "p95": 3655,
+        "max": 116021,
+        "records_at_least_100_words": 1837,
+        "records_over_10000_words": 31,
+        "records_over_100000_words": 1
+      },
+      "records_with_positive_comment_count": 0,
+      "annotation_labels": {
+        "Yes": 1882,
+        "No": 118
+      },
+      "collection": "annotated",
+      "community": "Liberal"
+    },
+    {
+      "path": "data/course/raw/reddit_ideology_v1/class_balanced/Conservative.json",
+      "bytes": 175420842,
+      "records": 22554,
+      "records_with_nonempty_text": 22550,
+      "unique_exact_texts": 22518,
+      "unique_exact_urls": 22553,
+      "fields_present": {
+        "urls": 22554,
+        "articles": 22554,
+        "created_utc": 22554,
+        "num_upvotes": 22554,
+        "num_comments": 22554,
+        "flair": 22554,
+        "url_domain": 22554,
+        "Frequency": 22554,
+        "totalwords": 22554,
+        "date": 22554
+      },
+      "fields_nonempty": {
+        "urls": 22554,
+        "articles": 22550,
+        "created_utc": 22554,
+        "num_upvotes": 22554,
+        "num_comments": 22554,
+        "url_domain": 22554,
+        "Frequency": 22554,
+        "totalwords": 22554,
+        "date": 22554,
+        "flair": 732
+      },
+      "field_types": {
+        "urls": {
+          "str": 22554
+        },
+        "articles": {
+          "str": 22554
+        },
+        "created_utc": {
+          "int": 22554
+        },
+        "num_upvotes": {
+          "int": 22544,
+          "list": 10
+        },
+        "num_comments": {
+          "int": 22554
+        },
+        "flair": {
+          "list": 21822,
+          "str": 732
+        },
+        "url_domain": {
+          "str": 22554
+        },
+        "Frequency": {
+          "int": 22554
+        },
+        "totalwords": {
+          "int": 22554
+        },
+        "date": {
+          "int": 22554
+        }
+      },
+      "valid_timestamps": 22554,
+      "invalid_timestamps": 0,
+      "first_timestamp_utc": "2009-05-13T16:04:02+00:00",
+      "last_timestamp_utc": "2021-08-06T19:14:51+00:00",
+      "text_whitespace_words": {
+        "total": 27111707,
+        "min": 7,
+        "p50": 691,
+        "p95": 2692,
+        "max": 1013911,
+        "records_at_least_100_words": 22496,
+        "records_over_10000_words": 211,
+        "records_over_100000_words": 4
+      },
+      "records_with_positive_comment_count": 14395,
+      "annotation_labels": {},
+      "collection": "class_balanced",
+      "community": "Conservative"
+    },
+    {
+      "path": "data/course/raw/reddit_ideology_v1/class_balanced/Liberal.json",
+      "bytes": 217882880,
+      "records": 22554,
+      "records_with_nonempty_text": 22554,
+      "unique_exact_texts": 22544,
+      "unique_exact_urls": 22554,
+      "fields_present": {
+        "urls": 22554,
+        "articles": 22554,
+        "created_utc": 22554,
+        "num_upvotes": 22554,
+        "num_comments": 22554,
+        "flair": 22554,
+        "url_domain": 22554,
+        "Frequency": 22554,
+        "totalwords": 22554
+      },
+      "fields_nonempty": {
+        "urls": 22554,
+        "articles": 22554,
+        "created_utc": 22554,
+        "num_upvotes": 22554,
+        "num_comments": 22554,
+        "url_domain": 22554,
+        "Frequency": 22554,
+        "totalwords": 22554,
+        "flair": 702
+      },
+      "field_types": {
+        "urls": {
+          "str": 22554
+        },
+        "articles": {
+          "str": 22554
+        },
+        "created_utc": {
+          "int": 22554
+        },
+        "num_upvotes": {
+          "int": 22554
+        },
+        "num_comments": {
+          "int": 22554
+        },
+        "flair": {
+          "list": 21852,
+          "str": 702
+        },
+        "url_domain": {
+          "str": 22554
+        },
+        "Frequency": {
+          "int": 22554
+        },
+        "totalwords": {
+          "int": 22554
+        }
+      },
+      "valid_timestamps": 22554,
+      "invalid_timestamps": 0,
+      "first_timestamp_utc": "2009-05-02T19:53:22+00:00",
+      "last_timestamp_utc": "2021-08-06T16:34:00+00:00",
+      "text_whitespace_words": {
+        "total": 33625858,
+        "min": 1,
+        "p50": 870,
+        "p95": 3742,
+        "max": 1013911,
+        "records_at_least_100_words": 22523,
+        "records_over_10000_words": 233,
+        "records_over_100000_words": 10
+      },
+      "records_with_positive_comment_count": 11584,
+      "annotation_labels": {},
+      "collection": "class_balanced",
+      "community": "Liberal"
+    }
+  ],
+  "raw_cross_community_overlap": {
+    "shared_exact_urls_across_communities": 1019,
+    "unique_exact_urls_combined": 224976,
+    "shared_exact_texts_across_communities": 957,
+    "unique_exact_texts_combined": 224596
+  },
+  "candidate_event_windows_utc": [
+    {
+      "event": "2016 年美国总统选举",
+      "date_utc": "2016-11-08",
+      "counts": {
+        "Conservative": {
+          "before_30_days": 1153,
+          "event_day": 44,
+          "after_30_days": 1575,
+          "before_7_days": 293,
+          "after_7_days": 399
+        },
+        "Liberal": {
+          "before_30_days": 298,
+          "event_day": 8,
+          "after_30_days": 328,
+          "before_7_days": 55,
+          "after_7_days": 101
+        }
+      }
+    },
+    {
+      "event": "2020 年美国总统选举",
+      "date_utc": "2020-11-03",
+      "counts": {
+        "Conservative": {
+          "before_30_days": 5173,
+          "event_day": 191,
+          "after_30_days": 5814,
+          "before_7_days": 1228,
+          "after_7_days": 1058
+        },
+        "Liberal": {
+          "before_30_days": 163,
+          "event_day": 3,
+          "after_30_days": 140,
+          "before_7_days": 46,
+          "after_7_days": 25
+        }
+      }
+    },
+    {
+      "event": "2021 年美国国会山事件",
+      "date_utc": "2021-01-06",
+      "counts": {
+        "Conservative": {
+          "before_30_days": 4979,
+          "event_day": 170,
+          "after_30_days": 5759,
+          "before_7_days": 973,
+          "after_7_days": 1650
+        },
+        "Liberal": {
+          "before_30_days": 148,
+          "event_day": 10,
+          "after_30_days": 340,
+          "before_7_days": 39,
+          "after_7_days": 106
+        }
+      }
+    }
+  ],
+  "notes": [
+    "Raw, balanced and annotated collections overlap; never add their row counts as independent samples.",
+    "Whitespace word counts are descriptive, not cleaned English tokens.",
+    "File names identify source subreddit, not verified individual user ideology.",
+    "Counts describe the supplied article corpus, not all Reddit posts or comments.",
+    "Annotation Yes/No meanings require the authors' documentation; they are not assumed to be ideology labels."
+  ]
+}

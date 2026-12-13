@@ -1,0 +1,78 @@
+{
+  "id": "2tdr9sjd83",
+  "version": 1,
+  "name": "Reddit Ideology Database",
+  "description": "Dataset with articles posted in the r/Liberal and r/Conservative subreddits. In total, we collected a corpus of 226,010 articles. We have collected news articles to understand political expression through the shared news articles.",
+  "method": "All articles (Raw) - 226,010\nSampled class-balanced articles - 45,108\nAnnotated articles - 4,000\n\nEach zip file has two files: Liberal.json and Conservative.json\n\nCite: Ravi, K., Vela, A. E., & Ewetz, R. (2022, December). Classifying the Ideological Orientation of User-Submitted Texts in Social Media. In 2022 21st IEEE International Conference on Machine Learning and Applications (ICMLA) (pp. 413-418). IEEE.",
+  "doi": "10.17632/2tdr9sjd83.1",
+  "publish_date": "2023-09-21T06:46:45.523Z",
+  "last_modification_date": "2023-09-20T17:53:53.429Z",
+  "is_confidential": false,
+  "customer": {
+    "id": "7377952c-6404-4428-bbfc-77242cfc301e",
+    "name": "Mendeley Guests"
+  },
+  "owner": {
+    "id": "a6305d4f-c493-47af-b6d0-8c118124e538",
+    "$ref": "/profiles/a6305d4f-c493-47af-b6d0-8c118124e538"
+  },
+  "categories": [
+    {
+      "id": "data.elsevier.com/vocabulary/OmniScience/Concept-190195288",
+      "label": "Computational Linguistics"
+    },
+    {
+      "id": "data.elsevier.com/vocabulary/OmniScience/Concept-191544508",
+      "label": "Social Media"
+    },
+    {
+      "id": "data.elsevier.com/vocabulary/OmniScience/Concept-249523518",
+      "label": "Social Collaborative Computing"
+    },
+    {
+      "id": "data.elsevier.com/vocabulary/OmniScience/Concept-249566681",
+      "label": "Computer Modeling in Social Science"
+    },
+    {
+      "id": "data.elsevier.com/vocabulary/OmniScience/Concept-253056664",
+      "label": "Ideology"
+    }
+  ],
+  "licence": {
+    "id": "01d9c749-3c4d-4431-9df3-620b2dcfe144",
+    "short_name": "CC BY 4.0",
+    "full_name": "Creative Commons Attribution 4.0 International",
+    "description": "You can share, copy and modify this dataset so long as you give appropriate credit, provide a link to the CC BY license, and indicate if changes were made, but you may not do so in a way that suggests the rights holder has endorsed you or your use of the dataset. Note that further permission may be required for any content within the dataset that is identified as belonging to a third party.",
+    "url": "http://creativecommons.org/licenses/by/4.0",
+    "category": "Creative",
+    "customer_id": null
+  },
+  "institutions": [
+    {
+      "id": "fff94b8c-fe7f-50ec-bc56-c1a9dee6ff71",
+      "name": "University of Central Florida"
+    }
+  ],
+  "funders": [],
+  "organisational_unit_names": [],
+  "contributors": [
+    {
+      "first_name": "Kamalakkannan",
+      "last_name": "Ravi"
+    },
+    {
+      "first_name": "Adan",
+      "last_name": "Vela",
+      "institution": "University of Central Florida"
+    }
+  ],
+  "related_links": [
+    {
+      "relation_type": "derived_from",
+      "href": "https://ieeexplore.ieee.org/document/10069289",
+      "source_type": "article"
+    }
+  ],
+  "custom_metadata": {},
+  "is_metadata_only": false
+}

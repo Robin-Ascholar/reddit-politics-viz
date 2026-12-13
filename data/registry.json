@@ -1,0 +1,59 @@
+{
+  "schema_version": 1,
+  "separation_policy": "Course and supplementary sources remain separate. Derived subsets are not additional independent records. No cross-role merged corpus is provided.",
+  "sources": [
+    {
+      "source_id": "course_reddit_ideology_v1",
+      "source_role": "course_primary",
+      "official_course_dataset": true,
+      "platform": "Reddit",
+      "manifest": "data/course/raw/reddit_ideology_v1/manifest.json",
+      "source_url": "https://data.mendeley.com/datasets/2tdr9sjd83/1",
+      "record_unit": "article",
+      "primary_record_count": 226010,
+      "version": 1,
+      "notes": "Raw, balanced and annotated collections overlap; do not sum them."
+    },
+    {
+      "source_id": "supplementary_binghamton_2024_election",
+      "source_role": "supplementary_reference",
+      "official_course_dataset": false,
+      "platform": "Reddit",
+      "manifest": "data/supplementary/binghamton_2024_election/manifest.json",
+      "source_url": "https://huggingface.co/datasets/BinghamtonUniversity/2024-election-subreddit-threads-173k",
+      "record_unit": "conversation_path",
+      "record_count": 173713,
+      "revision": "c458be09f5c3bc8522a6ce2f5f41f2c302e7e75d",
+      "notes": "Full original reference file contains some historical timestamps; prefer the separately qualified subset for recent analysis. No native Reddit IDs or parent IDs."
+    },
+    {
+      "source_id": "supplementary_binghamton_2024_election_qualified_2024_07_to_11",
+      "source_role": "supplementary_reference",
+      "official_course_dataset": false,
+      "platform": "Reddit",
+      "manifest": "data/supplementary/binghamton_2024_election/qualified/manifest.json",
+      "source_url": "https://huggingface.co/datasets/BinghamtonUniversity/2024-election-subreddit-threads-173k",
+      "record_unit": "conversation_path",
+      "record_count": 173471,
+      "parent_source_ids": [
+        "supplementary_binghamton_2024_election"
+      ],
+      "time_range_utc": {
+        "first": "2024-07-01T02:17:35+00:00",
+        "last": "2024-11-08T03:29:39+00:00"
+      },
+      "notes": "Derived subset, not an independent additional corpus."
+    },
+    {
+      "source_id": "supplementary_arctic_shift_probes",
+      "source_role": "supplementary_reference",
+      "official_course_dataset": false,
+      "platform": "Reddit",
+      "manifest": "data/supplementary/arctic_shift_probes/manifest.json",
+      "source_url": "https://github.com/ArthurHeitmann/arctic_shift",
+      "record_unit": "bounded_post_or_comment_sample",
+      "record_occurrences": 494,
+      "notes": "2025/2026 availability probes with explicit limits and failed requests; not an activity census."
+    }
+  ]
+}

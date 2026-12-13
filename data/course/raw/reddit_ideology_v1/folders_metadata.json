@@ -1,0 +1,17 @@
+[
+  {
+    "id": "bd784f6d-c80d-45d3-840d-a669ac14dc2e",
+    "name": "All articles",
+    "created_date": "2023-09-20T17:46:13.214"
+  },
+  {
+    "id": "1d8a4e4e-7787-4979-a89b-d9d0a56c180d",
+    "name": "Annotated articles",
+    "created_date": "2023-09-20T17:46:47.215"
+  },
+  {
+    "id": "f54afa12-612f-4d2d-910e-27e9a9843c7e",
+    "name": "Class balanced articles",
+    "created_date": "2023-09-20T17:46:29.933"
+  }
+]

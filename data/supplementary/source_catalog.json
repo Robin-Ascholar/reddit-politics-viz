@@ -1,0 +1,17 @@
+{
+  "source_role": "supplementary_reference",
+  "official_course_dataset": false,
+  "must_not_merge_with_course_corpus": true,
+  "sources": [
+    {
+      "source_id": "supplementary_binghamton_2024_election",
+      "source_url": "https://huggingface.co/datasets/BinghamtonUniversity/2024-election-subreddit-threads-173k",
+      "manifest": "data/supplementary/binghamton_2024_election/manifest.json"
+    },
+    {
+      "source_id": "supplementary_arctic_shift_probes",
+      "source_url": "https://github.com/ArthurHeitmann/arctic_shift",
+      "manifest": "data/supplementary/arctic_shift_probes/manifest.json"
+    }
+  ]
+}

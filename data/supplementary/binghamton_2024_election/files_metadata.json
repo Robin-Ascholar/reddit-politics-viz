@@ -1,0 +1,32 @@
+[
+  {
+    "type": "directory",
+    "oid": "8842ad525f5cb5bb4a16de57eeed5fd842bdd599",
+    "size": 0,
+    "path": "data"
+  },
+  {
+    "type": "file",
+    "oid": "1ef325f1b111266a6b26e0196871bd78baa8c2f3",
+    "size": 2461,
+    "path": ".gitattributes"
+  },
+  {
+    "type": "file",
+    "oid": "38088b981ed1115e2c49007ce8adfd2bcda86f35",
+    "size": 3837,
+    "path": "README.md"
+  },
+  {
+    "type": "file",
+    "oid": "4d04d72e44769e1cbc4aa32498d6646ee0b51797",
+    "size": 157899301,
+    "lfs": {
+      "oid": "d423f7cf09d58b7847876b5cefdf675ef9b4a6b0f7600ad31289631098a2e10e",
+      "size": 157899301,
+      "pointerSize": 134
+    },
+    "xetHash": "33788edfa46919a0284446c482f8290901a3ab86cdedf88f00a5326576bda839",
+    "path": "data/train-00000-of-00001.parquet"
+  }
+]

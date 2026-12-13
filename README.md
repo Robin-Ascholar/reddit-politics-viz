@@ -1,0 +1,79 @@
+# reddit-politics-viz
+
+Reddit 政治倾向与话题演化可视分析，天津大学「可视语言与信息可视化」课程综合项目第 5 题。
+
+目前完成数据采集和可用性检查；预处理、分析、前端尚待小组实现。五人分工为采集 1 人、预处理 1 人、分析 1 人、前端 2 人。
+
+## 快速开始
+
+使用 Python 3.11 或 3.12，在仓库根目录运行：
+
+```bash
+git clone https://github.com/Robin-Ascholar/reddit-politics-viz.git
+cd reddit-politics-viz
+python -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements.txt
+python scripts/check_repository.py
+```
+
+Windows 激活虚拟环境使用 `.venv\Scripts\activate`。结构检查不下载数据；当前还没有可启动的前端应用。
+
+## 两类数据必须区分
+
+| 类别 | 位置 | 当前内容 | 定位 |
+| --- | --- | --- | --- |
+| 课程指定数据 | `data/course/` | Reddit Ideology Database v1；主体 226,010 条，约 2008–2021 年 | `course_primary` |
+| 自行补充参考数据 | `data/supplementary/` | 2024 年政治对话及严格时间子集；2025/2026 年同名社区取样 | `supplementary_reference` |
+
+补充资料不冒充课程数据库，不与课程数据相加统计。2024 年的 173,471 行合格子集是对话路径，不是同等数量的独立帖子；2025/2026 年的 494 条是限定请求样本，不是完整事件数据。社区归属也不等于每个用户的政治立场。
+
+- [数据入口与下载说明](data/README.md)
+- [来源登记表](data/registry.json)
+- [课程语料检查](reports/Reddit语料数据可用性检查.md)
+- [近期补充资料核验](reports/Reddit近期补充语料核验.md)
+- [数据交付约定](docs/data-contract.md)
+
+原始语料、Parquet、课程附件及其他生成的大文件保留本地，不进入 Git。仓库提交下载/检查脚本、来源清单、聚合统计和说明；新成员按需要恢复数据：
+
+```bash
+# 课程数据：去重下载约 1.96 GB
+python src/collection/download_course.py
+python scripts/inspect_course.py
+
+# 补充资料：原始 2024 Parquet 约 158 MB，存档查询为限定样本
+python src/collection/collect_supplementary.py
+python scripts/inspect_supplementary.py
+```
+
+2024 来源固定仓库 revision 和源站 SHA-256；存档 API 会随时间变化，具体请求、采样上限、失败和时间记录保存在各自 manifest。
+
+## 协作目录
+
+```text
+reddit-politics-viz/
+├── src/
+│   ├── collection/       # 数据采集
+│   ├── preprocessing/    # 清洗、关联、数据标准化
+│   ├── analysis/         # 主题、情感、事件和互动分析
+│   └── frontend/         # 两名前端同学共同维护
+├── data/
+│   ├── course/           # 课程指定数据、元数据与检查统计
+│   ├── supplementary/    # 独立的补充来源、元数据与检查统计
+│   ├── processed/        # 按来源分开的处理结果（本地生成）
+│   └── exports/          # 按来源分开的前端数据（本地生成）
+├── scripts/              # 检查与复现入口
+├── docs/                 # 课程要求、协作流程、数据交付约定
+├── materials/course/     # 课程原始附件（本地）及来源清单
+├── reports/              # 检查报告、后续分析证据与项目报告
+├── slides/               # 答辩 PPT
+└── video/                # 演示视频与字幕
+```
+
+协作方式见 [CONTRIBUTING.md](CONTRIBUTING.md) 和[分工说明](docs/collaboration.md)。技术栈待小组确定，预处理、分析和前端目录已有职责说明。
+
+## 课程要求
+
+至少 3 个联动视图；主题模型或词嵌入配合对比型文本可视化；时间线与文本联动；回答 3 个必答问题和至少 1 个自提问题；提供至少 3 条有交互路径和证据的发现。详见[第 5 题与提交要求](docs/course/README.md)、[课程题库与评分标准](docs/course/topics-and-grading.md)。
+
+截止日期：2027-01-10。课程原始语料缺少用户和回复关系，近期参考语料也存在采样与字段限制；当前不能声称三个必答问题的数据均已齐备。

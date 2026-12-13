@@ -1,0 +1,57 @@
+{
+  "retrieved_date": "2026-12-13",
+  "course_url": "https://zniu.notion.site/26271-41f26a26dc4280cda63cec57033c3429",
+  "topics_url": "https://zniu.notion.site/42e26a26dc4280e5b070d6991c300a00",
+  "files": [
+    {
+      "path": "materials/course/综合项目报告模板.docx",
+      "block_id": "42e26a26-dc42-8132-9599-d058997a49cf",
+      "source": "attachment:0eff54a7-a4d2-4f2d-9978-27f61b9e1dc6:综合项目报告模板.docx",
+      "bytes": 272047,
+      "sha256": "ec43d62ab6a5de487f10c21f12d34b782c0b735a641dea787f13c5acbfd62aad"
+    },
+    {
+      "path": "materials/course/综合项目报告模板.docx",
+      "block_id": "42e26a26-dc42-8005-8ad2-e79e24ee2122",
+      "source": "attachment:a268e198-1736-409f-bc64-e85e0e0aa3c5:综合项目报告模板.docx",
+      "bytes": 272047,
+      "sha256": "ec43d62ab6a5de487f10c21f12d34b782c0b735a641dea787f13c5acbfd62aad",
+      "same_as_main_template": true
+    },
+    {
+      "path": "materials/course/Document_Cards_A_Top_Trumps_Visualization_for_Documents.pdf",
+      "block_id": "42e26a26-dc42-80cf-9c31-fd191fabbdfc",
+      "source": "https://prod-files-secure.s3.us-west-2.amazonaws.com/d7bc53ae-f85e-4f3a-8118-77c2184d0f07/c24f6a2c-ebc9-431f-a774-477432da254e/Document_Cards_A_Top_Trumps_Visualization_for_Documents.pdf",
+      "bytes": 1849267,
+      "sha256": "ad0d1e9056cf8934b6761854043ff9bdc42f28ce9434b3888936227c0c1d0f63"
+    },
+    {
+      "path": "materials/course/Document_Cards_演示.mp4",
+      "block_id": "42e26a26-dc42-80ae-8fe9-c3978a17e3a8",
+      "source": "https://prod-files-secure.s3.us-west-2.amazonaws.com/d7bc53ae-f85e-4f3a-8118-77c2184d0f07/f79a9ca0-e88f-4e58-92d3-7c5a59176f0f/Document_Cards__A_Top_Trumps_Visualization_for_Documents_-_Visual_Computing_-_Konstanz_(480p_h264_youtube).mp4",
+      "bytes": 6159816,
+      "sha256": "3e706f492ba14bf8b49de39c44ede5a6c7e483fbe5d0b6cc61f3ada320688ab1"
+    },
+    {
+      "path": "materials/course/Literature_Fingerprinting_A_New_Method_for_Visual_Literary_Analysis.pdf",
+      "block_id": "42e26a26-dc42-802e-90e4-d1c54dfe51fe",
+      "source": "https://prod-files-secure.s3.us-west-2.amazonaws.com/d7bc53ae-f85e-4f3a-8118-77c2184d0f07/abab5178-7661-4e27-a37c-551afc146c08/Literature_Fingerprinting_A_New_Method_for_Visual_Literary_Analysis.pdf",
+      "bytes": 865584,
+      "sha256": "9041570cc3bc393cbb4b81415eea5fa3764ae3762bfd22fd494ff4b8af3a1e8f"
+    },
+    {
+      "path": "materials/course/vispubs.xlsx",
+      "block_id": "42e26a26-dc42-8048-ba9d-fbae0895d610",
+      "source": "https://prod-files-secure.s3.us-west-2.amazonaws.com/d7bc53ae-f85e-4f3a-8118-77c2184d0f07/30804eff-7a76-46a4-a3ec-ae5af6487292/vispubs.xlsx",
+      "bytes": 2777045,
+      "sha256": "35bc5dd8f3421f3571d9497ab0258f8046fd21c6b2d58f0e8c08515bdb610eb3"
+    },
+    {
+      "path": "materials/course/VAST Challenge赛题汇总（全）.xlsx",
+      "block_id": "42e26a26-dc42-806b-a47d-e8688c0c61a7",
+      "source": "attachment:b4b1c37e-e6bd-46da-8ac8-c0f12c29ac0d:VAST_Challenge赛题汇总（全）.xlsx",
+      "bytes": 102616,
+      "sha256": "990fa405f6228cc13a8d3bc5f48fd413e91f4cd1075a28893156382e48c7c8cb"
+    }
+  ]
+}

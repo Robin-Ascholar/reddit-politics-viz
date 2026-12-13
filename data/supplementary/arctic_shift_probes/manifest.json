@@ -1,0 +1,209 @@
+{
+  "source_id": "supplementary_arctic_shift_probes",
+  "platform": "Reddit",
+  "source_role": "supplementary_reference",
+  "official_course_dataset": false,
+  "source_url": "https://github.com/ArthurHeitmann/arctic_shift",
+  "download_scope": "Bounded availability/schema probes only; failed queries are retained as failures",
+  "retrieved_at_utc": "2026-12-13T11:34:01.556152+00:00",
+  "queries": [
+    {
+      "query": {
+        "subreddit": "Liberal",
+        "after": "2025-01-01",
+        "before": "2025-02-01",
+        "limit": 100,
+        "sort": "asc"
+      },
+      "kind": "posts",
+      "source_url": "https://arctic-shift.photon-reddit.com/api/posts/search?subreddit=Liberal&after=2025-01-01&before=2025-02-01&limit=100&sort=asc",
+      "path": "data/supplementary/arctic_shift_probes/raw/2025_01_Liberal_posts.json",
+      "retrieved_at_utc": "2026-12-13T11:33:30.073631+00:00",
+      "sampling": "First up to 100 archived records sorted ascending within the time window; not random or complete",
+      "status": "downloaded",
+      "records": 100,
+      "bytes": 329421,
+      "sha256": "475c2a6510f5ecbccc97ff7539da621f886b388cec24f1406a0c3b0d006e1257"
+    },
+    {
+      "query": {
+        "subreddit": "Liberal",
+        "after": "2025-01-01",
+        "before": "2025-01-02",
+        "limit": 25,
+        "sort": "desc"
+      },
+      "kind": "comments",
+      "source_url": "https://arctic-shift.photon-reddit.com/api/comments/search?subreddit=Liberal&after=2025-01-01&before=2025-01-02&limit=25&sort=desc",
+      "path": "data/supplementary/arctic_shift_probes/raw/2025_01_Liberal_comments_fallback_day1.json",
+      "retrieved_at_utc": "2026-12-13T11:33:35.385959+00:00",
+      "sampling": "Up to 25 latest archived records in the first UTC day of the requested month; not random or complete",
+      "fallback_for": "data/supplementary/arctic_shift_probes/raw/2025_01_Liberal_comments.json",
+      "status": "downloaded",
+      "records": 25,
+      "bytes": 42420,
+      "sha256": "2e04ceb69c7b6c8cfc7f1f579a23b911524faf5b4c3f11d3feae1caeed4f2920"
+    },
+    {
+      "query": {
+        "subreddit": "Liberal",
+        "after": "2025-01-01",
+        "before": "2025-02-01",
+        "limit": 100,
+        "sort": "asc"
+      },
+      "kind": "comments",
+      "source_url": "https://arctic-shift.photon-reddit.com/api/comments/search?subreddit=Liberal&after=2025-01-01&before=2025-02-01&limit=100&sort=asc",
+      "path": "data/supplementary/arctic_shift_probes/raw/2025_01_Liberal_comments.json",
+      "retrieved_at_utc": "2026-12-13T11:33:30.081535+00:00",
+      "sampling": "First up to 100 archived records sorted ascending within the time window; not random or complete",
+      "status": "failed",
+      "http_status": 422,
+      "error_body": "{\"data\":null,\"error\":\"Timeout. Maybe slow down a bit\"}"
+    },
+    {
+      "query": {
+        "subreddit": "Conservative",
+        "after": "2025-01-01",
+        "before": "2025-02-01",
+        "limit": 100,
+        "sort": "asc"
+      },
+      "kind": "posts",
+      "source_url": "https://arctic-shift.photon-reddit.com/api/posts/search?subreddit=Conservative&after=2025-01-01&before=2025-02-01&limit=100&sort=asc",
+      "path": "data/supplementary/arctic_shift_probes/raw/2025_01_Conservative_posts.json",
+      "retrieved_at_utc": "2026-12-13T11:33:38.249547+00:00",
+      "sampling": "First up to 100 archived records sorted ascending within the time window; not random or complete",
+      "status": "downloaded",
+      "records": 100,
+      "bytes": 398744,
+      "sha256": "4aca24cd0bfde3c246ebde62f33c9d55107e6fe6d41f65d8a148c498c96c44b1"
+    },
+    {
+      "query": {
+        "subreddit": "Conservative",
+        "after": "2025-01-01",
+        "before": "2025-02-01",
+        "limit": 100,
+        "sort": "asc"
+      },
+      "kind": "comments",
+      "source_url": "https://arctic-shift.photon-reddit.com/api/comments/search?subreddit=Conservative&after=2025-01-01&before=2025-02-01&limit=100&sort=asc",
+      "path": "data/supplementary/arctic_shift_probes/raw/2025_01_Conservative_comments.json",
+      "retrieved_at_utc": "2026-12-13T11:33:41.611722+00:00",
+      "sampling": "First up to 100 archived records sorted ascending within the time window; not random or complete",
+      "status": "downloaded",
+      "records": 100,
+      "bytes": 161850,
+      "sha256": "ffdb64a83dc58abed3b2770161230f19e942337b2bb9118fb7fa0589019c34c3"
+    },
+    {
+      "query": {
+        "subreddit": "Liberal",
+        "after": "2026-10-01",
+        "before": "2026-10-02",
+        "limit": 25,
+        "sort": "desc"
+      },
+      "kind": "posts",
+      "source_url": "https://arctic-shift.photon-reddit.com/api/posts/search?subreddit=Liberal&after=2026-10-01&before=2026-10-02&limit=25&sort=desc",
+      "path": "data/supplementary/arctic_shift_probes/raw/2026_10_Liberal_posts_fallback_day1.json",
+      "retrieved_at_utc": "2026-12-13T11:33:50.859852+00:00",
+      "sampling": "Up to 25 latest archived records in the first UTC day of the requested month; not random or complete",
+      "fallback_for": "data/supplementary/arctic_shift_probes/raw/2026_10_Liberal_posts.json",
+      "status": "downloaded",
+      "records": 0,
+      "bytes": 11,
+      "sha256": "8fe32e407a1038ee38753b70e5374b3a46d6ae9d5f16cd5b73c53abaca8f5ed0"
+    },
+    {
+      "query": {
+        "subreddit": "Liberal",
+        "after": "2026-10-01",
+        "before": "2026-11-01",
+        "limit": 100,
+        "sort": "asc"
+      },
+      "kind": "posts",
+      "source_url": "https://arctic-shift.photon-reddit.com/api/posts/search?subreddit=Liberal&after=2026-10-01&before=2026-11-01&limit=100&sort=asc",
+      "path": "data/supplementary/arctic_shift_probes/raw/2026_10_Liberal_posts.json",
+      "retrieved_at_utc": "2026-12-13T11:33:45.374416+00:00",
+      "sampling": "First up to 100 archived records sorted ascending within the time window; not random or complete",
+      "status": "failed",
+      "http_status": 422,
+      "error_body": "{\"data\":null,\"error\":\"Timeout. Maybe slow down a bit\"}"
+    },
+    {
+      "query": {
+        "subreddit": "Liberal",
+        "after": "2026-10-01",
+        "before": "2026-11-01",
+        "limit": 100,
+        "sort": "asc"
+      },
+      "kind": "comments",
+      "source_url": "https://arctic-shift.photon-reddit.com/api/comments/search?subreddit=Liberal&after=2026-10-01&before=2026-11-01&limit=100&sort=asc",
+      "path": "data/supplementary/arctic_shift_probes/raw/2026_10_Liberal_comments.json",
+      "retrieved_at_utc": "2026-12-13T11:33:53.944127+00:00",
+      "sampling": "First up to 100 archived records sorted ascending within the time window; not random or complete",
+      "status": "downloaded",
+      "records": 44,
+      "bytes": 108576,
+      "sha256": "920aa376a5ddc920676e2a87d633a99266e63d1ca110a5222fdf3ba6566d798f"
+    },
+    {
+      "query": {
+        "subreddit": "Conservative",
+        "after": "2026-10-01",
+        "before": "2026-10-02",
+        "limit": 25,
+        "sort": "desc"
+      },
+      "kind": "posts",
+      "source_url": "https://arctic-shift.photon-reddit.com/api/posts/search?subreddit=Conservative&after=2026-10-01&before=2026-10-02&limit=25&sort=desc",
+      "path": "data/supplementary/arctic_shift_probes/raw/2026_10_Conservative_posts_fallback_day1.json",
+      "retrieved_at_utc": "2026-12-13T11:33:58.888192+00:00",
+      "sampling": "Up to 25 latest archived records in the first UTC day of the requested month; not random or complete",
+      "fallback_for": "data/supplementary/arctic_shift_probes/raw/2026_10_Conservative_posts.json",
+      "status": "downloaded",
+      "records": 25,
+      "bytes": 111427,
+      "sha256": "8b024923dad252fe7f66edf59cddacf494b9703256a3a90d783f6bb1ca872982"
+    },
+    {
+      "query": {
+        "subreddit": "Conservative",
+        "after": "2026-10-01",
+        "before": "2026-11-01",
+        "limit": 100,
+        "sort": "asc"
+      },
+      "kind": "posts",
+      "source_url": "https://arctic-shift.photon-reddit.com/api/posts/search?subreddit=Conservative&after=2026-10-01&before=2026-11-01&limit=100&sort=asc",
+      "path": "data/supplementary/arctic_shift_probes/raw/2026_10_Conservative_posts.json",
+      "retrieved_at_utc": "2026-12-13T11:33:53.946549+00:00",
+      "sampling": "First up to 100 archived records sorted ascending within the time window; not random or complete",
+      "status": "failed",
+      "http_status": 422,
+      "error_body": "{\"data\":null,\"error\":\"Timeout. Maybe slow down a bit\"}"
+    },
+    {
+      "query": {
+        "subreddit": "Conservative",
+        "after": "2026-10-01",
+        "before": "2026-11-01",
+        "limit": 100,
+        "sort": "asc"
+      },
+      "kind": "comments",
+      "source_url": "https://arctic-shift.photon-reddit.com/api/comments/search?subreddit=Conservative&after=2026-10-01&before=2026-11-01&limit=100&sort=asc",
+      "path": "data/supplementary/arctic_shift_probes/raw/2026_10_Conservative_comments.json",
+      "retrieved_at_utc": "2026-12-13T11:34:01.553179+00:00",
+      "sampling": "First up to 100 archived records sorted ascending within the time window; not random or complete",
+      "status": "downloaded",
+      "records": 100,
+      "bytes": 175127,
+      "sha256": "67426df57749cf81b8bb4b788b8d2dbf06acbc6172dfad37a5ade6da48f83114"
+    }
+  ]
+}

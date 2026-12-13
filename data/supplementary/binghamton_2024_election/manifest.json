@@ -1,0 +1,21 @@
+{
+  "source_id": "supplementary_binghamton_2024_election",
+  "platform": "Reddit",
+  "source_role": "supplementary_reference",
+  "official_course_dataset": false,
+  "source_url": "https://huggingface.co/datasets/BinghamtonUniversity/2024-election-subreddit-threads-173k",
+  "revision": "c458be09f5c3bc8522a6ce2f5f41f2c302e7e75d",
+  "retrieved_at_utc": "2026-12-13T11:33:31.342450+00:00",
+  "download_scope": "All Parquet data files at the pinned revision; not a census of Reddit",
+  "provider_claimed_period": "July 2024–November 2024 (about one week after the US election)",
+  "files": [
+    {
+      "path": "data/supplementary/binghamton_2024_election/raw/train-00000-of-00001.parquet",
+      "repository_path": "data/train-00000-of-00001.parquet",
+      "source_url": "https://huggingface.co/datasets/BinghamtonUniversity/2024-election-subreddit-threads-173k/resolve/c458be09f5c3bc8522a6ce2f5f41f2c302e7e75d/data/train-00000-of-00001.parquet?download=true",
+      "bytes": 157899301,
+      "sha256": "d423f7cf09d58b7847876b5cefdf675ef9b4a6b0f7600ad31289631098a2e10e",
+      "checksum_verified": true
+    }
+  ]
+}
