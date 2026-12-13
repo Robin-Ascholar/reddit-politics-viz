@@ -1,0 +1,56 @@
+# Python / local environment
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.env
+.env.*
+!.env.example
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Frontend build/dependencies
+node_modules/
+dist/
+build/
+coverage/
+
+# Original course corpora: retain metadata/manifest at the dataset root
+/data/course/raw/reddit_ideology_v1/all_articles/
+/data/course/raw/reddit_ideology_v1/class_balanced/
+/data/course/raw/reddit_ideology_v1/annotated/
+
+# Reference raw responses and generated binary subsets
+/data/supplementary/*/raw/
+*.parquet
+*.part
+*.assembled
+*.range-*
+*.ranges.json
+/data/**/sample_records_truncated.json
+
+# Generated handoff artifacts; keep the directory instructions
+/data/processed/**
+!/data/processed/**/
+!/data/processed/**/README.md
+/data/exports/**
+!/data/exports/**/
+!/data/exports/**/README.md
+
+# Course attachments and final binaries are available locally / from sources
+/materials/course/*.docx
+/materials/course/*.pdf
+/materials/course/*.xlsx
+/materials/course/*.mp4
+*.zip
+*.pptx
+/slides/*.pdf
+/video/*.mp4
+/video/*.mov
+
+# Editor / OS files
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
