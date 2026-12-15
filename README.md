@@ -2,7 +2,7 @@
 
 Reddit 政治倾向与话题演化可视分析，天津大学「可视语言与信息可视化」课程综合项目第 5 题。
 
-目前完成数据采集和可用性检查；预处理、分析、前端尚待小组实现。五人分工为采集 1 人、预处理 1 人、分析 1 人、前端 2 人。
+目前已有数据采集/检查、预处理离线管线及使用模拟数据的前端界面；分析模型和真实数据联动待实现。预处理的真实数据验证范围见[交付说明](reports/预处理交付说明.md)。五人分工为采集 1 人、预处理 1 人、分析 1 人、前端 2 人。
 
 ## 快速开始
 
@@ -17,7 +17,17 @@ python -m pip install -r requirements.txt
 python scripts/check_repository.py
 ```
 
-Windows 激活虚拟环境使用 `.venv\Scripts\activate`。结构检查不下载数据；当前还没有可启动的前端应用。
+Windows 激活虚拟环境使用 `.venv\Scripts\activate`。结构检查不下载数据；前端的独立启动说明见[前端 README](src/frontend/README.md)。
+
+预处理在恢复所需原始文件后运行；若缺少输入会明确报错，不修改原始文件：
+
+```bash
+python -m src.preprocessing.preprocess_course --sample-per-community 500
+python -m src.preprocessing.validate_processed data/processed/course/reddit_ideology_v1 --verify-inputs
+python -m unittest discover -s tests -v
+```
+
+补充来源、清洗规则、输出字段和交接方法见[预处理说明](src/preprocessing/README.md)。
 
 ## 两类数据必须区分
 
@@ -70,7 +80,7 @@ reddit-politics-viz/
 └── video/                # 演示视频与字幕
 ```
 
-协作方式见 [CONTRIBUTING.md](CONTRIBUTING.md) 和[分工说明](docs/collaboration.md)。技术栈待小组确定，预处理、分析和前端目录已有职责说明。
+协作方式见 [CONTRIBUTING.md](CONTRIBUTING.md) 和[分工说明](docs/collaboration.md)。预处理使用 Python/PyArrow；分析方案待小组确定，前端技术栈和联调入口见其目录说明。
 
 ## 课程要求
 
