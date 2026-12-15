@@ -1,0 +1,26 @@
+[
+  {
+    "record_id": "D001",
+    "subreddit": "community_A",
+    "text": "The economy looks terrible.",
+    "sentiment": "negative"
+  },
+  {
+    "record_id": "D002",
+    "subreddit": "community_A",
+    "text": "The economy looks great.",
+    "sentiment": "positive"
+  },
+  {
+    "record_id": "D003",
+    "subreddit": "community_B",
+    "text": "The economy was discussed.",
+    "sentiment": "neutral"
+  },
+  {
+    "record_id": "D004",
+    "subreddit": "community_B",
+    "text": "Education is improving.",
+    "sentiment": "positive"
+  }
+]
