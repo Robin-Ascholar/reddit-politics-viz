@@ -14,11 +14,11 @@ const communities: SentimentCommunity[] = [
 ];
 
 const documents: SentimentDocument[] = [
-  { docId: 'D001', communityId: 'community_A', sourceType: 'comment', sentiment: 'negative' },
-  { docId: 'D002', communityId: 'community_A', sourceType: 'comment', sentiment: 'positive' },
-  { docId: 'D003', communityId: 'community_B', sourceType: 'comment', sentiment: 'neutral' },
-  { docId: 'D004', communityId: 'community_B', sourceType: 'comment', sentiment: 'positive' },
-  { docId: 'D005', communityId: 'community_A', sourceType: 'comment', sentiment: null },
+  { docId: 'D001', communityId: 'community_A', sentiment: 'negative' },
+  { docId: 'D002', communityId: 'community_A', sentiment: 'positive' },
+  { docId: 'D003', communityId: 'community_B', sentiment: 'neutral' },
+  { docId: 'D004', communityId: 'community_B', sentiment: 'positive' },
+  { docId: 'D005', communityId: 'community_A', sentiment: null },
 ];
 
 const result = computeSentimentStats(documents, communities);

@@ -8,7 +8,6 @@ export type SentimentLabel = 'positive' | 'neutral' | 'negative';
 export interface SentimentDocument {
   docId: string;
   communityId: string;
-  sourceType: string;
   sentiment: SentimentLabel | null;
 }
 
