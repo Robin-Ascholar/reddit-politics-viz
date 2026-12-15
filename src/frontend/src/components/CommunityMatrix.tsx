@@ -85,8 +85,11 @@ export default function CommunityMatrix() {
         textStyle: { fontSize: 13, fontWeight: 'normal' },
       },
       tooltip: {
-        formatter: (params: { data?: unknown }) => {
-          const d = params.data as [number, number, number];
+        formatter: (params: unknown) => {
+          const d = (params as { data?: unknown }).data as
+            | [number, number, number]
+            | undefined;
+          if (!d) return '';
           const source = communityIds[d[1]];
           const target = communityIds[d[0]];
           const pair = result.pairs.find(
