@@ -1,0 +1,34 @@
+[
+  {
+    "record_id": "D005",
+    "date": "2016-11-07",
+    "topicId": "T02",
+    "subreddit": "community_A",
+    "text": "Education needs support.",
+    "sentiment": "neutral"
+  },
+  {
+    "record_id": "D006",
+    "date": "2016-11-07",
+    "topicId": "T01",
+    "subreddit": "community_B",
+    "text": "The economy is strong.",
+    "sentiment": "positive"
+  },
+  {
+    "record_id": "D007",
+    "date": "2016-11-09",
+    "topicId": "T01",
+    "subreddit": "community_A",
+    "text": "The economy is changing.",
+    "sentiment": "neutral"
+  },
+  {
+    "record_id": "D008",
+    "date": "2016-11-09",
+    "topicId": "T02",
+    "subreddit": "community_B",
+    "text": "Education costs are terrible.",
+    "sentiment": "negative"
+  }
+]
