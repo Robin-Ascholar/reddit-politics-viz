@@ -9,9 +9,13 @@
 | 处理结果 | [processed/](processed/README.md) | 后续预处理输出，继续分来源保存 |
 | 前端导出 | [exports/](exports/README.md) | 后续图表所需聚合文件，继续分来源保存 |
 
-来源索引是 [registry.json](registry.json)。每个目录中的 manifest 记录来源、版本/请求条件、文件大小和校验信息。原始大文件与下载生成的示例不会提交到 Git；克隆仓库后通过脚本恢复，不能把文件暂未下载当成不存在相应数据。
+来源索引是 [registry.json](registry.json)。每个目录中的 manifest 记录来源、版本/请求条件、文件大小和校验信息。原始大文件不进入 Git 历史，但已上传至 [数据 Release](https://github.com/Robin-Ascholar/reddit-politics-viz/releases/tag/data-2026-12-15)。普通克隆或源码 ZIP 不含这些附件，需另外下载。
 
-## 下载与检查
+## 直接取得已上传文件
+
+在仓库根目录运行 `python scripts/download_release_data.py`，自动恢复全部课程与补充文件并校验 SHA-256；可用 `--dataset course`、`--dataset reddit-2024` 或 `--dataset arctic` 单独选择。手动下载和文件清单见 [数据发布说明](releases/README.md)。
+
+## 从原始来源采集与检查
 
 在项目根目录运行：
 
