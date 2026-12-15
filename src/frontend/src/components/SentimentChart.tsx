@@ -1,0 +1,171 @@
+import { useMemo } from 'react';
+import ReactECharts from 'echarts-for-react';
+import { Empty } from 'antd';
+import type { EChartsOption } from 'echarts';
+import { useFilterStore } from '../store/useFilterStore';
+import { useFilteredData } from '../hooks/useFilteredData';
+import {
+  computeSentimentStats,
+  type SentimentCommunity,
+  type SentimentDocument,
+  type SentimentLabel,
+} from './sentimentStats';
+
+// ============================================================
+// 视觉配置区（接口文档未规定、由 B 设定，A 有统一规范时在此修改）
+// ============================================================
+const V4_CONFIG = {
+  // 情感配色：正面绿、中性灰、负面红
+  color: {
+    positive: '#52c41a',
+    neutral: '#bfbfbf',
+    negative: '#cf3339',
+  },
+  sentimentLabel: {
+    positive: '正面',
+    neutral: '中性',
+    negative: '负面',
+  },
+  groupLabel: {
+    liberal: '自由派',
+    conservative: '保守派',
+  },
+  title: '两组情感占比（仅含有标签文本）',
+  empty: '当前筛选条件下暂无有效情感标签数据',
+  chartHeight: 240,
+  barWidth: 30,
+  dimOpacity: 0.3,
+  rateDecimals: 1,
+  renderer: 'canvas' as const,
+};
+
+const SENTIMENTS: SentimentLabel[] = ['positive', 'neutral', 'negative'];
+const GROUPS = ['liberal', 'conservative'] as const;
+
+export default function SentimentChart() {
+  const { filters, setFilters } = useFilterStore();
+
+  // V4 忽略自身的 group、sentiment 条件，保留对照范围
+  const { documents, communities } = useFilteredData(['group', 'sentiment']);
+
+  const stats = useMemo(
+    () =>
+      computeSentimentStats(
+        documents as SentimentDocument[],
+        communities as SentimentCommunity[],
+      ),
+    [documents, communities],
+  );
+
+  const hasAnyValid =
+    stats.liberal.validTotal > 0 || stats.conservative.validTotal > 0;
+  const anySelected = filters.group !== null && filters.sentiment !== null;
+
+  // 点击某组的某个情感区段，同时提交组别和情感；再点取消
+  const handleClick = (params: { name?: string; seriesName?: string }) => {
+    const groupKey = (Object.keys(V4_CONFIG.groupLabel) as Array<keyof typeof V4_CONFIG.groupLabel>)
+      .find((k) => V4_CONFIG.groupLabel[k] === params.name);
+    const sentimentKey = (Object.keys(V4_CONFIG.sentimentLabel) as SentimentLabel[])
+      .find((k) => V4_CONFIG.sentimentLabel[k] === params.seriesName);
+    if (!groupKey || !sentimentKey) return;
+
+    if (filters.group === groupKey && filters.sentiment === sentimentKey) {
+      setFilters({ group: null, sentiment: null });
+    } else {
+      setFilters({ group: groupKey, sentiment: sentimentKey });
+    }
+  };
+
+  const option = useMemo<EChartsOption>(() => {
+    const yData = GROUPS.map((g) => V4_CONFIG.groupLabel[g]);
+
+    const series = SENTIMENTS.map((sentiment) => ({
+      name: V4_CONFIG.sentimentLabel[sentiment],
+      type: 'bar' as const,
+      stack: 'sentiment',
+      barWidth: V4_CONFIG.barWidth,
+      data: GROUPS.map((group) => {
+        const selected =
+          filters.group === group && filters.sentiment === sentiment;
+        return {
+          value: stats[group].percentages[sentiment] ?? 0,
+          itemStyle: {
+            color: V4_CONFIG.color[sentiment],
+            opacity: anySelected && !selected ? V4_CONFIG.dimOpacity : 1,
+            borderColor: selected ? '#000' : 'transparent',
+            borderWidth: selected ? 2 : 0,
+          },
+        };
+      }),
+    }));
+
+    return {
+      title: {
+        text: V4_CONFIG.title,
+        left: 'center',
+        textStyle: { fontSize: 13, fontWeight: 'normal' },
+      },
+      tooltip: {
+        trigger: 'axis',
+        axisPointer: { type: 'shadow' },
+        formatter: (params: unknown) => {
+          const list = params as Array<{
+            name: string;
+            seriesName: string;
+            value: number;
+          }>;
+          const groupName = list[0].name;
+          const groupKey = GROUPS.find(
+            (g) => V4_CONFIG.groupLabel[g] === groupName,
+          );
+          if (!groupKey) return groupName;
+          const s = stats[groupKey];
+          const lines = [
+            `<b>${groupName}</b>`,
+            `有效样本：${s.validTotal} 条，缺失标签：${s.missing} 条`,
+          ];
+          for (const item of list) {
+            const key = (Object.keys(V4_CONFIG.sentimentLabel) as SentimentLabel[])
+              .find((k) => V4_CONFIG.sentimentLabel[k] === item.seriesName);
+            lines.push(
+              `${item.seriesName}：${item.value.toFixed(V4_CONFIG.rateDecimals)}%（${
+                key ? s.counts[key] : 0
+              } 条）`,
+            );
+          }
+          return lines.join('<br/>');
+        },
+      },
+      legend: {
+        top: 24,
+        data: SENTIMENTS.map((s) => V4_CONFIG.sentimentLabel[s]),
+      },
+      grid: { left: 8, right: 24, top: 56, bottom: 8, containLabel: true },
+      xAxis: {
+        type: 'value',
+        max: 100,
+        axisLabel: { formatter: '{value}%' },
+      },
+      yAxis: { type: 'category', data: yData },
+      series,
+    };
+  }, [stats, filters.group, filters.sentiment, anySelected]);
+
+  if (!hasAnyValid) {
+    return (
+      <Empty
+        description={V4_CONFIG.empty}
+        style={{ padding: '32px 0' }}
+      />
+    );
+  }
+
+  return (
+    <ReactECharts
+      option={option}
+      style={{ width: '100%', height: V4_CONFIG.chartHeight }}
+      onEvents={{ click: handleClick }}
+      opts={{ renderer: V4_CONFIG.renderer }}
+    />
+  );
+}
