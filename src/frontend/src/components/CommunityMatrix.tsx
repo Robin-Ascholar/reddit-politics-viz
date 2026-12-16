@@ -108,7 +108,7 @@ export default function CommunityMatrix() {
           ].join('<br/>');
         },
       },
-      grid: { left: 8, right: 16, top: 48, bottom: 48, containLabel: true },
+      grid: { left: 8, right: 16, top: 48, bottom: 80, containLabel: true },
       xAxis: {
         type: 'category',
         data: communityIds,
@@ -128,7 +128,7 @@ export default function CommunityMatrix() {
         calculable: true,
         orient: 'horizontal',
         left: 'center',
-        bottom: 0,
+        bottom: 14,
         inRange: { color: V5_CONFIG.heatColors },
       },
       series: [

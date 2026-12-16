@@ -47,6 +47,27 @@ export const CONSERVATIVE = 'conservative';
 
 const PER_TEN_THOUSAND = 10_000;
 
+/**
+ * 常见英文停用词（约 40 个高频冠词、代词、介词、连词、助动词）。
+ * 停用词不进入差异词榜单；分母仍按全部 tokenCount 计算，不改变每万词频次口径。
+ */
+export const STOP_WORDS = new Set<string>([
+  // 冠词
+  'the', 'a', 'an',
+  // be 动词 / 助动词
+  'is', 'am', 'are', 'was', 'were', 'be', 'been',
+  'do', 'does', 'did', 'have', 'has', 'had',
+  // 介词
+  'of', 'to', 'in', 'on', 'at', 'by', 'for', 'with', 'from',
+  // 连词
+  'and', 'or', 'but', 'if', 'so', 'as',
+  // 代词
+  'it', 'this', 'that', 'these', 'those',
+  'i', 'you', 'he', 'she', 'we', 'they',
+  // 情态动词
+  'will', 'would', 'can', 'could',
+]);
+
 export function computeTermComparison(
   documents: StatDocument[],
   terms: StatTerm[],
@@ -79,6 +100,7 @@ export function computeTermComparison(
   for (const t of terms) {
     const g = docGroup.get(t.docId);
     if (g !== LIBERAL && g !== CONSERVATIVE) continue;
+    if (STOP_WORDS.has(t.term)) continue; // 停用词不进入差异词榜单
     if (!rawCounts[t.term]) {
       rawCounts[t.term] = { [LIBERAL]: 0, [CONSERVATIVE]: 0 };
     }

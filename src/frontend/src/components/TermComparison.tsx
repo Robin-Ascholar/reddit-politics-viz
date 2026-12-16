@@ -123,6 +123,10 @@ export default function TermComparison() {
     }));
 
     return {
+      color: [
+        V3_CONFIG.color.liberal,
+        V3_CONFIG.color.conservative,
+      ],
       title: {
         text: V3_CONFIG.text.title,
         left: 'center',

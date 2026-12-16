@@ -55,6 +55,15 @@ assert.ok(
   '保守派 economy 每万词频次应为约 1428.57',
 );
 
+// 3. 停用词 the/is/was 不应出现在结果中，economy 口径保持不变
+for (const stop of ['the', 'is', 'was']) {
+  assert.equal(
+    rows.find((r) => r.term === stop),
+    undefined,
+    stop + ' 应作为停用词被过滤',
+  );
+}
+
 console.log('全部断言通过 ✓');
 console.log(
   `economy 自由派=${economy.liberal.per10k}，保守派=${(

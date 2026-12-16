@@ -1,6 +1,6 @@
 import { useMemo } from 'react';
 import ReactECharts from 'echarts-for-react';
-import { Empty } from 'antd';
+import { Empty, Space } from 'antd';
 import type { EChartsOption } from 'echarts';
 import { useFilterStore } from '../store/useFilterStore';
 import { useFilteredData } from '../hooks/useFilteredData';
@@ -100,6 +100,7 @@ export default function SentimentChart() {
     }));
 
     return {
+      color: SENTIMENTS.map((s) => V4_CONFIG.color[s]),
       title: {
         text: V4_CONFIG.title,
         left: 'center',
@@ -161,11 +162,46 @@ export default function SentimentChart() {
   }
 
   return (
-    <ReactECharts
-      option={option}
-      style={{ width: '100%', height: V4_CONFIG.chartHeight }}
-      onEvents={{ click: handleClick }}
-      opts={{ renderer: V4_CONFIG.renderer }}
-    />
+    <div>
+      <ReactECharts
+        option={option}
+        style={{ width: '100%', height: V4_CONFIG.chartHeight }}
+        onEvents={{ click: handleClick }}
+        opts={{ renderer: V4_CONFIG.renderer }}
+      />
+
+      {/* 每组有效评论数与情感占比明细，填补图表下方留白 */}
+      <div style={{ marginTop: 12, fontSize: 12 }}>
+        {GROUPS.map((group) => {
+          const s = stats[group];
+          return (
+            <div
+              key={group}
+              style={{
+                padding: '8px 0',
+                borderTop: '1px solid #f0f0f0',
+              }}
+            >
+              <div style={{ fontWeight: 600, marginBottom: 4 }}>
+                {V4_CONFIG.groupLabel[group]}：有效评论 {s.validTotal} 条
+                {s.missing > 0 ? `，缺失标签 ${s.missing} 条` : ''}
+              </div>
+              <Space size={14} wrap>
+                {SENTIMENTS.map((sentiment) => (
+                  <span key={sentiment}>
+                    <span style={{ color: V4_CONFIG.color[sentiment] }}>●</span>{' '}
+                    {V4_CONFIG.sentimentLabel[sentiment]} {s.counts[sentiment]} 条（
+                    {s.percentages[sentiment] === null
+                      ? '—'
+                      : s.percentages[sentiment]?.toFixed(V4_CONFIG.rateDecimals) + '%'}
+                    ）
+                  </span>
+                ))}
+              </Space>
+            </div>
+          );
+        })}
+      </div>
+    </div>
   );
 }
