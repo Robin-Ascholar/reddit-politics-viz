@@ -112,13 +112,11 @@ export default function CommunityMatrix() {
       xAxis: {
         type: 'category',
         data: communityIds,
-        name: '目标',
         splitArea: { show: true },
       },
       yAxis: {
         type: 'category',
         data: communityIds,
-        name: '来源',
         inverse: true,
         splitArea: { show: true },
       },

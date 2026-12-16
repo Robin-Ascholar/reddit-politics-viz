@@ -40,7 +40,6 @@ const V3_CONFIG = {
   // 各处文案
   text: {
     title: '每万词频次（左：保守派 · 右：自由派）',
-    xAxisName: '每万词频次',
     empty: '当前筛选条件下暂无差异词数据',
   },
   titleFontSize: 13,
@@ -165,9 +164,6 @@ export default function TermComparison() {
       grid: { ...V3_CONFIG.grid, containLabel: true },
       xAxis: {
         type: 'value',
-        name: V3_CONFIG.text.xAxisName,
-        nameLocation: 'middle',
-        nameGap: 28,
         axisLabel: {
           // 左侧负值去掉负号，只显示绝对值
           formatter: (value: number) => Math.abs(value).toString(),
