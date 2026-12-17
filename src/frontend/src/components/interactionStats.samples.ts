@@ -4,6 +4,7 @@
 // 运行：node src/frontend/src/components/interactionStats.samples.ts
 import assert from 'node:assert/strict';
 import {
+  buildNetworkGraph,
   computeInteractionStats,
   type InteractionCommunity,
   type StatInteraction,
@@ -93,6 +94,53 @@ assert.equal(lc.evidenceCoverage, 50);
 assert.ok(cl);
 assert.equal(cl.count, 1);
 assert.equal(cl.evidenceCoverage, 100);
+
+// 网络图构建（节点 20-60，线宽 1-8）
+const graph = buildNetworkGraph(result.pairs, communities, {
+  nodeSizeMin: 20,
+  nodeSizeMax: 60,
+  edgeWidthMin: 1,
+  edgeWidthMax: 8,
+});
+
+assert.equal(graph.nodes.length, 2);
+assert.equal(graph.links.length, 2);
+
+// 两个社区互动总量均为 3（入+出），输入范围相同故节点尺寸取中点 40
+const gNodeA = graph.nodes.find((n) => n.id === 'community_A');
+const gNodeB = graph.nodes.find((n) => n.id === 'community_B');
+assert.ok(gNodeA);
+assert.ok(gNodeB);
+assert.equal(gNodeA.interactionTotal, 3);
+assert.equal(gNodeB.interactionTotal, 3);
+assert.equal(gNodeA.symbolSize, 40);
+assert.equal(gNodeB.symbolSize, 40);
+assert.equal(gNodeA.group, 'liberal');
+assert.equal(gNodeB.group, 'conservative');
+
+// 边：A=>B 计数 2 取最大线宽 8，B=>A 计数 1 取最小线宽 1
+const gEdgeAB = graph.links.find(
+  (l) => l.source === 'community_A' && l.target === 'community_B',
+);
+const gEdgeBA = graph.links.find(
+  (l) => l.source === 'community_B' && l.target === 'community_A',
+);
+assert.ok(gEdgeAB);
+assert.ok(gEdgeBA);
+assert.equal(gEdgeAB.count, 2);
+assert.equal(gEdgeAB.lineWidth, 8);
+assert.equal(gEdgeBA.lineWidth, 1);
+
+// 空输入返回空图，不报错
+assert.deepEqual(
+  buildNetworkGraph([], communities, {
+    nodeSizeMin: 20,
+    nodeSizeMax: 60,
+    edgeWidthMin: 1,
+    edgeWidthMax: 8,
+  }),
+  { nodes: [], links: [] },
+);
 
 console.log('全部断言通过 ✓');
 console.log('自由派→保守派：2 条，证据覆盖率 50%');

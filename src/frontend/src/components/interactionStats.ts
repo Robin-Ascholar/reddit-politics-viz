@@ -175,3 +175,119 @@ export function computeInteractionStats(
     communityIds: Array.from(communityIdSet),
   };
 }
+
+// ============================================================
+// 网络图构建：把有向社区对统计转换为 ECharts Graph 的节点与边。
+// 节点大小按社区互动总量归一化，边的线宽按互动次数归一化；
+// 颜色等视觉样式由组件根据 group 映射，这里只输出数据，不依赖 ECharts。
+// ============================================================
+
+/** 力导向网络图节点 */
+export interface NetworkNode {
+  id: string;
+  name: string;
+  group: string;
+  /** 该社区作为来源或目标的互动总数（入+出） */
+  interactionTotal: number;
+  /** 归一化后的节点直径 */
+  symbolSize: number;
+}
+
+/** 力导向网络图有向边 */
+export interface NetworkLink {
+  source: string;
+  target: string;
+  count: number;
+  /** 归一化后的连线粗细 */
+  lineWidth: number;
+}
+
+export interface NetworkGraph {
+  nodes: NetworkNode[];
+  links: NetworkLink[];
+}
+
+/** 网络图归一化参数 */
+export interface NetworkGraphConfig {
+  nodeSizeMin: number;
+  nodeSizeMax: number;
+  edgeWidthMin: number;
+  edgeWidthMax: number;
+}
+
+/** 线性归一化；输入范围相同时返回输出区间中点，避免除零 */
+function normalize(
+  value: number,
+  inMin: number,
+  inMax: number,
+  outMin: number,
+  outMax: number,
+): number {
+  if (inMax === inMin) return (outMin + outMax) / 2;
+  return outMin + ((value - inMin) / (inMax - inMin)) * (outMax - outMin);
+}
+
+export function buildNetworkGraph(
+  pairs: CommunityPairStat[],
+  communities: InteractionCommunity[],
+  config: NetworkGraphConfig,
+): NetworkGraph {
+  if (pairs.length === 0) return { nodes: [], links: [] };
+
+  const communityInfo = new Map(
+    communities.map((c) => [c.communityId, c]),
+  );
+
+  // 累计每个社区的互动总量（入+出）
+  const totals = new Map<string, number>();
+  for (const p of pairs) {
+    totals.set(
+      p.sourceCommunityId,
+      (totals.get(p.sourceCommunityId) ?? 0) + p.count,
+    );
+    totals.set(
+      p.targetCommunityId,
+      (totals.get(p.targetCommunityId) ?? 0) + p.count,
+    );
+  }
+
+  const nodeIds = Array.from(totals.keys()).sort();
+  const totalValues = nodeIds.map((id) => totals.get(id) ?? 0);
+  const nodeMin = Math.min(...totalValues);
+  const nodeMax = Math.max(...totalValues);
+
+  const countMin = pairs.reduce((m, p) => Math.min(m, p.count), Infinity);
+  const countMax = pairs.reduce((m, p) => Math.max(m, p.count), 0);
+
+  const nodes: NetworkNode[] = nodeIds.map((id) => {
+    const info = communityInfo.get(id);
+    return {
+      id,
+      name: info?.name ?? id,
+      group: info?.group ?? 'unknown',
+      interactionTotal: totals.get(id) ?? 0,
+      symbolSize: normalize(
+        totals.get(id) ?? 0,
+        nodeMin,
+        nodeMax,
+        config.nodeSizeMin,
+        config.nodeSizeMax,
+      ),
+    };
+  });
+
+  const links: NetworkLink[] = pairs.map((p) => ({
+    source: p.sourceCommunityId,
+    target: p.targetCommunityId,
+    count: p.count,
+    lineWidth: normalize(
+      p.count,
+      countMin,
+      countMax,
+      config.edgeWidthMin,
+      config.edgeWidthMax,
+    ),
+  }));
+
+  return { nodes, links };
+}
