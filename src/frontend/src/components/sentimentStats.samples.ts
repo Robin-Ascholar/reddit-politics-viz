@@ -3,6 +3,7 @@
 // 运行：node src/frontend/src/components/sentimentStats.samples.ts
 import assert from 'node:assert/strict';
 import {
+  computeSentimentDifferences,
   computeSentimentStats,
   type SentimentCommunity,
   type SentimentDocument,
@@ -42,6 +43,17 @@ assert.equal(result.conservative.missing, 0);
 assert.equal(result.conservative.percentages.positive, 50);
 assert.equal(result.conservative.percentages.neutral, 50);
 assert.equal(result.conservative.percentages.negative, 0);
+
+// 情感差异（净分=正面占比−负面占比，差值=自由派−保守派，单位百分点）
+const diff = computeSentimentDifferences(result);
+
+// 自由派净分 50−50=0；保守派净分 50−0=50
+assert.equal(diff.netScore.liberal, 0);
+assert.equal(diff.netScore.conservative, 50);
+// 正面占比差 50−50=0；负面占比差 50−0=50；净分差 0−50=−50
+assert.equal(diff.positiveGap, 0);
+assert.equal(diff.negativeGap, 50);
+assert.equal(diff.netScoreGap, -50);
 
 console.log('全部断言通过 ✓');
 console.log(

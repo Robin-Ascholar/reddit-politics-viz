@@ -100,3 +100,61 @@ export function computeSentimentStats(
 
   return { liberal: acc.liberal, conservative: acc.conservative };
 }
+
+// ============================================================
+// 情感差异：在两组占比基础上计算净情感得分与组间占比差。
+// 口径（已与分析组确认）：
+//   净情感得分 = 正面占比 − 负面占比；
+//   占比差 = 自由派占比 − 保守派占比，单位均为百分点。
+// 任一组无有效数据时，相关差值返回 null。
+// ============================================================
+
+export interface SentimentDifference {
+  /** 每组净情感得分（百分点），无有效标签时为 null */
+  netScore: {
+    liberal: number | null;
+    conservative: number | null;
+  };
+  /** 正面占比差：自由派 − 保守派（百分点） */
+  positiveGap: number | null;
+  /** 负面占比差：自由派 − 保守派（百分点） */
+  negativeGap: number | null;
+  /** 净情感得分差：自由派净分 − 保守派净分（百分点） */
+  netScoreGap: number | null;
+}
+
+export function computeSentimentDifferences(
+  result: SentimentStatResult,
+): SentimentDifference {
+  const netOf = (g: SentimentGroupStat): number | null => {
+    if (
+      g.percentages.positive === null ||
+      g.percentages.negative === null
+    ) {
+      return null;
+    }
+    return g.percentages.positive - g.percentages.negative;
+  };
+
+  const liberalNet = netOf(result.liberal);
+  const conservativeNet = netOf(result.conservative);
+
+  const subtract = (a: number | null, b: number | null): number | null =>
+    a === null || b === null ? null : a - b;
+
+  return {
+    netScore: {
+      liberal: liberalNet,
+      conservative: conservativeNet,
+    },
+    positiveGap: subtract(
+      result.liberal.percentages.positive,
+      result.conservative.percentages.positive,
+    ),
+    negativeGap: subtract(
+      result.liberal.percentages.negative,
+      result.conservative.percentages.negative,
+    ),
+    netScoreGap: subtract(liberalNet, conservativeNet),
+  };
+}

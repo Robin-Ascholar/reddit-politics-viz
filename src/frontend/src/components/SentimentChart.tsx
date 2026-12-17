@@ -5,6 +5,7 @@ import type { EChartsOption } from 'echarts';
 import { useFilterStore } from '../store/useFilterStore';
 import { useFilteredData } from '../hooks/useFilteredData';
 import {
+  computeSentimentDifferences,
   computeSentimentStats,
   type SentimentCommunity,
   type SentimentDocument,
@@ -56,6 +57,9 @@ export default function SentimentChart() {
       ),
     [documents, communities],
   );
+
+  // 情感差异（净分、占比差），口径已与分析组确认
+  const diff = useMemo(() => computeSentimentDifferences(stats), [stats]);
 
   const hasAnyValid =
     stats.liberal.validTotal > 0 || stats.conservative.validTotal > 0;
@@ -152,6 +156,64 @@ export default function SentimentChart() {
     };
   }, [stats, filters.group, filters.sentiment, anySelected]);
 
+  // 净情感得分对比（双向条形，0 居中，单位百分点）
+  const diffChartOption = useMemo<EChartsOption>(
+    () => ({
+      title: {
+        text: '净情感得分对比（正面占比 − 负面占比，单位百分点）',
+        left: 'center',
+        textStyle: { fontSize: 12, fontWeight: 'normal' },
+      },
+      grid: { left: 8, right: 28, top: 38, bottom: 8, containLabel: true },
+      tooltip: {
+        formatter: (params: unknown) => {
+          const p = params as { name: string; value: number };
+          return `<b>${p.name}</b><br/>净情感得分：${p.value.toFixed(
+            V4_CONFIG.rateDecimals,
+          )} 百分点`;
+        },
+      },
+      xAxis: { type: 'value', min: -100, max: 100 },
+      yAxis: {
+        type: 'category',
+        data: GROUPS.map((g) => V4_CONFIG.groupLabel[g]),
+      },
+      series: [
+        {
+          type: 'bar',
+          barWidth: 20,
+          data: GROUPS.map((g) => {
+            const v = diff.netScore[g];
+            const isNull = v === null;
+            return {
+              value: v ?? 0,
+              itemStyle: {
+                color: g === 'liberal' ? '#1677ff' : '#cf3339',
+                opacity: isNull ? 0.3 : 1,
+              },
+              label: {
+                show: !isNull,
+                position: (v ?? 0) >= 0 ? 'right' : 'left',
+                formatter: (p: unknown) =>
+                  Number((p as { value: number }).value).toFixed(
+                    V4_CONFIG.rateDecimals,
+                  ),
+                fontSize: 11,
+              },
+            };
+          }),
+        },
+      ],
+    }),
+    [diff],
+  );
+
+  // 差值格式化：null 显示 —，正数补 +，统一一位小数
+  const formatGap = (v: number | null) =>
+    v === null
+      ? '—'
+      : `${v > 0 ? '+' : ''}${v.toFixed(V4_CONFIG.rateDecimals)}`;
+
   if (!hasAnyValid) {
     return (
       <Empty
@@ -201,6 +263,31 @@ export default function SentimentChart() {
             </div>
           );
         })}
+      </div>
+
+      {/* 情感差异：净分对比图 + 组间占比差 */}
+      <div
+        style={{
+          marginTop: 16,
+          paddingTop: 12,
+          borderTop: '1px solid #f0f0f0',
+        }}
+      >
+        <ReactECharts
+          option={diffChartOption}
+          style={{ width: '100%', height: 150 }}
+          opts={{ renderer: V4_CONFIG.renderer }}
+        />
+        <div style={{ fontSize: 12, marginTop: 6 }}>
+          <div style={{ fontWeight: 600, marginBottom: 4 }}>
+            组间占比差（自由派 − 保守派，单位百分点）
+          </div>
+          <Space size={18} wrap>
+            <span>正面 {formatGap(diff.positiveGap)}</span>
+            <span>负面 {formatGap(diff.negativeGap)}</span>
+            <span>净情感得分差 {formatGap(diff.netScoreGap)}</span>
+          </Space>
+        </div>
       </div>
     </div>
   );
