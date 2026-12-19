@@ -84,7 +84,7 @@ def inside(root, relative):
 def verified_input(root, item):
     path = inside(root, item["path"])
     if not path.is_file():
-        raise FileNotFoundError(f"Missing input: {path}. Restore source files using the collection scripts or copy from the collector.")
+        raise FileNotFoundError(f"Missing input: {path}. Restore the published snapshot with python scripts/download_release_data.py, or copy matching files from the collector.")
     if path.stat().st_size != item["bytes"] or file_hash(path) != item["sha256"]:
         raise ValueError(f"Input size/SHA-256 mismatch: {item['path']}")
     return {"path": item["path"], "bytes": item["bytes"], "sha256": item["sha256"]}
@@ -382,6 +382,7 @@ class Package:
         save_json(self.staging / "manifest.json", manifest)
         # Validate the complete staged package before publishing it.
         from .validate_processed import validate_package
+        print(f"VALIDATING: {self.output.name}; checking output hashes, schemas, counts and joins", flush=True)
         validate_package(self.staging, root=self.root)
         backup = self.output.with_name(self.output.name + ".previous")
         if backup.exists():

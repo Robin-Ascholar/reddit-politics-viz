@@ -4,18 +4,19 @@
 
 ## 1. 先恢复输入
 
-GitHub 保存脚本、元数据、manifest 和聚合统计，不包含原始大文件。报告里“已下载”描述采集时的状态，不表示新克隆的工作区已拥有这些文件。原始数据可由采集同学传输，或者用已有下载脚本恢复。403 表示源站拒绝本次 HTTP 请求，不表示 GitHub 仓库损坏；这时可先向采集同学取得文件，不改写 manifest 来跳过校验。
+Git 跟踪脚本、元数据、manifest 和聚合统计，原始大文件放在 GitHub Release 附件中。优先恢复队友发布的固定快照，下载器支持断点续传，并校验压缩包及每个原始文件的大小和 SHA-256。源站返回 403 时也可以使用该快照，不必重新采集或修改 manifest。
 
 所有命令从仓库根目录运行，使用 Python 3.11/3.12 和根目录 requirements.txt：
 
 ```bash
 source .venv/bin/activate
-python src/collection/download_course.py
-# 如需补充来源：
-python src/collection/collect_supplementary.py
+python scripts/download_release_data.py --dataset all
+python scripts/check_repository.py --require-data
 ```
 
-第一版课程管线只需要 `data/course/raw/reddit_ideology_v1/all_articles/Conservative.json` 与 `Liberal.json`，不读取平衡版和人工标注版。下载脚本默认下载三版；传输两份原始版后即可运行课程预处理。必须与现有 manifest 的大小、SHA-256 一致。
+这是 `data-2026-12-15` Release 中的 2026-12-13 采集快照，详见[下载和恢复说明](../../data/releases/README.md)。按来源恢复可使用 `--dataset course`、`reddit-2024` 或 `arctic`。原始采集脚本适用于另行采集新版本；新的 API 响应不能直接冒充旧快照。
+
+第一版课程管线只需要 `data/course/raw/reddit_ideology_v1/all_articles/Conservative.json` 与 `Liberal.json`，不读取平衡版和人工标注版。课程 Release 包包含三版；主体管线只读取原始版两个文件，必须与现有 manifest 的大小、SHA-256 一致。
 
 2024 管线优先读取 `qualified/2024_07_to_11.parquet`；该文件不存在时读取原始 Parquet，并在本管线内执行相同的严格时间过滤。因此无需为此单独重新运行会覆盖旧检查报告的 inspect_supplementary.py。
 
@@ -35,9 +36,14 @@ python -m src.preprocessing.report_quality data/processed/supplementary/binghamt
 # 2025/2026：仅处理 manifest 标记成功的请求，保留失败状态
 python -m src.preprocessing.preprocess_supplementary --source arctic
 python -m src.preprocessing.validate_processed data/processed/supplementary/arctic_shift_probes --verify-inputs
+python -m src.preprocessing.report_quality data/processed/supplementary/arctic_shift_probes --output reports/存档样本预处理质量报告.md
 ```
 
+新工作区也可使用 `make restore-data PYTHON=.venv/bin/python` 和 `make preprocess-all PYTHON=.venv/bin/python`。已有处理包时，`make validate-preprocessing PYTHON=.venv/bin/python` 复核全部输入与输出，`make report-preprocessing PYTHON=.venv/bin/python` 重新生成三份报告；这两个目标不会覆盖处理数据。
+
 这些是模块入口，使用 `python -m`，不是直接执行文件路径。已有输出时默认拒绝覆盖；确认需要重跑后，在对应预处理命令末尾加 `--overwrite`。输入缺失、校验不符、计数不符会报错，不生成伪造结果。新结果先写临时目录，通过校验后才替换旧包；失败不会替换旧包。
+
+课程正文为 GB 级输入，完整清洗、写盘和关联校验需要数分钟；记录进度结束后会进入 VALIDATING 阶段，最终显示 PASS 才表示处理包已发布。
 
 参数：`--min-words` 默认 1，`--max-words` 默认 100000；词数是空白分词数量，不是模型 token。超长正文默认只标记且完整保留；需要排除其文本分析资格时显式加 `--exclude-long-text`。`--min-words` 也只影响文本资格。时间有效范围为 UTC 秒 `[1990-01-01, 2100-01-01)`，不会猜测毫秒、时区或缺失时间。每次参数都写入 manifest。参数不同应重新生成并检查质量报告。
 
@@ -112,3 +118,5 @@ python scripts/check_repository.py
 测试全部使用小型合成数据，覆盖共享内容保留、异常类型、时间边界、对话重复、原生 ID 类型、删除作者、父节点缺失、可重复抽样、损坏输入/输出及失败不覆盖旧包。CI 不下载真实大语料。生成包在发布前自动验证输出哈希、schema、行数、正文关联、每日汇总、路径位置、父节点解析及质量统计；`--verify-inputs` 额外复核原始文件与父 manifest。
 
 提交脚本、测试、接口说明及聚合质量报告；原始语料、处理后 Parquet 和本地 manifest 不提交。当前实际验证范围见[预处理交付说明](../../reports/预处理交付说明.md)。其他来源缺少输入不应阻止独立运行已经具备输入的来源。
+
+质量报告在验证数据包后，额外扫描少量元数据列，统计文本合格记录的词数分位数、同来源的跨社区共享正文、缺失/零/负值、各社区首尾日期和存档请求状态。首尾日期不意味着期间连续覆盖；词数不是模型 token；跨社区共享正文也不表示作者互动。报告只包含聚合值。

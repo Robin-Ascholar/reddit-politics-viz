@@ -14,6 +14,7 @@ from src.preprocessing.common import (author_name, clean_text, file_hash, iter_r
 from src.preprocessing.preprocess_course import SOURCE, preprocess
 from src.preprocessing.preprocess_supplementary import ARCTIC, HF, QUALIFIED, arctic, binghamton, native_key
 from src.preprocessing.validate_processed import validate_package
+from src.preprocessing.report_quality import summarize_records
 
 
 class PreprocessingTests(unittest.TestCase):
@@ -136,6 +137,33 @@ class PreprocessingTests(unittest.TestCase):
         preprocess(args)
         self.assertEqual(before, load_json(output / "manifest.json"))
         self.assertEqual(len(self.rows(output, "text_sample.parquet")), 4)
+
+    def test_quality_summary_counts_observations_and_cross_community_content(self):
+        output = self.course()
+        preprocess(self.args())
+        summary = summarize_records(output, "records.parquet")
+        self.assertEqual(summary["content_links"], {
+            "distinct_documents": 5, "records_with_document": 7,
+            "repeat_content_observations": 2, "cross_community_documents": 1,
+            "records_linked_to_cross_community_documents": 3})
+        self.assertEqual(summary["eligible_word_counts"]["records"], 7)
+        self.assertEqual(summary["eligible_word_counts"]["max"], 6)
+        self.assertEqual(summary["nullable_fields"]["num_upvotes"]["null"], 1)
+        self.assertEqual(summary["nullable_fields"]["num_upvotes"]["zero"], 1)
+        self.assertEqual(summary["nullable_fields"]["author"]["null"], 9)
+        self.assertEqual(summary["record_types"], {"article": 9})
+
+    def test_empty_quality_summary_does_not_invent_quantiles(self):
+        output = self.arctic()
+        path = self.root / "data/supplementary/arctic_shift_probes/manifest.json"
+        manifest = load_json(path)
+        manifest["queries"] = [manifest["queries"][3]]
+        save_json(path, manifest)
+        arctic(self.args())
+        summary = summarize_records(output, "records.parquet")
+        self.assertIsNone(summary["eligible_word_counts"]["p50"])
+        self.assertEqual(summary["content_links"]["distinct_documents"], 0)
+        self.assertEqual(summary["record_types"], {})
 
     def test_missing_or_changed_input_never_replaces_valid_output(self):
         output = self.course()
