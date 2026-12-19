@@ -33,6 +33,18 @@ const { useFilterStore: store } =
     "/src/store/useFilterStore.ts",
   );
 
+const { demo } =
+  await server.ssrLoadModule(
+    "/src/demo.ts",
+  );
+
+const {
+  searchRows,
+  evidenceCsv,
+} = await server.ssrLoadModule(
+  "/src/evidence.ts",
+);
+
 // 在 Node 环境中读取本地模拟数据
 const original = globalThis.fetch;
 
@@ -207,5 +219,113 @@ test("方向与证据关联", () => {
     view(data, ["communityPair"])
       .interactions.length,
     2,
+  );
+});
+
+test("两个模拟事件的评论量和手选日期", () => {
+  const data = demo();
+
+  for (const [eventId, total] of [
+    ["demoEconomy", 1080],
+    ["demoEducation", 999],
+  ]) {
+    setFilters({
+      eventId,
+    });
+
+    assert.equal(
+      view(data).documents.length,
+      total,
+    );
+  }
+
+  setFilters({
+    dateRange: [
+      "2016-11-08",
+      "2016-11-23",
+    ],
+  });
+
+  assert.equal(
+    store.getState().filters.eventId,
+    null,
+  );
+
+  assert.equal(
+    view(data).documents.length,
+    1036,
+  );
+});
+
+test("局部搜索与排序不修改全局数据", () => {
+  const rows = basic.documents;
+
+  assert.equal(
+    searchRows(
+      rows,
+      " ECONOMY ",
+      true,
+    ).length,
+    3,
+  );
+
+  assert.equal(
+    searchRows(
+      rows,
+      "d004",
+      true,
+    )[0].docId,
+    "D004",
+  );
+
+  assert.equal(rows.length, 4);
+
+  assert.equal(
+    searchRows(
+      extended.documents,
+      "",
+      false,
+    )[0].date,
+    "2016-11-07",
+  );
+});
+
+test("互动证据方向与导出", () => {
+  const data = demo();
+
+  const e = data.interactions[0];
+
+  setFilters({
+    communityPair: [
+      e.sourceCommunityId,
+      e.targetCommunityId,
+    ],
+  });
+
+  const result = view(data);
+
+  const rows = result.documents.filter(
+    (d) =>
+      d.docId === e.evidenceDocId,
+  );
+
+  assert.equal(rows.length, 1);
+
+  assert.ok(
+    evidenceCsv(rows, result).includes(
+      '"' + e.interactionId + '"',
+    ),
+  );
+
+  assert.ok(
+    evidenceCsv(
+      [
+        {
+          ...rows[0],
+          text: '=1,"x"',
+        },
+      ],
+      result,
+    ).endsWith('"\'=1,""x"""'),
   );
 });

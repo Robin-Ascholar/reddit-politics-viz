@@ -44,7 +44,25 @@ python -m unittest discover -s tests -v
 - [近期补充资料核验](reports/Reddit近期补充语料核验.md)
 - [数据交付约定](docs/data-contract.md)
 
-原始语料、Parquet、课程附件及其他生成的大文件保留本地，不进入 Git。仓库提交下载/检查脚本、来源清单、聚合统计和说明；新成员按需要恢复数据：
+## 直接下载已上传的数据
+
+原始 JSON、Parquet 和存档样本已作为独立附件上传到 [数据 Release：data-2026-12-15](https://github.com/Robin-Ascholar/reddit-politics-viz/releases/tag/data-2026-12-15)，课程数据和补充数据分别打包。普通 `git clone` /「Download ZIP」只下载源码，不包含 Release 附件。
+
+同学可以在 Release 页面手动下载对应数据包，并解压到仓库根目录；也可以只用 Python 标准库一键恢复并校验：
+
+```bash
+# 恢复全部 16 个数据文件，自动放回课程/补充数据各自的原目录
+python scripts/download_release_data.py
+
+# 也可按需只取课程数据、2024 数据或存档样本
+python scripts/download_release_data.py --dataset course
+python scripts/download_release_data.py --dataset reddit-2024
+python scripts/download_release_data.py --dataset arctic
+```
+
+[数据包与 SHA-256 清单](data/releases/data-2026-12-15/manifest.json)记录压缩包和内部每个文件的大小、校验值与来源。上传的是 2026-12-13 已采集的快照，上传日期不会改变数据的历史时间覆盖。
+
+原始大文件通过 Releases 分发，不进入 Git 历史；课程 Word/PDF 等附件仍按课程网页获取。以下保留从原始来源重新采集与检查的方式：
 
 ```bash
 # 课程数据：去重下载约 1.96 GB

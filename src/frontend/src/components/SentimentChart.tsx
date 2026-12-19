@@ -1,41 +1,294 @@
-import { useFilteredData } from "../hooks/useFilteredData";
-import { useFilterStore } from "../store/useFilterStore";
-import { Button, Space } from "antd";
+import { useMemo } from 'react';
+import ReactECharts from 'echarts-for-react';
+import { Empty, Space } from 'antd';
+import type { EChartsOption } from 'echarts';
+import { useFilterStore } from '../store/useFilterStore';
+import { useFilteredData } from '../hooks/useFilteredData';
+import {
+  computeSentimentDifferences,
+  computeSentimentStats,
+  type SentimentCommunity,
+  type SentimentDocument,
+  type SentimentLabel,
+} from './sentimentStats';
+
+// ============================================================
+// 视觉配置区（接口文档未规定、由 B 设定，A 有统一规范时在此修改）
+// ============================================================
+const V4_CONFIG = {
+  // 情感配色：正面绿、中性灰、负面红
+  color: {
+    positive: '#52c41a',
+    neutral: '#bfbfbf',
+    negative: '#cf3339',
+  },
+  sentimentLabel: {
+    positive: '正面',
+    neutral: '中性',
+    negative: '负面',
+  },
+  groupLabel: {
+    liberal: '自由派',
+    conservative: '保守派',
+  },
+  title: '两组情感占比（仅含有标签文本）',
+  empty: '当前筛选条件下暂无有效情感标签数据',
+  chartHeight: 240,
+  barWidth: 30,
+  dimOpacity: 0.3,
+  rateDecimals: 1,
+  renderer: 'canvas' as const,
+};
+
+const SENTIMENTS: SentimentLabel[] = ['positive', 'neutral', 'negative'];
+const GROUPS = ['liberal', 'conservative'] as const;
+
 export default function SentimentChart() {
-  const { documents, communities } = useFilteredData(["group", "sentiment"]);
   const { filters, setFilters } = useFilterStore();
+
+  // V4 忽略自身的 group、sentiment 条件，保留对照范围
+  const { documents, communities } = useFilteredData(['group', 'sentiment']);
+
+  const stats = useMemo(
+    () =>
+      computeSentimentStats(
+        documents as SentimentDocument[],
+        communities as SentimentCommunity[],
+      ),
+    [documents, communities],
+  );
+
+  // 情感差异（净分、占比差），口径已与分析组确认
+  const diff = useMemo(() => computeSentimentDifferences(stats), [stats]);
+
+  const hasAnyValid =
+    stats.liberal.validTotal > 0 || stats.conservative.validTotal > 0;
+  const anySelected = filters.group !== null && filters.sentiment !== null;
+
+  // 点击某组的某个情感区段，同时提交组别和情感；再点取消
+  const handleClick = (params: { name?: string; seriesName?: string }) => {
+    const groupKey = (Object.keys(V4_CONFIG.groupLabel) as Array<keyof typeof V4_CONFIG.groupLabel>)
+      .find((k) => V4_CONFIG.groupLabel[k] === params.name);
+    const sentimentKey = (Object.keys(V4_CONFIG.sentimentLabel) as SentimentLabel[])
+      .find((k) => V4_CONFIG.sentimentLabel[k] === params.seriesName);
+    if (!groupKey || !sentimentKey) return;
+
+    if (filters.group === groupKey && filters.sentiment === sentimentKey) {
+      setFilters({ group: null, sentiment: null });
+    } else {
+      setFilters({ group: groupKey, sentiment: sentimentKey });
+    }
+  };
+
+  const option = useMemo<EChartsOption>(() => {
+    const yData = GROUPS.map((g) => V4_CONFIG.groupLabel[g]);
+
+    const series = SENTIMENTS.map((sentiment) => ({
+      name: V4_CONFIG.sentimentLabel[sentiment],
+      type: 'bar' as const,
+      stack: 'sentiment',
+      barWidth: V4_CONFIG.barWidth,
+      data: GROUPS.map((group) => {
+        const selected =
+          filters.group === group && filters.sentiment === sentiment;
+        return {
+          value: stats[group].percentages[sentiment] ?? 0,
+          itemStyle: {
+            color: V4_CONFIG.color[sentiment],
+            opacity: anySelected && !selected ? V4_CONFIG.dimOpacity : 1,
+            borderColor: selected ? '#000' : 'transparent',
+            borderWidth: selected ? 2 : 0,
+          },
+        };
+      }),
+    }));
+
+    return {
+      color: SENTIMENTS.map((s) => V4_CONFIG.color[s]),
+      title: {
+        text: V4_CONFIG.title,
+        left: 'center',
+        textStyle: { fontSize: 13, fontWeight: 'normal' },
+      },
+      tooltip: {
+        trigger: 'axis',
+        axisPointer: { type: 'shadow' },
+        formatter: (params: unknown) => {
+          const list = params as Array<{
+            name: string;
+            seriesName: string;
+            value: number;
+          }>;
+          const groupName = list[0].name;
+          const groupKey = GROUPS.find(
+            (g) => V4_CONFIG.groupLabel[g] === groupName,
+          );
+          if (!groupKey) return groupName;
+          const s = stats[groupKey];
+          const lines = [
+            `<b>${groupName}</b>`,
+            `有效样本：${s.validTotal} 条，缺失标签：${s.missing} 条`,
+          ];
+          for (const item of list) {
+            const key = (Object.keys(V4_CONFIG.sentimentLabel) as SentimentLabel[])
+              .find((k) => V4_CONFIG.sentimentLabel[k] === item.seriesName);
+            lines.push(
+              `${item.seriesName}：${item.value.toFixed(V4_CONFIG.rateDecimals)}%（${
+                key ? s.counts[key] : 0
+              } 条）`,
+            );
+          }
+          return lines.join('<br/>');
+        },
+      },
+      legend: {
+        top: 24,
+        data: SENTIMENTS.map((s) => V4_CONFIG.sentimentLabel[s]),
+      },
+      grid: { left: 8, right: 24, top: 56, bottom: 8, containLabel: true },
+      xAxis: {
+        type: 'value',
+        max: 100,
+        axisLabel: { formatter: '{value}%' },
+      },
+      yAxis: { type: 'category', data: yData },
+      series,
+    };
+  }, [stats, filters.group, filters.sentiment, anySelected]);
+
+  // 净情感得分对比（双向条形，0 居中，单位百分点）
+  const diffChartOption = useMemo<EChartsOption>(
+    () => ({
+      title: {
+        text: '净情感得分对比（正面占比 − 负面占比，单位百分点）',
+        left: 'center',
+        textStyle: { fontSize: 12, fontWeight: 'normal' },
+      },
+      grid: { left: 8, right: 28, top: 38, bottom: 8, containLabel: true },
+      tooltip: {
+        formatter: (params: unknown) => {
+          const p = params as { name: string; value: number };
+          return `<b>${p.name}</b><br/>净情感得分：${p.value.toFixed(
+            V4_CONFIG.rateDecimals,
+          )} 百分点`;
+        },
+      },
+      xAxis: { type: 'value', min: -100, max: 100 },
+      yAxis: {
+        type: 'category',
+        data: GROUPS.map((g) => V4_CONFIG.groupLabel[g]),
+      },
+      series: [
+        {
+          type: 'bar',
+          barWidth: 20,
+          data: GROUPS.map((g) => {
+            const v = diff.netScore[g];
+            const isNull = v === null;
+            return {
+              value: v ?? 0,
+              itemStyle: {
+                color: g === 'liberal' ? '#1677ff' : '#cf3339',
+                opacity: isNull ? 0.3 : 1,
+              },
+              label: {
+                show: !isNull,
+                position: (v ?? 0) >= 0 ? 'right' : 'left',
+                formatter: (p: unknown) =>
+                  Number((p as { value: number }).value).toFixed(
+                    V4_CONFIG.rateDecimals,
+                  ),
+                fontSize: 11,
+              },
+            };
+          }),
+        },
+      ],
+    }),
+    [diff],
+  );
+
+  // 差值格式化：null 显示 —，正数补 +，统一一位小数
+  const formatGap = (v: number | null) =>
+    v === null
+      ? '—'
+      : `${v > 0 ? '+' : ''}${v.toFixed(V4_CONFIG.rateDecimals)}`;
+
+  if (!hasAnyValid) {
+    return (
+      <Empty
+        description={V4_CONFIG.empty}
+        style={{ padding: '32px 0' }}
+      />
+    );
+  }
+
   return (
-    <Space direction="vertical">
-      {communities.map((c) => (
-        <Space key={c.communityId}>
-          {c.name}
-          {(["negative", "neutral", "positive"] as const).map(
-            (sentiment, i) => {
-              const selected =
-                filters.group === c.group && filters.sentiment === sentiment;
-              const count = documents.filter(
-                (d) =>
-                  d.communityId === c.communityId && d.sentiment === sentiment,
-              ).length;
-              return (
-                <Button
-                  key={sentiment}
-                  type={selected ? "primary" : "default"}
-                  onClick={() =>
-                    setFilters(
-                      selected
-                        ? { group: null, sentiment: null }
-                        : { group: c.group, sentiment },
-                    )
-                  }
-                >
-                  {["负面", "中性", "正面"][i]} {count}
-                </Button>
-              );
-            },
-          )}
-        </Space>
-      ))}
-    </Space>
+    <div>
+      <ReactECharts
+        option={option}
+        style={{ width: '100%', height: V4_CONFIG.chartHeight }}
+        onEvents={{ click: handleClick }}
+        opts={{ renderer: V4_CONFIG.renderer }}
+      />
+
+      {/* 每组有效评论数与情感占比明细，填补图表下方留白 */}
+      <div style={{ marginTop: 12, fontSize: 12 }}>
+        {GROUPS.map((group) => {
+          const s = stats[group];
+          return (
+            <div
+              key={group}
+              style={{
+                padding: '8px 0',
+                borderTop: '1px solid #f0f0f0',
+              }}
+            >
+              <div style={{ fontWeight: 600, marginBottom: 4 }}>
+                {V4_CONFIG.groupLabel[group]}：有效评论 {s.validTotal} 条
+                {s.missing > 0 ? `，缺失标签 ${s.missing} 条` : ''}
+              </div>
+              <Space size={14} wrap>
+                {SENTIMENTS.map((sentiment) => (
+                  <span key={sentiment}>
+                    <span style={{ color: V4_CONFIG.color[sentiment] }}>●</span>{' '}
+                    {V4_CONFIG.sentimentLabel[sentiment]} {s.counts[sentiment]} 条（
+                    {s.percentages[sentiment] === null
+                      ? '—'
+                      : s.percentages[sentiment]?.toFixed(V4_CONFIG.rateDecimals) + '%'}
+                    ）
+                  </span>
+                ))}
+              </Space>
+            </div>
+          );
+        })}
+      </div>
+
+      {/* 情感差异：净分对比图 + 组间占比差 */}
+      <div
+        style={{
+          marginTop: 16,
+          paddingTop: 12,
+          borderTop: '1px solid #f0f0f0',
+        }}
+      >
+        <ReactECharts
+          option={diffChartOption}
+          style={{ width: '100%', height: 150 }}
+          opts={{ renderer: V4_CONFIG.renderer }}
+        />
+        <div style={{ fontSize: 12, marginTop: 6 }}>
+          <div style={{ fontWeight: 600, marginBottom: 4 }}>
+            组间占比差（自由派 − 保守派，单位百分点）
+          </div>
+          <Space size={18} wrap>
+            <span>正面 {formatGap(diff.positiveGap)}</span>
+            <span>负面 {formatGap(diff.negativeGap)}</span>
+            <span>净情感得分差 {formatGap(diff.netScoreGap)}</span>
+          </Space>
+        </div>
+      </div>
+    </div>
   );
 }

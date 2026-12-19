@@ -1,1 +1,18 @@
-[]
+[
+  {
+    "interactionId": "I001",
+    "sourceCommunityId": "community_A",
+    "targetCommunityId": "community_B",
+    "date": "2016-11-08",
+    "type": "reference",
+    "evidenceDocId": "D002"
+  },
+  {
+    "interactionId": "I002",
+    "sourceCommunityId": "community_B",
+    "targetCommunityId": "community_A",
+    "date": "2016-11-08",
+    "type": "reply",
+    "evidenceDocId": "D004"
+  }
+]

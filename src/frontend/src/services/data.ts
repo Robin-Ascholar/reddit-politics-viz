@@ -4,6 +4,8 @@ import type {
   Interaction,
 } from "../types/data";
 
+import { demo } from "../demo";
+
 async function read<T>(file: string): Promise<T> {
   const response = await fetch(
     import.meta.env.BASE_URL + "data/mock/" + file,
@@ -42,7 +44,13 @@ export async function loadSamples() {
 
   return {
     basic: buildSample(rows, interactions),
-    extended: buildSample([...rows, ...extra], interactions),
+
+    extended: buildSample(
+      [...rows, ...extra],
+      interactions,
+    ),
+
+    demo: demo(),
   };
 }
 
