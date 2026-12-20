@@ -758,7 +758,7 @@ const currentView =
 
 // 真实课程数据页面
 
-if (currentView === "course") {
+if (currentView !== "mock") {
 
   root.render(
     <ConfigProvider theme={theme}>

@@ -4,6 +4,7 @@ import Chart from "echarts-for-react";
 
 import {
   Card,
+  Slider,
   Select,
   Segmented,
   Table,
@@ -58,7 +59,138 @@ type TrendMode =
 // 真实数据分析页面
 // ========================================
 
+
+type Cell = string | number | null;
+
+function exportCSV(
+  name: string,
+  rows: Cell[][],
+) {
+  const escape = (value: Cell) => {
+    let text = String(value ?? "");
+
+    if (
+      typeof value === "string" &&
+      /^\s*[=+@-]/.test(text)
+    ) {
+      text = "'" + text;
+    }
+
+    return '"' +
+      text.replaceAll('"', '""') +
+      '"';
+  };
+
+  const content = rows
+    .map(row => row.map(escape).join(","))
+    .join("\r\n");
+
+  const blob = new Blob(
+    ["\uFEFF", content],
+    { type: "text/csv;charset=utf-8" },
+  );
+
+  const url = URL.createObjectURL(blob);
+
+  const link = document.createElement("a");
+
+  link.href = url;
+  link.download = name + ".csv";
+
+  document.body.appendChild(link);
+
+  link.click();
+  link.remove();
+
+  setTimeout(
+    () => URL.revokeObjectURL(url),
+    2000,
+  );
+}
+
+const last = data.months.length - 1;
+
+const round = (value: number) =>
+  Number(value.toFixed(2));
+
+const markers = Object.entries(eventNames)
+  .map(([id, name]) => ({
+    id,
+    name,
+    month:
+      data.events.find(
+        row => row.id === id,
+      )?.date.slice(0, 7) ?? "",
+  }));
+
+function aggregate(
+  start: number,
+  end: number,
+  annual: boolean,
+) {
+  const result: {
+    key: string;
+    from: string;
+    to: string;
+    n: number;
+    liberal: number;
+    conservative: number;
+  }[] = [];
+
+  for (let i = start; i <= end; i++) {
+    const month = data.months[i];
+
+    const key = annual
+      ? month.slice(0, 4)
+      : month;
+
+    if (result.at(-1)?.key !== key) {
+      result.push({
+        key,
+        from: month,
+        to: month,
+        n: 0,
+        liberal: 0,
+        conservative: 0,
+      });
+    }
+
+    const row = result[result.length - 1];
+
+    row.to = month;
+    row.n++;
+
+    for (const group of groups) {
+      row[group] += data[group][i];
+    }
+  }
+
+  return result;
+}
+
 export default function Course() {
+  const [[start, end], setRange] =
+    useState<[number, number]>([0, last]);
+
+  const [annual, setAnnual] =
+    useState(false);
+
+  const [metric, setMetric] =
+    useState("count");
+
+  const periods = aggregate(
+    start,
+    end,
+    annual,
+  );
+
+  const months = data.months.slice(
+    start,
+    end + 1,
+  );
+
+  const rangeLabel =
+    months[0] + " 至 " + months.at(-1);
 
   const [eventId, setEventId] =
     useState("election_2016");
@@ -77,21 +209,19 @@ export default function Course() {
   // 数据统计
   // ========================================
 
-  const liberalTotal = data.liberal.reduce(
-    (a, b) => a + b,
+
+  const liberalTotal = periods.reduce(
+    (total, row) => total + row.liberal,
     0,
   );
 
-  const conservativeTotal =
-    data.conservative.reduce(
-      (a, b) => a + b,
-      0,
-    );
+  const conservativeTotal = periods.reduce(
+    (total, row) => total + row.conservative,
+    0,
+  );
 
   const total =
     liberalTotal + conservativeTotal;
-
-  const months = data.months;
 
   const rows = data.events.filter(
     (item) =>
@@ -110,7 +240,7 @@ export default function Course() {
 
   const statistics = [
     {
-      title: "推荐质量档记录总量",
+      title: "所选区间记录总量",
       value: total,
       unit: "条",
       color: "#086959",
@@ -140,46 +270,56 @@ export default function Course() {
   // 趋势计算
   // ========================================
 
+
   function trendValues(
-    group: "liberal" | "conservative",
+    group: typeof groups[number],
   ) {
-    const values = data[group];
+    const maximum = Math.max(
+      ...periods.map(row => row[group]),
+    );
 
-    if (trendMode === "count") {
-      return values;
-    }
+    return periods.map(row => {
+      if (trendMode === "count") {
+        return row[group];
+      }
 
-    if (trendMode === "normalized") {
+      const divisor =
+        trendMode === "normalized"
+          ? maximum
+          : row.liberal + row.conservative;
 
-      const maximum = Math.max(...values);
-
-      return values.map((value) =>
-        maximum > 0
-          ? Number(
-              (
-                value / maximum * 100
-              ).toFixed(2),
-            )
-          : null,
-      );
-    }
-
-    return values.map((value, index) => {
-
-      const monthTotal =
-        data.liberal[index] +
-        data.conservative[index];
-
-      return monthTotal > 0
-        ? Number(
-            (
-              value / monthTotal * 100
-            ).toFixed(2),
-          )
+      return divisor > 0
+        ? round(row[group] * 100 / divisor)
         : null;
     });
   }
 
+  const values = groups.map(trendValues);
+
+  const rate = metric === "rate";
+  const daily = metric === "daily";
+
+  function selectEvent(id: string) {
+    setEventId(id);
+
+    const marker = markers.find(
+      item => item.id === id,
+    );
+
+    const index = data.months.indexOf(
+      marker?.month ?? "",
+    );
+
+    if (
+      index >= 0 &&
+      (index < start || index > end)
+    ) {
+      setRange([
+        Math.max(0, index - 6),
+        Math.min(last, index + 6),
+      ]);
+    }
+  }
 
   // ========================================
   // 事件统计
@@ -244,10 +384,10 @@ export default function Course() {
         </Space>
 
         <Button
-          href="./"
+          href="?view=mock"
           size="large"
         >
-          返回模拟联调页面
+          模拟联调页面
         </Button>
       </div>
 
@@ -330,7 +470,7 @@ export default function Course() {
       {/* ================================== */}
 
       <Card
-        title="历史月度记录趋势"
+        title="历史记录趋势"
 
         extra={
           <Tag color="cyan">
@@ -378,7 +518,7 @@ export default function Course() {
                 value: "normalized",
               },
               {
-                label: "月度占比",
+                label: annual ? "年度占比" : "月度占比",
                 value: "share",
               },
             ]}
@@ -390,8 +530,122 @@ export default function Course() {
         </div>
 
 
+
+        <Space
+          wrap
+          style={{ marginBottom: 16 }}
+        >
+          <Segmented
+            value={annual ? "年度" : "月度"}
+            options={["月度", "年度"]}
+            onChange={value =>
+              setAnnual(value === "年度")
+            }
+          />
+
+          {[12, 36, 60].map(n => (
+            <Button
+              key={n}
+
+              onClick={() =>
+                setRange([
+                  Math.max(0, last - n + 1),
+                  last,
+                ])
+              }
+            >
+              末 {n} 个月
+            </Button>
+          ))}
+
+          <Button
+            onClick={() =>
+              setRange([0, last])
+            }
+          >
+            全部时间
+          </Button>
+
+          <Button
+            type="primary"
+
+            onClick={() =>
+              exportCSV(
+                "趋势_" + rangeLabel,
+                [
+                  [
+                    "来源",
+                    "起始月份",
+                    "结束月份",
+                    "自由派记录",
+                    "保守派记录",
+                    "展示模式",
+                    "自由派显示值",
+                    "保守派显示值",
+                  ],
+
+                  ...periods.map((row, i) => [
+                    data.source,
+                    row.from,
+                    row.to,
+                    row.liberal,
+                    row.conservative,
+                    trendMode,
+                    values[0][i],
+                    values[1][i],
+                  ]),
+                ],
+              )
+            }
+          >
+            导出趋势 CSV
+          </Button>
+        </Space>
+
+        <div style={{ marginBottom: 12 }}>
+          <Space wrap>
+            {markers.map(marker => (
+              <Button
+                key={marker.id}
+
+                size="small"
+
+                type={
+                  eventId === marker.id
+                    ? "primary"
+                    : "default"
+                }
+
+                onClick={() =>
+                  selectEvent(marker.id)
+                }
+              >
+                {marker.name}
+              </Button>
+            ))}
+          </Space>
+        </div>
+
         <Chart
           notMerge
+
+          onEvents={{
+            click: (p: {
+              componentType: string;
+              name: string;
+            }) => {
+              const marker = markers.find(
+                item => item.name === p.name,
+              );
+
+              if (
+                p.componentType === "markLine" &&
+                marker
+              ) {
+                selectEvent(marker.id);
+              }
+            },
+          }}
 
           style={{
             height: 420,
@@ -399,20 +653,20 @@ export default function Course() {
           }}
 
           option={{
-            animationDuration: 400,
+            animation: false,
 
             color: colors,
 
             legend: {
               top: 0,
-              itemGap: 28,
+              itemGap: 16, selectedMode: false,
             },
 
             grid: {
               left: 70,
               right: 36,
               top: 76,
-              bottom: 82,
+              bottom: 36,
             },
 
             tooltip: {
@@ -434,43 +688,27 @@ export default function Course() {
               right: 10,
 
               feature: {
-                restore: {},
+
 
                 saveAsImage: {
-                  name: "Reddit历史月度趋势",
+                  name: "Reddit历史记录趋势",
                   pixelRatio: 2,
                 },
               },
             },
 
-            dataZoom: [
-              {
-                type: "inside",
-              },
-              {
-                type: "slider",
-
-                bottom: 15,
-
-                height: 24,
-
-                start: 0,
-
-                end: 100,
-
-                borderColor: "#dce5ed",
-
-                fillerColor:
-                  "rgba(8,105,89,0.12)",
-              },
-            ],
-
             xAxis: {
               type: "category",
 
-              data: months,
 
-              boundaryGap: false,
+              data: periods.map(row =>
+                annual && row.n < 12
+                  ? row.key + "*"
+                  : row.key,
+              ),
+
+
+              boundaryGap: periods.length === 1,
 
               axisTick: {
                 show: false,
@@ -503,7 +741,7 @@ export default function Course() {
                   ? "记录数量"
                   : trendMode === "normalized"
                     ? "相对峰值"
-                    : "月度占比",
+                    : annual ? "年度占比" : "月度占比",
 
               axisLabel: {
                 color: "#64748b",
@@ -529,7 +767,7 @@ export default function Course() {
 
                 type: "line",
 
-                showSymbol: false,
+                showSymbol: periods.length <= 15,
 
                 smooth: false,
 
@@ -548,34 +786,86 @@ export default function Course() {
                   : {
                       symbol: "none",
 
-                      silent: true,
 
-                      lineStyle: {
-                        color: "#64748b",
-                        type: "dashed",
-                        width: 1.5,
-                      },
+                      silent: false,
 
-                      label: {
-                        formatter: "{b}",
-                        fontSize: 12,
-                      },
+                      data: markers
+                        .filter(marker =>
+                          months.includes(marker.month),
+                        )
+                        .map(marker => ({
+                          name: marker.name,
 
-                      data: [
-                        {
-                          name:
-                            eventNames[eventId],
+                          xAxis: periods.findIndex(
+                            row =>
+                              row.from <= marker.month &&
+                              marker.month <= row.to,
+                          ),
 
-                          xAxis:
-                            eventDate.slice(0, 7),
-                        },
-                      ],
+                          lineStyle: {
+                            color:
+                              eventId === marker.id
+                                ? "#086959"
+                                : "#94a3b8",
+
+                            width:
+                              eventId === marker.id
+                                ? 3
+                                : 2,
+
+                            type: "dashed",
+                          },
+
+                          label: {
+                            show: eventId === marker.id,
+                            position: "insideEndBottom",
+                            formatter: "{b}",
+                            color: "#086959",
+                            backgroundColor: "#ffffffdf",
+                            padding: 3,
+                          },
+                        })),
                     },
               }),
             ),
           }}
         />
 
+
+
+        <Slider
+          range
+
+          min={0}
+          max={last}
+          step={1}
+
+          value={[start, end]}
+
+          tooltip={{
+            formatter: index =>
+              data.months[index ?? 0],
+          }}
+
+          onChange={value =>
+            setRange([value[0], value[1]])
+          }
+        />
+
+        <div
+          style={{
+            textAlign: "center",
+            marginBottom: 16,
+          }}
+        >
+          <Tag color="cyan">
+            {rangeLabel}
+          </Tag>
+
+          <Text type="secondary">
+            共 {months.length} 个月
+          </Text>
+        </div>
 
         <div
           style={{
@@ -587,28 +877,41 @@ export default function Course() {
             lineHeight: 1.9,
           }}
         >
+
           {trendMode === "count" && (
             <div>
-              绝对数量展示各社区群体每月的推荐质量档记录数。
+              按所选月份汇总推荐质量档记录量。
             </div>
           )}
 
           {trendMode === "normalized" && (
             <div>
-              归一化趋势将各群体自身的历史最高月度记录量设为100%，
-              用于比较相对变化。
+              各组以所选区间自身最高单期记录量为100%，
+              调整范围后重新计算。
             </div>
           )}
 
           {trendMode === "share" && (
             <div>
-              月度占比为当前群体记录量占当月两个群体总记录量的比例。
+              以当期两组记录总量为分母，
+              总量为零时留空。
+            </div>
+          )}
+
+          {annual && (
+            <div>
+              * 表示只包含部分月份，
+              全年与部分年份的总量不宜直接对比。
             </div>
           )}
 
           <div>
-            拖动底部滑块可缩放时间范围，
-            虚线表示下方所选事件的发生月份。
+            滑块同步更新趋势与顶部统计。
+            点击虚线或事件按钮切换下方事件对比。
+          </div>
+
+          <div>
+            事件统计与词汇统计使用各自独立的数据范围。
           </div>
 
           <div>
@@ -650,7 +953,7 @@ export default function Course() {
           <Select
             value={eventId}
 
-            onChange={setEventId}
+            onChange={selectEvent}
 
             style={{
               width: 240,
@@ -696,50 +999,154 @@ export default function Course() {
         </Space>
 
 
-        {/* 事件前后分组柱状图 */}
+
+        <div style={{ marginBottom: 16 }}>
+          <Space wrap>
+            <Segmented
+              value={metric}
+
+              options={[
+                {
+                  label: "记录总量",
+                  value: "count",
+                },
+                {
+                  label: "日均记录量",
+                  value: "daily",
+                },
+                {
+                  label: "相对变化率",
+                  value: "rate",
+                },
+              ]}
+
+              onChange={value =>
+                setMetric(String(value))
+              }
+            />
+
+            <Button
+              type="primary"
+
+              onClick={() =>
+                exportCSV(
+                  eventId + "_" + days + "天",
+                  [
+                    [
+                      "来源",
+                      "事件",
+                      "日期",
+                      "窗口天数",
+                      "群体",
+                      "事件前",
+                      "当天",
+                      "事件后",
+                      "前日均",
+                      "后日均",
+                      "变化量",
+                      "变化率(%)",
+                    ],
+
+                    ...eventRows.map(row => [
+                      data.source,
+                      row.id,
+                      row.date,
+                      row.days,
+                      row.group,
+                      row.before,
+                      row.day,
+                      row.after,
+                      round(row.before / days),
+                      round(row.after / days),
+                      row.difference,
+                      row.change == null
+                        ? null
+                        : round(row.change),
+                    ]),
+                  ],
+                )
+              }
+            >
+              导出事件 CSV
+            </Button>
+          </Space>
+        </div>
 
         <Chart
           notMerge
 
-          style={{
-            height: 320,
-          }}
+          style={{ height: 340 }}
 
           option={{
             color: colors,
 
             legend: {
-              top: 0,
+              top: 8,
             },
 
             tooltip: {
               trigger: "axis",
+              confine: true,
 
               axisPointer: {
                 type: "shadow",
               },
+
+              valueFormatter: (
+                value: number | null,
+              ) =>
+                value == null
+                  ? "无基准"
+                  : value + (
+                      rate
+                        ? "%"
+                        : daily
+                          ? " 条/天"
+                          : " 条"
+                    ),
             },
 
             grid: {
-              left: 70,
+              left: 24,
               right: 30,
-              top: 55,
-              bottom: 40,
+              top: 75,
+              bottom: 35,
+              containLabel: true,
             },
 
             xAxis: {
               type: "category",
 
-              data: [
-                `事件前${days}天`,
-                `事件后${days}天`,
-              ],
+              axisLine: {
+                onZero: false,
+              },
+
+              axisLabel: {
+                margin: 18,
+              },
+
+              data: rate
+                ? ["相对事件前变化"]
+                : [
+                    "事件前" + days + "天",
+                    "事件后" + days + "天",
+                  ],
             },
 
             yAxis: {
               type: "value",
 
-              name: "记录量",
+              name: rate
+                ? "变化率"
+                : daily
+                  ? "条/天"
+                  : "记录量",
+
+              axisLabel: {
+                formatter: rate
+                  ? "{value}%"
+                  : "{value}",
+              },
 
               splitLine: {
                 lineStyle: {
@@ -749,40 +1156,52 @@ export default function Course() {
               },
             },
 
-            series: groups.map(
-              (group, i) => {
+            series: groups.map((group, i) => {
+              const row = eventRows.find(
+                item => item.group === group,
+              );
 
-                const row = rows.find(
-                  (item) =>
-                    item.group === group,
-                );
+              const points = !row
+                ? []
+                : rate
+                  ? [
+                      row.change == null
+                        ? null
+                        : round(row.change),
+                    ]
+                  : [
+                      row.before,
+                      row.after,
+                    ].map(value =>
+                      daily
+                        ? round(value / days)
+                        : value,
+                    );
 
-                return {
-                  name: labels[i],
+              return {
+                name: labels[i],
+                type: "bar",
 
-                  type: "bar",
+                barMaxWidth: 80,
 
-                  barMaxWidth: 80,
+                data: points,
 
-                  data: [
-                    row?.before ?? null,
-                    row?.after ?? null,
-                  ],
+                label: {
+                  show: true,
 
-                  label: {
-                    show: true,
-                    position: "top",
-                  },
+                  position:
+                    rate && (row?.change ?? 0) < 0
+                      ? "bottom"
+                      : "top",
 
-                  itemStyle: {
-                    borderRadius: [5, 5, 0, 0],
-                  },
-                };
-              },
-            ),
+                  formatter: rate
+                    ? "{c}%"
+                    : "{c}",
+                },
+              };
+            }),
           }}
         />
-
 
         {/* 事件详细统计表 */}
 
@@ -952,6 +1371,41 @@ export default function Course() {
           <Text type="secondary">
             按两组词项出现率差异的绝对值降序排列
           </Text>
+
+
+          <Button
+            type="primary"
+
+            onClick={() =>
+              exportCSV(
+                "time_matched_top" + topN,
+                [
+                  [
+                    "来源",
+                    "样本",
+                    "词项",
+                    "自由派每千样本",
+                    "保守派每千样本",
+                    "差值(自由派减保守派)",
+                  ],
+
+                  ...terms.map(term => [
+                    data.source,
+                    "time_matched",
+                    term.word,
+                    term.liberal,
+                    term.conservative,
+                    round(
+                      term.liberal -
+                      term.conservative,
+                    ),
+                  ]),
+                ],
+              )
+            }
+          >
+            导出词汇 CSV
+          </Button>
 
           <Segmented
             value={topN}
