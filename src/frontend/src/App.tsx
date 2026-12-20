@@ -43,11 +43,33 @@ import TermComparison from "./components/TermComparison";
 import SentimentChart from "./components/SentimentChart";
 import CommunityMatrix from "./components/CommunityMatrix";
 
+import Course from "./components/Course";
+
 import type { FilterState } from "./types/data";
 
 const { Text } = Typography;
 
 type Mode = "basic" | "extended" | "demo";
+
+
+// ========================================
+// 全局主题配置
+// ========================================
+
+const theme = {
+  token: {
+    colorPrimary: "#086959",
+    borderRadius: 10,
+    colorText: "#19354a",
+    colorBorderSecondary: "#e5eaf0",
+    fontFamily: '"Microsoft YaHei", system-ui, sans-serif',
+  },
+};
+
+
+// ========================================
+// 模拟数据可视分析页面
+// ========================================
 
 function App({
   samples,
@@ -72,6 +94,11 @@ function App({
 
   const range = filters.dateRange;
 
+
+  // ========================================
+  // 统计概览
+  // ========================================
+
   const groupOf = new Map(
     communities.map((c) => [
       c.communityId,
@@ -80,7 +107,8 @@ function App({
   );
 
   const liberalCount = documents.filter(
-    (d) => groupOf.get(d.communityId) === "liberal",
+    (d) =>
+      groupOf.get(d.communityId) === "liberal",
   ).length;
 
   const conservativeCount = documents.filter(
@@ -133,7 +161,11 @@ function App({
     },
   ];
 
-  // 当前生效的筛选条件
+
+  // ========================================
+  // 当前筛选条件
+  // ========================================
+
   const activeFilters: {
     key: keyof FilterState;
     label: string;
@@ -218,457 +250,499 @@ function App({
     });
   }
 
-  return (
-    <ConfigProvider
-      theme={{
-        token: {
-          colorPrimary: "#086959",
-          borderRadius: 10,
-          colorText: "#19354a",
-          colorBorderSecondary: "#e5eaf0",
 
-          fontFamily:
-            '"Microsoft YaHei", system-ui, sans-serif',
-        },
+  return (
+    <main
+      style={{
+        maxWidth: 1440,
+        margin: "0 auto",
+        padding: "28px clamp(12px, 2vw, 32px)",
       }}
     >
+      {/* 页面标题 */}
+
       <div
         style={{
-          minHeight: "100vh",
-          background: "#f3f6f9",
+          marginBottom: 24,
         }}
       >
-        <main
+        <div
           style={{
-            maxWidth: 1440,
-            margin: "0 auto",
-            padding: "28px clamp(12px, 2vw, 32px)",
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "space-between",
+            flexWrap: "wrap",
+            gap: 16,
           }}
         >
-          {/* 页面标题 */}
+          <Space wrap>
+            <Tag color="cyan">
+              REDDIT
+            </Tag>
 
-          <div
-            style={{
-              marginBottom: 24,
-            }}
-          >
-            <Space wrap>
-              <Tag color="cyan">REDDIT</Tag>
-
-              <Tag color="gold">模拟数据</Tag>
-
-              <Text type="secondary">
-                UTC 时间
-              </Text>
-            </Space>
-
-            <h1
-              style={{
-                fontSize: 30,
-                fontWeight: 700,
-                margin: "12px 0 8px",
-                color: "#19354a",
-              }}
-            >
-              Reddit 政治社区讨论分析
-            </h1>
+            <Tag color="gold">
+              模拟数据
+            </Tag>
 
             <Text type="secondary">
-              比较不同政治倾向社区的讨论热度、
-              主题演化、情感分布与跨社区互动。
+              UTC 时间
             </Text>
-          </div>
+          </Space>
 
-          {/* 全局控制面板 */}
+          <Button
+            type="primary"
+            size="large"
+            href="?view=course"
 
-          <Card>
-            <Space wrap size={12}>
-              <Segmented
-                value={mode}
-
-                options={[
-                  {
-                    label: "基础 4 条",
-                    value: "basic",
-                  },
-                  {
-                    label: "扩展 8 条",
-                    value: "extended",
-                  },
-                  {
-                    label: "模拟 60 天",
-                    value: "demo",
-                  },
-                ]}
-
-                onChange={(value: Mode) => {
-                  resetFilters();
-
-                  useDataStore.setState(
-                    samples[value],
-                  );
-
-                  setMode(value);
-                }}
-              />
-
-              {eventIds.length > 0 && (
-                <Select
-                  style={{
-                    width: 210,
-                  }}
-
-                  allowClear
-
-                  placeholder="选择事件窗口"
-
-                  value={filters.eventId ?? undefined}
-
-                  options={eventIds.map((id) => ({
-                    value: id,
-                    label: events[id].label,
-                  }))}
-
-                  onChange={(value) =>
-                    setFilters({
-                      eventId: value ?? null,
-                    })
-                  }
-                />
-              )}
-
-              <Select
-                style={{
-                  width: 135,
-                }}
-
-                allowClear
-
-                placeholder="全部主题"
-
-                value={filters.topicId ?? undefined}
-
-                options={availableTopics.map(
-                  (value) => ({
-                    value,
-                    label: topicLabels[value] ?? value,
-                  }),
-                )}
-
-                onChange={(value) =>
-                  setFilters({
-                    topicId: value ?? null,
-                  })
-                }
-              />
-
-              <Select
-                style={{
-                  width: 135,
-                }}
-
-                allowClear
-
-                placeholder="全部群体"
-
-                value={filters.group ?? undefined}
-
-                options={[
-                  {
-                    label: "自由派",
-                    value: "liberal",
-                  },
-                  {
-                    label: "保守派",
-                    value: "conservative",
-                  },
-                ]}
-
-                onChange={(value) =>
-                  setFilters({
-                    group: value ?? null,
-                  })
-                }
-              />
-
-              <DatePicker.RangePicker
-                style={{
-                  maxWidth: "100%",
-                }}
-
-                defaultPickerValue={[
-                  dayjs("2016-10-01"),
-                  dayjs("2016-11-01"),
-                ]}
-
-                placeholder={[
-                  "开始日期",
-                  "结束日期",
-                ]}
-
-                value={
-                  range
-                    ? [
-                        dayjs(range[0]),
-                        dayjs(range[1]),
-                      ]
-                    : null
-                }
-
-                disabledDate={(date) => {
-                  if (mode !== "demo") {
-                    return false;
-                  }
-
-                  const value =
-                    date.format("YYYY-MM-DD");
-
-                  return (
-                    value < "2016-10-01" ||
-                    value > "2016-11-29"
-                  );
-                }}
-
-                onChange={(_, dates) =>
-                  setFilters({
-                    dateRange:
-                      dates[0] && dates[1]
-                        ? dates
-                        : null,
-                  })
-                }
-              />
-
-              <Button
-                type="primary"
-                onClick={resetFilters}
-              >
-                重置筛选
-              </Button>
-            </Space>
-
-            {/* 已生效的筛选条件 */}
-
-            <div
-              style={{
-                marginTop: 16,
-                borderTop: "1px solid #edf0f4",
-                paddingTop: 14,
-              }}
-            >
-              <Space wrap size={8}>
-                <Text type="secondary">
-                  当前筛选
-                </Text>
-
-                {activeFilters.length === 0 ? (
-                  <Text type="secondary">
-                    全部数据
-                  </Text>
-                ) : (
-                  activeFilters.map((item) => (
-                    <Tag
-                      key={item.key}
-
-                      color="cyan"
-
-                      closable
-
-                      onClose={(e) => {
-                        e.preventDefault();
-
-                        clearFilter(item.key);
-                      }}
-                    >
-                      {item.label}
-                    </Tag>
-                  ))
-                )}
-              </Space>
-            </div>
-          </Card>
-
-          {/* 统计概览 */}
-
-          <Row
-            gutter={[16, 16]}
             style={{
-              marginTop: 20,
+              fontWeight: 600,
             }}
           >
-            {statistics.map((item) => (
-              <Col
-                key={item.title}
-                xs={12}
-                lg={6}
-              >
-                <Card
-                  style={{
-                    height: "100%",
-                    borderTop:
-                      "3px solid " + item.color,
-                  }}
-                >
-                  <Statistic
-                    title={item.title}
+            查看真实课程语料分析 →
+          </Button>
+        </div>
 
-                    value={item.value}
+        <h1
+          style={{
+            fontSize: 30,
+            fontWeight: 700,
+            margin: "12px 0 8px",
+            color: "#19354a",
+          }}
+        >
+          Reddit 政治社区讨论分析
+        </h1>
 
-                    groupSeparator=","
+        <Text type="secondary">
+          比较不同政治倾向社区的讨论热度、
+          主题演化、情感分布与跨社区互动。
+        </Text>
+      </div>
 
-                    suffix={
-                      <span
-                        style={{
-                          fontSize: 14,
-                          fontWeight: 400,
-                        }}
-                      >
-                        {item.unit}
-                      </span>
-                    }
 
-                    valueStyle={{
-                      color: item.color,
-                      fontWeight: 650,
-                      fontSize: 28,
-                    }}
-                  />
-                </Card>
-              </Col>
-            ))}
-          </Row>
+      {/* 全局控制面板 */}
 
-          {/* V1 + V2 */}
+      <Card>
+        <Space wrap size={12}>
 
-          {mode === "demo" && (
-            <>
-              <Card
-                title="讨论热度与主题演化"
+          <Segmented
+            value={mode}
 
-                extra={
-                  <Tag color="cyan">
-                    V1 / V2
-                  </Tag>
-                }
+            options={[
+              {
+                label: "基础 4 条",
+                value: "basic",
+              },
+              {
+                label: "扩展 8 条",
+                value: "extended",
+              },
+              {
+                label: "模拟 60 天",
+                value: "demo",
+              },
+            ]}
 
-                style={{
-                  marginTop: 20,
-                }}
-              >
-                <Temporal />
-              </Card>
+            onChange={(value: Mode) => {
+              resetFilters();
 
-              <EventComparison />
-            </>
+              useDataStore.setState(
+                samples[value],
+              );
+
+              setMode(value);
+            }}
+          />
+
+          {eventIds.length > 0 && (
+            <Select
+              style={{
+                width: 210,
+              }}
+
+              allowClear
+
+              placeholder="选择事件窗口"
+
+              value={filters.eventId ?? undefined}
+
+              options={eventIds.map((id) => ({
+                value: id,
+                label: events[id].label,
+              }))}
+
+              onChange={(value) =>
+                setFilters({
+                  eventId: value ?? null,
+                })
+              }
+            />
           )}
 
-          {/* V3 / V4 / V5 / V6 */}
+          <Select
+            style={{
+              width: 135,
+            }}
 
-          <Row
-            gutter={[20, 20]}
+            allowClear
+
+            placeholder="全部主题"
+
+            value={filters.topicId ?? undefined}
+
+            options={availableTopics.map(
+              (value) => ({
+                value,
+
+                label:
+                  topicLabels[value] ?? value,
+              }),
+            )}
+
+            onChange={(value) =>
+              setFilters({
+                topicId: value ?? null,
+              })
+            }
+          />
+
+          <Select
+            style={{
+              width: 135,
+            }}
+
+            allowClear
+
+            placeholder="全部群体"
+
+            value={filters.group ?? undefined}
+
+            options={[
+              {
+                label: "自由派",
+                value: "liberal",
+              },
+              {
+                label: "保守派",
+                value: "conservative",
+              },
+            ]}
+
+            onChange={(value) =>
+              setFilters({
+                group: value ?? null,
+              })
+            }
+          />
+
+          <DatePicker.RangePicker
+            style={{
+              maxWidth: "100%",
+            }}
+
+            defaultPickerValue={[
+              dayjs("2016-10-01"),
+              dayjs("2016-11-01"),
+            ]}
+
+            placeholder={[
+              "开始日期",
+              "结束日期",
+            ]}
+
+            value={
+              range
+                ? [
+                    dayjs(range[0]),
+                    dayjs(range[1]),
+                  ]
+                : null
+            }
+
+            disabledDate={(date) => {
+              if (mode !== "demo") {
+                return false;
+              }
+
+              const value =
+                date.format("YYYY-MM-DD");
+
+              return (
+                value < "2016-10-01" ||
+                value > "2016-11-29"
+              );
+            }}
+
+            onChange={(_, dates) =>
+              setFilters({
+                dateRange:
+                  dates[0] && dates[1]
+                    ? dates
+                    : null,
+              })
+            }
+          />
+
+          <Button
+            type="primary"
+            onClick={resetFilters}
+          >
+            重置筛选
+          </Button>
+
+        </Space>
+
+
+        {/* 已生效的筛选条件 */}
+
+        <div
+          style={{
+            marginTop: 16,
+            borderTop: "1px solid #edf0f4",
+            paddingTop: 14,
+          }}
+        >
+          <Space wrap size={8}>
+
+            <Text type="secondary">
+              当前筛选
+            </Text>
+
+            {activeFilters.length === 0 ? (
+              <Text type="secondary">
+                全部数据
+              </Text>
+            ) : (
+              activeFilters.map((item) => (
+                <Tag
+                  key={item.key}
+
+                  color="cyan"
+
+                  closable
+
+                  onClose={(e) => {
+                    e.preventDefault();
+
+                    clearFilter(item.key);
+                  }}
+                >
+                  {item.label}
+                </Tag>
+              ))
+            )}
+
+          </Space>
+        </div>
+      </Card>
+
+
+      {/* 统计概览 */}
+
+      <Row
+        gutter={[16, 16]}
+
+        style={{
+          marginTop: 20,
+        }}
+      >
+        {statistics.map((item) => (
+          <Col
+            key={item.title}
+
+            xs={12}
+            lg={6}
+          >
+            <Card
+              style={{
+                height: "100%",
+
+                borderTop:
+                  "3px solid " + item.color,
+              }}
+            >
+              <Statistic
+                title={item.title}
+
+                value={item.value}
+
+                groupSeparator=","
+
+                suffix={
+                  <span
+                    style={{
+                      fontSize: 14,
+                      fontWeight: 400,
+                    }}
+                  >
+                    {item.unit}
+                  </span>
+                }
+
+                valueStyle={{
+                  color: item.color,
+                  fontWeight: 650,
+                  fontSize: 28,
+                }}
+              />
+            </Card>
+          </Col>
+        ))}
+      </Row>
+
+
+      {/* V1 + V2 */}
+
+      {mode === "demo" && (
+        <>
+          <Card
+            title="讨论热度与主题演化"
+
+            extra={
+              <Tag color="cyan">
+                V1 / V2
+              </Tag>
+            }
 
             style={{
               marginTop: 20,
             }}
           >
-            <Col xs={24} lg={12}>
-              <Card
-                title="差异词分析"
+            <Temporal />
+          </Card>
 
-                extra={<Tag>V3</Tag>}
+          <EventComparison />
+        </>
+      )}
 
-                style={{
-                  height: "100%",
-                }}
-              >
-                <TermComparison />
-              </Card>
-            </Col>
 
-            <Col xs={24} lg={12}>
-              <Card
-                title="情感分布"
+      {/* V3 / V4 / V5 / V6 */}
 
-                extra={<Tag>V4</Tag>}
+      <Row
+        gutter={[20, 20]}
 
-                style={{
-                  height: "100%",
-                }}
-              >
-                <SentimentChart />
-              </Card>
-            </Col>
+        style={{
+          marginTop: 20,
+        }}
+      >
 
-            <Col xs={24} lg={12}>
-              <Card
-                title="跨社区互动"
+        {/* V3 差异词 */}
 
-                extra={<Tag>V5</Tag>}
+        <Col xs={24} lg={12}>
+          <Card
+            title="差异词分析"
 
-                style={{
-                  height: "100%",
-                }}
-              >
-                <CommunityMatrix />
-              </Card>
-            </Col>
-            {/* V6 原文证据 */}
+            extra={<Tag>V3</Tag>}
 
-            <Col xs={24} lg={12}>
-              <Card
-                title={
-                  "原文证据 · " +
-                  documents.length.toLocaleString() +
-                  " 条"
-                }
-
-                extra={<Tag>V6</Tag>}
-
-                style={{
-                  height: "100%",
-                }}
-              >
-                <Evidence
-                  key={mode + JSON.stringify(filters)}
-                  data={filteredData}
-                />
-              </Card>
-            </Col>
-          </Row>
-
-          {/* 页面说明 */}
-
-          <div
             style={{
-              marginTop: 28,
-              paddingBottom: 16,
-              textAlign: "center",
-              fontSize: 13,
-              color: "#7b8794",
-              lineHeight: 1.8,
+              height: "100%",
             }}
           >
-            <div>
-              Reddit Politics Visualization
-              {" · "}
-              UTC
-            </div>
+            <TermComparison />
+          </Card>
+        </Col>
 
-            <div>
-              当前使用模拟数据进行交互验证，
-              不代表真实政治社区的行为或研究结论。
-            </div>
-          </div>
-        </main>
+
+        {/* V4 情感分析 */}
+
+        <Col xs={24} lg={12}>
+          <Card
+            title="情感分布"
+
+            extra={<Tag>V4</Tag>}
+
+            style={{
+              height: "100%",
+            }}
+          >
+            <SentimentChart />
+          </Card>
+        </Col>
+
+
+        {/* V5 社区互动 */}
+
+        <Col xs={24} lg={12}>
+          <Card
+            title="跨社区互动"
+
+            extra={<Tag>V5</Tag>}
+
+            style={{
+              height: "100%",
+            }}
+          >
+            <CommunityMatrix />
+          </Card>
+        </Col>
+
+
+        {/* V6 原文证据 */}
+
+        <Col xs={24} lg={12}>
+          <Card
+            title={
+              "原文证据 · " +
+              documents.length.toLocaleString() +
+              " 条"
+            }
+
+            extra={<Tag>V6</Tag>}
+
+            style={{
+              height: "100%",
+            }}
+          >
+            <Evidence
+              key={
+                mode + JSON.stringify(filters)
+              }
+
+              data={filteredData}
+            />
+          </Card>
+        </Col>
+
+      </Row>
+
+
+      {/* 页面说明 */}
+
+      <div
+        style={{
+          marginTop: 28,
+          paddingBottom: 16,
+          textAlign: "center",
+          fontSize: 13,
+          color: "#7b8794",
+          lineHeight: 1.8,
+        }}
+      >
+        <div>
+          Reddit Politics Visualization · UTC
+        </div>
+
+        <div>
+          当前使用模拟数据进行交互验证，
+          不代表真实政治社区的行为或研究结论。
+        </div>
       </div>
-    </ConfigProvider>
+
+    </main>
   );
 }
+
+
+// ========================================
+// 页面入口
+// ========================================
 
 document.body.style.margin = "0";
 
 document.body.style.fontFamily =
   '"Microsoft YaHei", system-ui, sans-serif';
+
+document.body.style.background = "#f3f6f9";
 
 const root = createRoot(
   document.getElementById("root")!,
@@ -676,18 +750,50 @@ const root = createRoot(
 
 root.render("加载中…");
 
-loadSamples()
-  .then((data) => {
-    useDataStore.setState(data.demo);
+const currentView =
+  new URLSearchParams(
+    window.location.search,
+  ).get("view");
 
-    root.render(
-      <App samples={data} />,
-    );
-  })
-  .catch((error) =>
-    root.render(
-      <button onClick={() => location.reload()}>
-        加载失败，点此重试 {String(error)}
-      </button>,
-    ),
+
+// 真实课程数据页面
+
+if (currentView === "course") {
+
+  root.render(
+    <ConfigProvider theme={theme}>
+      <Course />
+    </ConfigProvider>,
   );
+
+} else {
+
+  // 模拟数据联调页面
+
+  loadSamples()
+    .then((data) => {
+
+      useDataStore.setState(data.demo);
+
+      root.render(
+        <ConfigProvider theme={theme}>
+          <App samples={data} />
+        </ConfigProvider>,
+      );
+
+    })
+    .catch((error) =>
+      root.render(
+        <button
+          onClick={() =>
+            location.reload()
+          }
+        >
+          加载失败，点此重试
+          {" "}
+          {String(error)}
+        </button>,
+      ),
+    );
+
+}
