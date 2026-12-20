@@ -31,7 +31,7 @@ python -m pip check
 git diff --check
 ```
 
-CI 使用离线合成输入，不需要下载真实语料或安装绘图库；原工作流继续安装 requirements.txt 即可运行这些测试。绘图环境单独安装 requirements-analysis.txt。本次提交保留远程原有工作流内容，推送无需新增 workflow 令牌权限。`--require-data` 和全量交接验收需本地恢复 Release 快照并生成处理包，步骤见[基础运行说明](../src/preprocessing/README.md)和[分析交接说明](analysis-handoff.md)。
+CI 使用离线合成输入，不需要下载真实语料或安装绘图库；安装 requirements.txt 即可运行这些测试。绘图环境单独安装 requirements-analysis.txt。工作流安装命令已用引号包住，修正原文件中冒号导致的 YAML 解析错误。普通代码推送继续使用现有仓库权限。`--require-data` 和全量交接验收需本地恢复 Release 快照并生成处理包，步骤见[基础运行说明](../src/preprocessing/README.md)和[分析交接说明](analysis-handoff.md)。
 
 ## 限制和后续分工
 
