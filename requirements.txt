@@ -2,3 +2,6 @@
 # pyarrow 14 wheels use NumPy 1.x. Verified locally with Python 3.12.
 numpy>=1.24,<2
 pyarrow==14.0.2
+# Conservative mojibake repair in the derived model-input layer.
+ftfy==6.3.1
+wcwidth==0.2.13

@@ -33,3 +33,13 @@ report-preprocessing:
 	$(PYTHON) -m src.preprocessing.report_quality data/processed/course/reddit_ideology_v1 --output reports/课程预处理质量报告.md
 	$(PYTHON) -m src.preprocessing.report_quality data/processed/supplementary/binghamton_2024_election --output reports/2024补充预处理质量报告.md
 	$(PYTHON) -m src.preprocessing.report_quality data/processed/supplementary/arctic_shift_probes --output reports/存档样本预处理质量报告.md
+
+.PHONY: prepare-analysis exploratory-analysis verify-handoff package-handoff
+prepare-analysis:
+	$(PYTHON) -m src.preprocessing.prepare_analysis --source all
+exploratory-analysis:
+	$(PYTHON) -m src.analysis.exploratory
+verify-handoff:
+	$(PYTHON) -m src.analysis.verify_handoff
+package-handoff:
+	$(PYTHON) -m src.preprocessing.package_handoff --source all

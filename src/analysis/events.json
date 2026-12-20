@@ -1,0 +1,5 @@
+[
+  {"id": "election_2016", "date": "2016-11-08", "label": "2016 US election", "screening_terms": ["trump", "clinton", "election"]},
+  {"id": "election_2020", "date": "2020-11-03", "label": "2020 US election", "screening_terms": ["trump", "biden", "election"]},
+  {"id": "capitol_2021", "date": "2021-01-06", "label": "2021 Capitol attack", "screening_terms": ["capitol", "riot", "insurrection"]}
+]

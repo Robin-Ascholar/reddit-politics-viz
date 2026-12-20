@@ -14,6 +14,8 @@
 
 采集已登记课程语料和独立的近期参考资料，并发布[可校验的 Release 原始数据包](../data/releases/README.md)。预处理提供三来源离线处理、质量验证和报告；真实运行结果与分析接手方式见[交付说明](../reports/预处理交付说明.md)。前端已有模拟数据联调界面；模型和真实分析导出尚待完成。原始文件不进入 Git，新克隆工作区运行 `python scripts/download_release_data.py --dataset all` 恢复。
 
-分析接手时优先读取各来源 `documents.parquet` 中的文本合格正文，模型结果通过 document_id 回连 records/messages；课程每社区 500 条的 `text_sample.parquet` 可先用于流程联调。来源登记、字段、时间覆盖、抽样/过滤规则和缺失值都随包交付。分析定义指标和视图需要的粒度，前端按[数据约定](data-contract.md)读聚合导出，避免各自定义一套统计口径。
+基础层的 `documents.parquet` 保留文本合格正文，通过 document_id 回连 records/messages；课程每社区 500 条的 `text_sample.parquet` 可用于流程联调。正式模型输入优先使用下述质量增强层。来源登记、字段、时间覆盖、抽样/过滤规则和缺失值都随包交付。分析定义指标和视图需要的粒度，前端按[数据约定](data-contract.md)读聚合导出，避免各自定义一套统计口径。
+
+新增质量增强层后，推荐先按[分析交接说明](analysis-handoff.md)读取 `analysis_ready/<source>/model_chunks.parquet`，按 model_document_id 聚合模型结果再关联来源记录。前期时间/来源配平、规则敏感性和事件窗口已提供可复现基线；最终主题、情感及交互发现仍由负责结果分析的同学完成。抽查样本与 AI 片段复核不代替学生本人审核。
 
 三条必答分析需要贯穿整个流程。用户/回复字段的缺口、社区分组、活动量的分母及前后事件窗口需由采集、预处理、分析共同确认；有时间戳或作者字段不等于已满足完整分析。

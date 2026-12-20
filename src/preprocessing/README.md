@@ -120,3 +120,19 @@ python scripts/check_repository.py
 提交脚本、测试、接口说明及聚合质量报告；原始语料、处理后 Parquet 和本地 manifest 不提交。当前实际验证范围见[预处理交付说明](../../reports/预处理交付说明.md)。其他来源缺少输入不应阻止独立运行已经具备输入的来源。
 
 质量报告在验证数据包后，额外扫描少量元数据列，统计文本合格记录的词数分位数、同来源的跨社区共享正文、缺失/零/负值、各社区首尾日期和存档请求状态。首尾日期不意味着期间连续覆盖；词数不是模型 token；跨社区共享正文也不表示作者互动。报告只包含聚合值。
+
+## 7. 质量增强与前期分析
+
+基础包完成后，可运行新增的派生层，不覆盖原始文件或基础观察表：
+
+```bash
+python -m pip install -r requirements-analysis.txt
+python -m src.preprocessing.prepare_analysis --source all
+python -m src.analysis.exploratory
+python -m src.analysis.verify_handoff
+python -m src.preprocessing.package_handoff --source all
+```
+
+新增层提供有据可查的模板/编码/重复问题规则、三档文本资格、模型正文与完整分块、固定的内容/URL 分组划分、待人工确认的分层抽查样本，以及模型结果回连入口。说明与参数见[分析交接](../../docs/analysis-handoff.md)，实际改善及实验结果见[质量与探索报告](../../reports/预处理质量与探索性分析.md)。基础质量报告描述原有宽松清洗；模型推荐保留数应读取新增层的 summary.json，不能将两层计数混为一谈。
+
+本地 ZIP 按来源分别生成到 `.data-release/handoff/`，不会由 Git 上传。每个包另带完整来源记录属性和可用关系表，适合传给负责分析的同学。
