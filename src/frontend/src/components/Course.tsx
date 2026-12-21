@@ -2,6 +2,7 @@ import { useState } from "react";
 
 import Chart from "echarts-for-react";
 import EventOverview from "./EventOverview";
+import TopicTrend from "./TopicTrend";
 
 import {
   Card,
@@ -927,6 +928,10 @@ export default function Course() {
       {/* ================================== */}
       {/* 真实政治事件分析 */}
       {/* ================================== */}
+
+      {/* V2 真实主题演化 */}
+
+      <TopicTrend months={months} />
 
       <EventOverview
         eventId={eventId}
