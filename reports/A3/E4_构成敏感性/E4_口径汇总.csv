@@ -1,0 +1,8 @@
+﻿variant,note,C_bodies,L_bodies,C_weight_sum,L_weight_sum,C_tokens_weighted,L_tokens_weighted,C_kish_weighted_bodies,L_kish_weighted_bodies,eligible_terms_variant,jaccard_top50_vs_R0_C,jaccard_top50_vs_R0_L,direction_reversal_among_R0_top100,median_abs_delta_ratio_among_R0_top100
+R0_natural,"overall dev, unique body per community, natural time/source/topic composition",198642,21471,198642,21471,162544217,21752072,198642,21471,21411,1,1,0,1
+R1_main_period,2011Q2–2021Q2 common 41-quarter coverage window,189909,21155,189909,21155,155257241,21446222,189909,21155,21325,0.923076923,0.960784314,0,0.994580239
+R1_quarter_balanced,"within main period, both groups reweighted to averaged quarter distribution",189909,21155,189909,21155,156786149,21319570.6,167498.475,17795.3271,20988,0.470588235,0.754385965,1,0.885197187
+R2_common_sources,only sources with >=20 unique bodies in both communities (96 sources expected),88060,15146,88060,15146,69907714,15072789,88060,15146,18121,0.351351351,0.639344262,1,0.935341539
+R3_source_balanced,common sources; both groups reweighted to averaged source distribution,88060,15146,88060,15146,77935708,13482413.5,20181.5431,2020.84592,16871,0.136363636,0.136363636,14,0.257278776
+R3_source_equal,common sources; every common source has equal target weight,88060,15146,88060,15146,86345426.3,15144404.6,8622.3155,5329.58235,18365,0.149425287,0.162790698,16,0.298079402
+R4_drop_own_top_source,drop C top source breitbart from C and L top source nytimes from L,181419,20147,181419,20147,152381002,20341007,181419,20147,20875,0.754385965,0.960784314,0,1.00399438

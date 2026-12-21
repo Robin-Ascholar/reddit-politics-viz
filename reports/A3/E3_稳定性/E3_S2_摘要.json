@@ -1,0 +1,8 @@
+{
+  "spearman_z_half0_vs_half1_eligible": 0.760924288551866,
+  "top50_jaccard_half0_vs_half1_C": 0.639344262295082,
+  "top50_jaccard_half0_vs_half1_L": 0.8867924528301887,
+  "half0_direction_agreement": 0.8787539115407967,
+  "C_bodies_half0": 99336,
+  "L_bodies_half0": 10751
+}

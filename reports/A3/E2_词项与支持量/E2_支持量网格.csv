@@ -1,0 +1,4 @@
+﻿level,min_docs_each,min_prevalence_each,eligible_terms,top50_jaccard_vs_primary_C,top50_jaccard_vs_primary_L
+low,10,0.00025,28987,1,0.960784314
+primary,20,0.0005,21411,1,1
+high,50,0.001,13605,1,0.960784314

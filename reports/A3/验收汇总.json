@@ -1,0 +1,14 @@
+{
+  "overall_rows_21411_unique": true,
+  "source_rows_16871": true,
+  "topic_rows_13_topics": true,
+  "evidence_240": true,
+  "audit_60": true,
+  "all_interval_ordered": true,
+  "source_interval_ordered": true,
+  "all_probability_range": true,
+  "e5_acceptance_all_passed": true,
+  "figures_exist": true,
+  "README.md_no_replacement_char": true,
+  "报告.md_no_replacement_char": true
+}
