@@ -19,6 +19,8 @@
 
 另有六份以队列名命名的 JSON，便于比较。原始计数 Parquet、全部评分 CSV、样本成员和上下文警报保存在本地 `data/processed/lexical/course/`，受 `.gitignore` 排除；它们包含可追溯标识或较大表格，不随普通 Git 提交。公开交付目录只含聚合结果，不含文章正文、用户信息或逐篇标识。
 
+完整文件现已通过同仓库 [V3 Release](https://github.com/Robin-Ascholar/reddit-politics-viz/releases/tag/v3-lexical-2026-12-21) 提供，包括完整计数与诊断、源码聚合包、标注及原始空白 B 备份。下载入口、大小和校验方法见 [完整交付下载](../data/releases/v3-lexical-2026-12-21/README.md)。`git clone/pull` 只同步代码和小型文件；需要计数缓存时另下载 full-counts ZIP。
+
 ## 对图片五个问题的回复
 
 1. **算法。** 已实现 Monroe 等（2008）的两组加权 Log-Odds，使用共享的合并词频经验先验，并输出未标准化平滑差值 `logOdds` 与标准化 `zScore`。原文对应公式 16、20、22、23。先验总强度暂设 1000，并给出 100、10000 的敏感性结果；它是本次试算参数，不能宣称已经由小组确认，也不是论文规定的通用最优值。[论文原文](https://languagelog.ldc.upenn.edu/myl/Monroe.pdf)。

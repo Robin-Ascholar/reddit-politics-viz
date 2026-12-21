@@ -6,3 +6,5 @@
 - 本人独立复核及需要时重新盲标尚待完成。用于阈值验证或一致性计算时，请明确区分 AI 辅助初稿、人工复核结果和独立人工标注。
 
 逐行选择依据及程序校验见 [B 的 AI 辅助标注记录](../reports/annotation/B-ai-assisted-audit.json)。原始空白 B 备份另存于同仓库本次 Release 的完整附件中。
+
+完整标注附件的下载链接和校验值见 [本次交付入口](../data/releases/v3-lexical-2026-12-21/README.md)。
