@@ -1,6 +1,7 @@
 import { useState } from "react";
 
 import Chart from "echarts-for-react";
+import EventOverview from "./EventOverview";
 
 import {
   Card,
@@ -926,6 +927,17 @@ export default function Course() {
       {/* ================================== */}
       {/* 真实政治事件分析 */}
       {/* ================================== */}
+
+      <EventOverview
+        eventId={eventId}
+
+        days={days}
+
+        onSelect={(id, windowDays) => {
+            selectEvent(id);
+            setDays(windowDays);
+        }}
+        />
 
       <Card
         title="重大政治事件前后对比"
