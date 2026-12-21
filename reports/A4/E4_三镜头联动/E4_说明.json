@@ -1,0 +1,12 @@
+{
+  "modules": [
+    "A1 continuous topic weights",
+    "A2 VADER lexicon word tone",
+    "A3 WLO-DP fixed probes"
+  ],
+  "primary_JSD": "A1 continuous-weight J_equal; A2 hit-count JSD not mixed",
+  "tone": "negative rate gap C-L in pp from A2 official sentiment; delta with hash-cluster bootstrap CI",
+  "word_probe": "A3 e5_time 34 fixed probe words, canonical group-body text, support n>=20 per side and prev>=0.05% per phase; exploratory only",
+  "classification": "uncertain if CI includes 0 or support insufficient; no causal interpretation",
+  "content_time_valid": false
+}

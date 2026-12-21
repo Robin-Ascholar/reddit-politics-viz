@@ -1,0 +1,46 @@
+{
+  "analysis": "A4 时间与事件分析 E0-E6",
+  "generated_at": "2026-12-21 20:35:20",
+  "non_test_shares": 220162,
+  "non_test_bodies": 219191,
+  "test_isolated_shares": 670,
+  "topic_version": "A1 frozen_v1, 13 topics / 5 categories, continuous weights",
+  "sentiment_version": "A2 正式V4 VADER-lexicon-3.3.2 word_mean_0.25; valid non-test 220162",
+  "content_time_valid": false,
+  "main_period": "2011Q2-2021Q2",
+  "support_tiers": {
+    "insufficient": "n<30",
+    "exploratory": "30<=n<100",
+    "event_ok": "100<=n<200",
+    "primary": "n>=200"
+  },
+  "relative_guard": {
+    "min_baseline_n": 100,
+    "min_baseline_share_pp": 2.0
+  },
+  "bootstrap_B_main": 500,
+  "seed": 20261221,
+  "J_equal": "mean over 500 without-replacement equal-n subsamples; J_equal_low/high are subsampling interval, not outer sampling CI",
+  "J_raw_ci": "body-hash cluster bootstrap 500 for raw JSD; reference for sampling uncertainty",
+  "event_primary": [
+    "2016-11-08",
+    "2017-01-20",
+    "2018-11-06",
+    "2020-05-25",
+    "2020-11-03",
+    "2021-01-06"
+  ],
+  "event_background": [
+    "2020-03-13"
+  ],
+  "tier_rule": "A: natural CI excl0 & q_BH<0.05, no pre-trend, body variants same sign, source-balanced same sign; B: natural signal but fails one robustness; C: otherwise exploratory",
+  "inputs": {
+    "A1_record_index": "D:\\大三上课程\\可视语言与信息可视化\\数据分析\\主题发现\\E4 多标签阈值实验\\frozen_v1\\记录索引.csv",
+    "A1_weights": "D:\\大三上课程\\可视语言与信息可视化\\数据分析\\主题发现\\E4 多标签阈值实验\\frozen_v1\\权重.csv",
+    "A1_labels": "D:\\大三上课程\\可视语言与信息可视化\\数据分析\\主题发现\\E4 多标签阈值实验\\frozen_v1\\标签.csv",
+    "A1_E6_quarter": "D:\\大三上课程\\可视语言与信息可视化\\数据分析\\主题发现\\E6 社区议题关注与演化分析\\frozen_v1\\季度.csv",
+    "A2_V4": "D:\\大三上课程\\可视语言与信息可视化\\数据分析\\情感分析\\正式V4.csv",
+    "A3_body_index": "D:\\大三上课程\\可视语言与信息可视化\\数据分析\\差异词分析\\E0_数据口径\\正文索引.csv",
+    "A3_cache": "D:\\大三上课程\\可视语言与信息可视化\\数据分析\\差异词分析\\cache"
+  }
+}
