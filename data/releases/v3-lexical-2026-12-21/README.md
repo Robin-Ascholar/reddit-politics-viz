@@ -23,3 +23,5 @@ python -m src.analysis.verify_lexical
 交付源码与计数仍为试算版本，先验、停用词和最终比较范围待分析组确认；B 为 AI 辅助初稿，不充当独立人工一致性证据。具体字段及复现说明见 [V3 交接](../../../docs/v3-lexical-handoff.md)。
 
 此前三个模型输入大文件继续在 [preprocess-2026-12-20-v1.2](https://github.com/Robin-Ascholar/reddit-politics-viz/releases/tag/preprocess-2026-12-20-v1.2) 下载，已重新核对远端大小与校验值；原始来源快照在 [data-2026-12-15](https://github.com/Robin-Ascholar/reddit-politics-viz/releases/tag/data-2026-12-15)。本次不重复上传相同模型输入 ZIP。
+
+2026-12-21 补充：A 的 300 条 AI 辅助标注已完成，[当前标注目录](../../../主题发现人工标注交付包/README.md)提供 A.csv 及逐行依据。新增的 [A300 + B60 完整交付 ZIP](https://github.com/Robin-Ascholar/reddit-politics-viz/releases/download/v3-lexical-2026-12-21/topic-annotation-A300-B60-ai-assisted-2026-12-21.zip) 大小为 797,370 字节，SHA-256 为 `a54ca5a85c5237351081154cecd4cd2eda6ca3e46d18441951bd5b044e63544b`，包内含独立校验清单。原 `manifest.json`、`SHA256SUMS` 及上表附件仍记录此前版本，不包含这份新增附件。A、B 均为同一 AI 助手分次辅助标注，仍需学生复核，不能作为两位独立人工标注者的一致性证据。
