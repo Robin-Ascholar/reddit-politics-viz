@@ -272,6 +272,7 @@ function App({
             >
               Reddit 政治社区讨论分析
             </h1>
+            <a href="./news-tone.html" target="_blank" rel="noopener noreferrer">新闻用词倾向（真实数据 · 独立筛选）</a><br />
 
             <Text type="secondary">
               比较不同政治倾向社区的讨论热度、
