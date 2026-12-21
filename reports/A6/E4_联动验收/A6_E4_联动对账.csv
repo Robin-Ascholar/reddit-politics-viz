@@ -1,0 +1,42 @@
+﻿check_id,view,description,expected,actual,passed,note
+E1_rows,all,"统一索引行数=220,832",220832,220832,True,
+E1_unique_share_id,all,share_id 唯一,220832,220832,True,
+E1_unique_hash,all,"正文hash数=219,851",219851,219851,True,
+E1_nontest_rows,all,"非test分享数=220,162",220162,220162,True,
+E1_test_rows,all,test分享数=670,670,670,True,
+E1_nontest_unique_hash,V1/V2/V6,"非test唯一正文=219,191（A4元数据）",219191,219191,True,
+E1_body_id_coverage,V3/V6,每条分享有body_id可回A3正文,1.0,1.0,True,
+E1_sentiment_missing_equals_test,V4/V6,情感缺失670条恰等于test,True,True,True,
+E1_missing_reason_test_isolated,V4/V6,缺失原因全部test_isolated,{'test_isolated': 670},{'test_isolated': 670},True,
+A1_overall_topic_share_formula,V2,A1 E6 总体份额=Σ主题权重/Σretained（含test）,max_abs_diff≈<1e-9,4.138e-10,True,权重和之比，不是逐篇比例平均；13项权重原值未重归一化
+A1_overall_rate_formula,V2,A1 E6 涉及率=组内M6标签命中分享数/组内全部分享,max_abs_diff≈<1e-9,2.850e-10,True,
+A1_overall_gap,V2,gap=C-L,max_abs_diff≈<1e-9,4.000e-10,True,
+A1_quarter_reproduced_with_all_shares,V2基准,A1 E6季度表可由含test的统一索引精确复算,max_abs_diff<1e-7,1.265e-09; n_match=True; rows=50,True,
+A1_quarter_is_not_nontest,V2,A1 E6季度表不是A4非test口径（不可混排）,存在可测差异,dev_recompute_max_abs_diff(all_quarters)=9.601e-03,True,包含test是上游冻结基准；默认V2交互时间序列用A4非test
+A4_activity_quarter_shares,V1,A4季度活动量n_shares由非test索引复算一致,108,rows=108; all_equal=True,True,
+A4_activity_quarter_bodies,V1,A4季度活动量n_bodies按hash去重复算一致,True,True,True,
+A4_theme_quarter_share,V2,A4非test季度主题份额可由统一索引权重和之比复算,max_abs_diff<1e-7; missing_mismatch=0,3.697e-08; nan_mismatch=0; rows=1404,True,
+A4_event_window_counts,V1/V2,6主事件×前后×两组28天窗口分享数与索引半开区间一致,24,24/24,True,[]
+A2_overall_sentiment_counts,V4,A2总体三分类计数与分母由非test索引复算一致,True,match=True,True,"{'C': {'calc': {'negative': 60091, 'neutral': 65769, 'positive': 72830}, 'saved': {'negative': 60091, 'neutral': 65769, 'positive': 72830}, 'n_calc': 198690, 'n_saved': 198690}, 'L': {'calc': {'negative': 5208, 'neutral': 6827, 'positive': 9437}, 'saved': {'negative': 5208, 'neutral': 6827, 'positive': 9437}, 'n_calc': 21472, 'n_saved': 21472}}"
+A2_topic_quarter_sentiment_counts,V4,A2全量主题×季度×群体计数/分母逐格复算一致,rows=1327; mismatch=0,rows=1327; mismatch=0; n_ok=True,True,多标签主题在各主题内各计一次；每个主题内部分享不重复计
+A3_official_top_terms_body_counts,V3,官方Top30并集词项在A3 T1矩阵的正文数n_C/n_L逐词复算,expected 115 terms,checked=115; mismatch=0; not_in_natural=0,True,n_C/n_L 是社区内去重正文数；source-balanced特有词不在自然总体合格表的仅不做数值对照
+A3_expand_body_to_shares,V3→V6,词项先从A3正文数展开到同hash分享，分享数可大于n_C,True,True,True,"[{'term': 'follow', 'g': 'C', 'A3_n_bodies': 50872, 'matrix_bodies': 50872, 'unique_hashes_in_shares': 50872, 'V6_n_shares_nontest': 50886, 'share_expansion_ratio': 1.0002752005032238, 'n_C_or_L_is_bodies_not_shares': True}, {'term': 'follow', 'g': 'L', 'A3_n_bodies': 4020, 'matrix_bodies': 4020, 'unique_hashes_in_shares': 4020, 'V6_n_shares_nontest': 4021, 'share_expansion_ratio': 1.0002487562189055, 'n_C_or_L_is_bodies_not_shares': True}, {'term': 'donation', 'g': 'C', 'A3_n_bodies': 2743, 'matrix_bodies': 2743, 'unique_hashes_in_shares': 2743, 'V6_n_shares_nontest': 2745, 'share_expansion_ratio': 1.000729128691214, 'n_C_or_L_is_bodies_not_shares': True}, {'term': 'donation', 'g': 'L', 'A3_n_bodies': 1445, 'matrix_bodies': 1445, 'unique_hashes_in_shares': 1445, 'V6_n_shares_nontest': 1445, 'share_expansion_ratio': 1.0, 'n_C_or_L_is_bodies_not_shares': True}]"
+EV_all_shares_exist,V2/V3/V6,证据share_id全部存在于统一索引,1222,1222,True,
+EV_n_rows,all,"代表性文本证据行数=1,222",1222,1222,True,
+EV_unique_ids,all,evidence_id唯一,1222,1222,True,
+EV_no_test,all,证据全部非test,0,0,True,
+EV_group_match,all,证据g与统一索引一致,0,0,True,
+EV_hash_match,all,证据body_hash与索引一致,0,0,True,
+EV_body_id_match,V3,证据body_id与索引一致,0,0,True,
+EV_date_source_match,all,证据date/source与索引一致,0,0,True,
+EV_excerpt_chars,all,摘录长度为1..420字符，仅摘录不导出全文,1..420,"min=183,max=420",True,
+EV_term_excerpt_contains_term,V3,每条词项证据摘录含该词完整token边界,460,checked=460; mismatches=0,True,[]
+EV_term_each_group,V3,115个官方Top词×C/L均有证据（每格≥1）,115×2 grids,"terms=115; groups=['C', 'L']; min=2",True,
+EV_topic_cells,V2,13主题×2组均有高分示例,26,cells=26; rows=78; min=3; max=3,True,
+EV_event_rows,V1/V2,A4固定事件证据216行全部保留,216,216,True,
+EV_pair_rows,V2,A1 E7议题对代表报道468行全部保留且非test,468,468,True,
+EV_A5_not_merged,V5,A5补充消息证据未并入课程新闻证据表,0,0,True,A5 msg_key/evidence_id独立层级
+A5_source_role_separate,V5,A5来源角色=supplementary_reference且非课程主数据,supplementary_reference,supplementary_reference,True,
+A5_evidence_msg_unique,V5,A5内容证据msg_key唯一（110条）,110,110,True,
+A5_pair_support,V5,A5社区对253对，support_ok=96,253/96,253/96,True,
+A5_undirected_canonical,V5,A5社区对按a<b规范存储,True,True,True,

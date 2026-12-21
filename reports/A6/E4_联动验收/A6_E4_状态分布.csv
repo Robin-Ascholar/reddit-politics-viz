@@ -1,0 +1,37 @@
+﻿module,table,field,value,rows
+A4,A4_时间序列_活动量,status,insufficient,6705
+A4,A4_时间序列_活动量,status,exploratory,2483
+A4,A4_时间序列_活动量,status,primary,756
+A4,A4_时间序列_活动量,status,event_ok,474
+A4,A4_时间序列_主题,status,primary,3185
+A4,A4_时间序列_主题,status,event_ok,832
+A4,A4_时间序列_主题,status,insufficient,780
+A4,A4_时间序列_主题,status,exploratory,689
+A4,A4_事件变化_主题,status,primary,117
+A4,A4_事件变化_主题,status,event_ok,52
+A4,A4_事件变化_主题,status,exploratory,13
+A4,A4_事件变化_主题,tier,C,90
+A4,A4_事件变化_主题,tier,A,50
+A4,A4_事件变化_主题,tier,B,42
+A1,A1_E6_季度,low_sample(nC<30 or nL<30),False,43
+A1,A1_E6_季度,low_sample(nC<30 or nL<30),True,7
+A2,A2_正式季度,eligible,True,766
+A2,A2_正式季度,eligible,False,561
+A3,A3_E5_总体_全部合格词,wlo_main,False,12978
+A3,A3_E5_总体_全部合格词,wlo_main,True,8433
+A3,A3_E5_总体_全部合格词,direction,C,10845
+A3,A3_E5_总体_全部合格词,direction,L,10566
+A5,A5_社区对_共参与,support_ok,False,157
+A5,A5_社区对_共参与,support_ok,True,96
+A5,A5_社区对_共参与,tier,NA_低支持,157
+A5,A5_社区对_共参与,tier,C_描述性未校准,47
+A5,A5_社区对_共参与,tier,A_双基线一致,33
+A5,A5_社区对_共参与,tier,B_仅配置零模型,16
+A6,A6_代表性文本,evidence_type,topic_pair_highweight_example,468
+A6,A6_代表性文本,evidence_type,term_occurrence_example,460
+A6,A6_代表性文本,evidence_type,event_window_example,216
+A6,A6_代表性文本,evidence_type,topic_highweight_example,78
+A1/A2,split,split,outside,216346
+A1/A2,split,split,train,3144
+A1/A2,split,split,valid,672
+A1/A2,split,split,test,670

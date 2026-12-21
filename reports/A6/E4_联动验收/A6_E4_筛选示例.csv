@@ -1,0 +1,6 @@
+﻿example_id,view,filter,metric,expected_upstream,actual_index,match
+F4,V4,g=C; sentiment=negative; topic=ALL; non-test,分享数,60091,60091,True
+F2,V2,quarter=2016Q4; g=C; topic=T01; non-test,主题份额,0.0780293777,0.07802937770620932,True
+F1,V1/V2,event=2016-11-08; width=28; phase=after; g=C; non-test,事件窗口分享数,1407,1407,True
+F3,V3→V6,term=follow; g=C; non-test,正文数 / 分享数,50872,"bodies=50872, shares=50886",True
+F3,V3→V6,term=follow; g=L; non-test,正文数 / 分享数,4020,"bodies=4020, shares=4021",True

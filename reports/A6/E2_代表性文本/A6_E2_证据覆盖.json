@@ -1,0 +1,1083 @@
+{
+  "evidence_rows": 1222,
+  "by_type": {
+    "topic_pair_highweight_example": 468,
+    "term_occurrence_example": 460,
+    "event_window_example": 216,
+    "topic_highweight_example": 78
+  },
+  "by_group": {
+    "C": 611,
+    "L": 611
+  },
+  "by_origin_module": {
+    "A1": 546,
+    "A3": 460,
+    "A4": 216
+  },
+  "unique_share_ids": 991,
+  "topic_examples": {
+    "expected_cells": 26,
+    "covered_cells": 26,
+    "min_per_cell": 3,
+    "max_per_cell": 3
+  },
+  "term_examples": {
+    "official_top_terms_union": 115,
+    "term_group_cells_expected": 230,
+    "term_group_cells_covered": 230,
+    "missing": [],
+    "rows": 460,
+    "terms_covered": 115
+  },
+  "event_examples": {
+    "rows": 216,
+    "events": [
+      "2016-11-08",
+      "2017-01-20",
+      "2018-11-06",
+      "2020-05-25",
+      "2020-11-03",
+      "2021-01-06"
+    ]
+  },
+  "pair_examples": {
+    "rows": 468,
+    "pairs": 78
+  },
+  "topic_cells_candidate_counts": {
+    "T01|C": {
+      "candidates": 24749,
+      "selected": 3
+    },
+    "T01|L": {
+      "candidates": 4265,
+      "selected": 3
+    },
+    "T02|C": {
+      "candidates": 34958,
+      "selected": 3
+    },
+    "T02|L": {
+      "candidates": 3442,
+      "selected": 3
+    },
+    "T03|C": {
+      "candidates": 23826,
+      "selected": 3
+    },
+    "T03|L": {
+      "candidates": 3517,
+      "selected": 3
+    },
+    "T04|C": {
+      "candidates": 28698,
+      "selected": 3
+    },
+    "T04|L": {
+      "candidates": 2299,
+      "selected": 3
+    },
+    "T05|C": {
+      "candidates": 29563,
+      "selected": 3
+    },
+    "T05|L": {
+      "candidates": 2128,
+      "selected": 3
+    },
+    "T06|C": {
+      "candidates": 17889,
+      "selected": 3
+    },
+    "T06|L": {
+      "candidates": 2521,
+      "selected": 3
+    },
+    "T07|C": {
+      "candidates": 26213,
+      "selected": 3
+    },
+    "T07|L": {
+      "candidates": 2750,
+      "selected": 3
+    },
+    "T08|C": {
+      "candidates": 22734,
+      "selected": 3
+    },
+    "T08|L": {
+      "candidates": 1893,
+      "selected": 3
+    },
+    "T09|C": {
+      "candidates": 15835,
+      "selected": 3
+    },
+    "T09|L": {
+      "candidates": 1591,
+      "selected": 3
+    },
+    "T10|C": {
+      "candidates": 14644,
+      "selected": 3
+    },
+    "T10|L": {
+      "candidates": 1650,
+      "selected": 3
+    },
+    "T11|C": {
+      "candidates": 12322,
+      "selected": 3
+    },
+    "T11|L": {
+      "candidates": 1470,
+      "selected": 3
+    },
+    "T12|C": {
+      "candidates": 8422,
+      "selected": 3
+    },
+    "T12|L": {
+      "candidates": 2449,
+      "selected": 3
+    },
+    "T13|C": {
+      "candidates": 7935,
+      "selected": 3
+    },
+    "T13|L": {
+      "candidates": 941,
+      "selected": 3
+    }
+  },
+  "term_group_candidate_counts": {
+    "agree|C": {
+      "bodies_in_A3_matrix": 16250,
+      "selected": 2
+    },
+    "agree|L": {
+      "bodies_in_A3_matrix": 4027,
+      "selected": 2
+    },
+    "aliens|C": {
+      "bodies_in_A3_matrix": 5073,
+      "selected": 2
+    },
+    "aliens|L": {
+      "bodies_in_A3_matrix": 135,
+      "selected": 2
+    },
+    "assisted|C": {
+      "bodies_in_A3_matrix": 2600,
+      "selected": 2
+    },
+    "assisted|L": {
+      "bodies_in_A3_matrix": 105,
+      "selected": 2
+    },
+    "bare|C": {
+      "bodies_in_A3_matrix": 3094,
+      "selected": 2
+    },
+    "bare|L": {
+      "bodies_in_A3_matrix": 226,
+      "selected": 2
+    },
+    "bathroom|C": {
+      "bodies_in_A3_matrix": 1449,
+      "selected": 2
+    },
+    "bathroom|L": {
+      "bodies_in_A3_matrix": 755,
+      "selected": 2
+    },
+    "beheaded|C": {
+      "bodies_in_A3_matrix": 405,
+      "selected": 2
+    },
+    "beheaded|L": {
+      "bodies_in_A3_matrix": 174,
+      "selected": 2
+    },
+    "bernie|C": {
+      "bodies_in_A3_matrix": 8462,
+      "selected": 2
+    },
+    "bernie|L": {
+      "bodies_in_A3_matrix": 2441,
+      "selected": 2
+    },
+    "biden|C": {
+      "bodies_in_A3_matrix": 52381,
+      "selected": 2
+    },
+    "biden|L": {
+      "bodies_in_A3_matrix": 3426,
+      "selected": 2
+    },
+    "billionaire|C": {
+      "bodies_in_A3_matrix": 4109,
+      "selected": 2
+    },
+    "billionaire|L": {
+      "bodies_in_A3_matrix": 1473,
+      "selected": 2
+    },
+    "biology|C": {
+      "bodies_in_A3_matrix": 7872,
+      "selected": 2
+    },
+    "biology|L": {
+      "bodies_in_A3_matrix": 82,
+      "selected": 2
+    },
+    "botched|C": {
+      "bodies_in_A3_matrix": 2419,
+      "selected": 2
+    },
+    "botched|L": {
+      "bodies_in_A3_matrix": 81,
+      "selected": 2
+    },
+    "breland|C": {
+      "bodies_in_A3_matrix": 134,
+      "selected": 2
+    },
+    "breland|L": {
+      "bodies_in_A3_matrix": 41,
+      "selected": 2
+    },
+    "caller|C": {
+      "bodies_in_A3_matrix": 10728,
+      "selected": 2
+    },
+    "caller|L": {
+      "bodies_in_A3_matrix": 202,
+      "selected": 2
+    },
+    "canine|C": {
+      "bodies_in_A3_matrix": 142,
+      "selected": 2
+    },
+    "canine|L": {
+      "bodies_in_A3_matrix": 169,
+      "selected": 2
+    },
+    "caroline|C": {
+      "bodies_in_A3_matrix": 585,
+      "selected": 2
+    },
+    "caroline|L": {
+      "bodies_in_A3_matrix": 627,
+      "selected": 2
+    },
+    "carpet|C": {
+      "bodies_in_A3_matrix": 2334,
+      "selected": 2
+    },
+    "carpet|L": {
+      "bodies_in_A3_matrix": 70,
+      "selected": 2
+    },
+    "charge|C": {
+      "bodies_in_A3_matrix": 23433,
+      "selected": 2
+    },
+    "charge|L": {
+      "bodies_in_A3_matrix": 1596,
+      "selected": 2
+    },
+    "china|C": {
+      "bodies_in_A3_matrix": 18753,
+      "selected": 2
+    },
+    "china|L": {
+      "bodies_in_A3_matrix": 1113,
+      "selected": 2
+    },
+    "clinton|C": {
+      "bodies_in_A3_matrix": 24796,
+      "selected": 2
+    },
+    "clinton|L": {
+      "bodies_in_A3_matrix": 4993,
+      "selected": 2
+    },
+    "commentary|C": {
+      "bodies_in_A3_matrix": 15055,
+      "selected": 2
+    },
+    "commentary|L": {
+      "bodies_in_A3_matrix": 473,
+      "selected": 2
+    },
+    "comply|C": {
+      "bodies_in_A3_matrix": 10119,
+      "selected": 2
+    },
+    "comply|L": {
+      "bodies_in_A3_matrix": 355,
+      "selected": 2
+    },
+    "contacting|C": {
+      "bodies_in_A3_matrix": 5810,
+      "selected": 2
+    },
+    "contacting|L": {
+      "bodies_in_A3_matrix": 116,
+      "selected": 2
+    },
+    "continues|C": {
+      "bodies_in_A3_matrix": 22592,
+      "selected": 2
+    },
+    "continues|L": {
+      "bodies_in_A3_matrix": 1735,
+      "selected": 2
+    },
+    "corporations|C": {
+      "bodies_in_A3_matrix": 5079,
+      "selected": 2
+    },
+    "corporations|L": {
+      "bodies_in_A3_matrix": 2099,
+      "selected": 2
+    },
+    "covid|C": {
+      "bodies_in_A3_matrix": 30564,
+      "selected": 2
+    },
+    "covid|L": {
+      "bodies_in_A3_matrix": 2083,
+      "selected": 2
+    },
+    "creek|C": {
+      "bodies_in_A3_matrix": 2017,
+      "selected": 2
+    },
+    "creek|L": {
+      "bodies_in_A3_matrix": 63,
+      "selected": 2
+    },
+    "curtis|C": {
+      "bodies_in_A3_matrix": 2220,
+      "selected": 2
+    },
+    "curtis|L": {
+      "bodies_in_A3_matrix": 42,
+      "selected": 2
+    },
+    "dared|C": {
+      "bodies_in_A3_matrix": 2524,
+      "selected": 2
+    },
+    "dared|L": {
+      "bodies_in_A3_matrix": 82,
+      "selected": 2
+    },
+    "deep|C": {
+      "bodies_in_A3_matrix": 11193,
+      "selected": 2
+    },
+    "deep|L": {
+      "bodies_in_A3_matrix": 2503,
+      "selected": 2
+    },
+    "delight|C": {
+      "bodies_in_A3_matrix": 766,
+      "selected": 2
+    },
+    "delight|L": {
+      "bodies_in_A3_matrix": 66,
+      "selected": 2
+    },
+    "democratic|C": {
+      "bodies_in_A3_matrix": 46520,
+      "selected": 2
+    },
+    "democratic|L": {
+      "bodies_in_A3_matrix": 7314,
+      "selected": 2
+    },
+    "dems|C": {
+      "bodies_in_A3_matrix": 8030,
+      "selected": 2
+    },
+    "dems|L": {
+      "bodies_in_A3_matrix": 257,
+      "selected": 2
+    },
+    "dig|C": {
+      "bodies_in_A3_matrix": 2220,
+      "selected": 2
+    },
+    "dig|L": {
+      "bodies_in_A3_matrix": 961,
+      "selected": 2
+    },
+    "directly|C": {
+      "bodies_in_A3_matrix": 14568,
+      "selected": 2
+    },
+    "directly|L": {
+      "bodies_in_A3_matrix": 2749,
+      "selected": 2
+    },
+    "disguised|C": {
+      "bodies_in_A3_matrix": 731,
+      "selected": 2
+    },
+    "disguised|L": {
+      "bodies_in_A3_matrix": 236,
+      "selected": 2
+    },
+    "donation|C": {
+      "bodies_in_A3_matrix": 2743,
+      "selected": 2
+    },
+    "donation|L": {
+      "bodies_in_A3_matrix": 1445,
+      "selected": 2
+    },
+    "dresses|C": {
+      "bodies_in_A3_matrix": 1935,
+      "selected": 2
+    },
+    "dresses|L": {
+      "bodies_in_A3_matrix": 35,
+      "selected": 2
+    },
+    "drown|C": {
+      "bodies_in_A3_matrix": 1495,
+      "selected": 2
+    },
+    "drown|L": {
+      "bodies_in_A3_matrix": 69,
+      "selected": 2
+    },
+    "dumbest|C": {
+      "bodies_in_A3_matrix": 1910,
+      "selected": 2
+    },
+    "dumbest|L": {
+      "bodies_in_A3_matrix": 43,
+      "selected": 2
+    },
+    "ensnared|C": {
+      "bodies_in_A3_matrix": 162,
+      "selected": 2
+    },
+    "ensnared|L": {
+      "bodies_in_A3_matrix": 192,
+      "selected": 2
+    },
+    "fails|C": {
+      "bodies_in_A3_matrix": 10975,
+      "selected": 2
+    },
+    "fails|L": {
+      "bodies_in_A3_matrix": 439,
+      "selected": 2
+    },
+    "famed|C": {
+      "bodies_in_A3_matrix": 724,
+      "selected": 2
+    },
+    "famed|L": {
+      "bodies_in_A3_matrix": 230,
+      "selected": 2
+    },
+    "follow|C": {
+      "bodies_in_A3_matrix": 50872,
+      "selected": 2
+    },
+    "follow|L": {
+      "bodies_in_A3_matrix": 4020,
+      "selected": 2
+    },
+    "gala|C": {
+      "bodies_in_A3_matrix": 3206,
+      "selected": 2
+    },
+    "gala|L": {
+      "bodies_in_A3_matrix": 62,
+      "selected": 2
+    },
+    "garb|C": {
+      "bodies_in_A3_matrix": 220,
+      "selected": 2
+    },
+    "garb|L": {
+      "bodies_in_A3_matrix": 180,
+      "selected": 2
+    },
+    "gateway|C": {
+      "bodies_in_A3_matrix": 8472,
+      "selected": 2
+    },
+    "gateway|L": {
+      "bodies_in_A3_matrix": 90,
+      "selected": 2
+    },
+    "grapple|C": {
+      "bodies_in_A3_matrix": 739,
+      "selected": 2
+    },
+    "grapple|L": {
+      "bodies_in_A3_matrix": 558,
+      "selected": 2
+    },
+    "having|C": {
+      "bodies_in_A3_matrix": 48366,
+      "selected": 2
+    },
+    "having|L": {
+      "bodies_in_A3_matrix": 4156,
+      "selected": 2
+    },
+    "headwinds|C": {
+      "bodies_in_A3_matrix": 203,
+      "selected": 2
+    },
+    "headwinds|L": {
+      "bodies_in_A3_matrix": 168,
+      "selected": 2
+    },
+    "hitting|C": {
+      "bodies_in_A3_matrix": 2772,
+      "selected": 2
+    },
+    "hitting|L": {
+      "bodies_in_A3_matrix": 975,
+      "selected": 2
+    },
+    "huffpost|C": {
+      "bodies_in_A3_matrix": 786,
+      "selected": 2
+    },
+    "huffpost|L": {
+      "bodies_in_A3_matrix": 817,
+      "selected": 2
+    },
+    "illegal|C": {
+      "bodies_in_A3_matrix": 20189,
+      "selected": 2
+    },
+    "illegal|L": {
+      "bodies_in_A3_matrix": 2036,
+      "selected": 2
+    },
+    "illiteracy|C": {
+      "bodies_in_A3_matrix": 7966,
+      "selected": 2
+    },
+    "illiteracy|L": {
+      "bodies_in_A3_matrix": 25,
+      "selected": 2
+    },
+    "intensive|C": {
+      "bodies_in_A3_matrix": 1302,
+      "selected": 2
+    },
+    "intensive|L": {
+      "bodies_in_A3_matrix": 137,
+      "selected": 2
+    },
+    "joe|C": {
+      "bodies_in_A3_matrix": 35495,
+      "selected": 2
+    },
+    "joe|L": {
+      "bodies_in_A3_matrix": 3201,
+      "selected": 2
+    },
+    "jones|C": {
+      "bodies_in_A3_matrix": 5258,
+      "selected": 2
+    },
+    "jones|L": {
+      "bodies_in_A3_matrix": 1470,
+      "selected": 2
+    },
+    "journalism|C": {
+      "bodies_in_A3_matrix": 10226,
+      "selected": 2
+    },
+    "journalism|L": {
+      "bodies_in_A3_matrix": 2320,
+      "selected": 2
+    },
+    "lecture|C": {
+      "bodies_in_A3_matrix": 5631,
+      "selected": 2
+    },
+    "lecture|L": {
+      "bodies_in_A3_matrix": 184,
+      "selected": 2
+    },
+    "lets|C": {
+      "bodies_in_A3_matrix": 2603,
+      "selected": 2
+    },
+    "lets|L": {
+      "bodies_in_A3_matrix": 927,
+      "selected": 2
+    },
+    "licensing|C": {
+      "bodies_in_A3_matrix": 4814,
+      "selected": 2
+    },
+    "licensing|L": {
+      "bodies_in_A3_matrix": 138,
+      "selected": 2
+    },
+    "livelihood|C": {
+      "bodies_in_A3_matrix": 4527,
+      "selected": 2
+    },
+    "livelihood|L": {
+      "bodies_in_A3_matrix": 46,
+      "selected": 2
+    },
+    "loop|C": {
+      "bodies_in_A3_matrix": 8633,
+      "selected": 2
+    },
+    "loop|L": {
+      "bodies_in_A3_matrix": 137,
+      "selected": 2
+    },
+    "lurking|C": {
+      "bodies_in_A3_matrix": 1898,
+      "selected": 2
+    },
+    "lurking|L": {
+      "bodies_in_A3_matrix": 51,
+      "selected": 2
+    },
+    "maryland|C": {
+      "bodies_in_A3_matrix": 3808,
+      "selected": 2
+    },
+    "maryland|L": {
+      "bodies_in_A3_matrix": 1270,
+      "selected": 2
+    },
+    "media|C": {
+      "bodies_in_A3_matrix": 76341,
+      "selected": 2
+    },
+    "media|L": {
+      "bodies_in_A3_matrix": 7120,
+      "selected": 2
+    },
+    "mencimer|C": {
+      "bodies_in_A3_matrix": 131,
+      "selected": 2
+    },
+    "mencimer|L": {
+      "bodies_in_A3_matrix": 53,
+      "selected": 2
+    },
+    "michaels|C": {
+      "bodies_in_A3_matrix": 146,
+      "selected": 2
+    },
+    "michaels|L": {
+      "bodies_in_A3_matrix": 587,
+      "selected": 2
+    },
+    "milestone|C": {
+      "bodies_in_A3_matrix": 657,
+      "selected": 2
+    },
+    "milestone|L": {
+      "bodies_in_A3_matrix": 487,
+      "selected": 2
+    },
+    "mother|C": {
+      "bodies_in_A3_matrix": 10699,
+      "selected": 2
+    },
+    "mother|L": {
+      "bodies_in_A3_matrix": 1889,
+      "selected": 2
+    },
+    "nonprofit|C": {
+      "bodies_in_A3_matrix": 4607,
+      "selected": 2
+    },
+    "nonprofit|L": {
+      "bodies_in_A3_matrix": 1944,
+      "selected": 2
+    },
+    "nowadays|C": {
+      "bodies_in_A3_matrix": 690,
+      "selected": 2
+    },
+    "nowadays|L": {
+      "bodies_in_A3_matrix": 234,
+      "selected": 2
+    },
+    "opener|C": {
+      "bodies_in_A3_matrix": 242,
+      "selected": 2
+    },
+    "opener|L": {
+      "bodies_in_A3_matrix": 179,
+      "selected": 2
+    },
+    "outfit|C": {
+      "bodies_in_A3_matrix": 2441,
+      "selected": 2
+    },
+    "outfit|L": {
+      "bodies_in_A3_matrix": 108,
+      "selected": 2
+    },
+    "overreach|C": {
+      "bodies_in_A3_matrix": 5485,
+      "selected": 2
+    },
+    "overreach|L": {
+      "bodies_in_A3_matrix": 156,
+      "selected": 2
+    },
+    "partners|C": {
+      "bodies_in_A3_matrix": 5058,
+      "selected": 2
+    },
+    "partners|L": {
+      "bodies_in_A3_matrix": 1376,
+      "selected": 2
+    },
+    "patio|C": {
+      "bodies_in_A3_matrix": 136,
+      "selected": 2
+    },
+    "patio|L": {
+      "bodies_in_A3_matrix": 170,
+      "selected": 2
+    },
+    "paula|C": {
+      "bodies_in_A3_matrix": 548,
+      "selected": 2
+    },
+    "paula|L": {
+      "bodies_in_A3_matrix": 615,
+      "selected": 2
+    },
+    "platforming|C": {
+      "bodies_in_A3_matrix": 170,
+      "selected": 2
+    },
+    "platforming|L": {
+      "bodies_in_A3_matrix": 142,
+      "selected": 2
+    },
+    "policy|C": {
+      "bodies_in_A3_matrix": 50766,
+      "selected": 2
+    },
+    "policy|L": {
+      "bodies_in_A3_matrix": 8988,
+      "selected": 2
+    },
+    "preachers|C": {
+      "bodies_in_A3_matrix": 229,
+      "selected": 2
+    },
+    "preachers|L": {
+      "bodies_in_A3_matrix": 186,
+      "selected": 2
+    },
+    "privacy|C": {
+      "bodies_in_A3_matrix": 18518,
+      "selected": 2
+    },
+    "privacy|L": {
+      "bodies_in_A3_matrix": 3857,
+      "selected": 2
+    },
+    "protect|C": {
+      "bodies_in_A3_matrix": 36806,
+      "selected": 2
+    },
+    "protect|L": {
+      "bodies_in_A3_matrix": 2612,
+      "selected": 2
+    },
+    "punching|C": {
+      "bodies_in_A3_matrix": 792,
+      "selected": 2
+    },
+    "punching|L": {
+      "bodies_in_A3_matrix": 451,
+      "selected": 2
+    },
+    "pundit|C": {
+      "bodies_in_A3_matrix": 9214,
+      "selected": 2
+    },
+    "pundit|L": {
+      "bodies_in_A3_matrix": 222,
+      "selected": 2
+    },
+    "quarterback|C": {
+      "bodies_in_A3_matrix": 789,
+      "selected": 2
+    },
+    "quarterback|L": {
+      "bodies_in_A3_matrix": 218,
+      "selected": 2
+    },
+    "reformed|C": {
+      "bodies_in_A3_matrix": 544,
+      "selected": 2
+    },
+    "reformed|L": {
+      "bodies_in_A3_matrix": 250,
+      "selected": 2
+    },
+    "rips|C": {
+      "bodies_in_A3_matrix": 348,
+      "selected": 2
+    },
+    "rips|L": {
+      "bodies_in_A3_matrix": 147,
+      "selected": 2
+    },
+    "samantha|C": {
+      "bodies_in_A3_matrix": 655,
+      "selected": 2
+    },
+    "samantha|L": {
+      "bodies_in_A3_matrix": 623,
+      "selected": 2
+    },
+    "sanders|C": {
+      "bodies_in_A3_matrix": 12853,
+      "selected": 2
+    },
+    "sanders|L": {
+      "bodies_in_A3_matrix": 2645,
+      "selected": 2
+    },
+    "shameless|C": {
+      "bodies_in_A3_matrix": 4771,
+      "selected": 2
+    },
+    "shameless|L": {
+      "bodies_in_A3_matrix": 89,
+      "selected": 2
+    },
+    "shepherd|C": {
+      "bodies_in_A3_matrix": 1877,
+      "selected": 2
+    },
+    "shepherd|L": {
+      "bodies_in_A3_matrix": 46,
+      "selected": 2
+    },
+    "southeastern|C": {
+      "bodies_in_A3_matrix": 1914,
+      "selected": 2
+    },
+    "southeastern|L": {
+      "bodies_in_A3_matrix": 51,
+      "selected": 2
+    },
+    "spinelli|C": {
+      "bodies_in_A3_matrix": 137,
+      "selected": 2
+    },
+    "spinelli|L": {
+      "bodies_in_A3_matrix": 595,
+      "selected": 2
+    },
+    "stories|C": {
+      "bodies_in_A3_matrix": 20386,
+      "selected": 2
+    },
+    "stories|L": {
+      "bodies_in_A3_matrix": 3769,
+      "selected": 2
+    },
+    "story|C": {
+      "bodies_in_A3_matrix": 42653,
+      "selected": 2
+    },
+    "story|L": {
+      "bodies_in_A3_matrix": 4314,
+      "selected": 2
+    },
+    "stunning|C": {
+      "bodies_in_A3_matrix": 4145,
+      "selected": 2
+    },
+    "stunning|L": {
+      "bodies_in_A3_matrix": 339,
+      "selected": 2
+    },
+    "surprises|C": {
+      "bodies_in_A3_matrix": 2044,
+      "selected": 2
+    },
+    "surprises|L": {
+      "bodies_in_A3_matrix": 68,
+      "selected": 2
+    },
+    "sustaining|C": {
+      "bodies_in_A3_matrix": 745,
+      "selected": 2
+    },
+    "sustaining|L": {
+      "bodies_in_A3_matrix": 104,
+      "selected": 2
+    },
+    "takeaways|C": {
+      "bodies_in_A3_matrix": 273,
+      "selected": 2
+    },
+    "takeaways|L": {
+      "bodies_in_A3_matrix": 188,
+      "selected": 2
+    },
+    "tech|C": {
+      "bodies_in_A3_matrix": 25202,
+      "selected": 2
+    },
+    "tech|L": {
+      "bodies_in_A3_matrix": 676,
+      "selected": 2
+    },
+    "terms|C": {
+      "bodies_in_A3_matrix": 23002,
+      "selected": 2
+    },
+    "terms|L": {
+      "bodies_in_A3_matrix": 4343,
+      "selected": 2
+    },
+    "thirds|C": {
+      "bodies_in_A3_matrix": 3274,
+      "selected": 2
+    },
+    "thirds|L": {
+      "bodies_in_A3_matrix": 1245,
+      "selected": 2
+    },
+    "threatens|C": {
+      "bodies_in_A3_matrix": 6431,
+      "selected": 2
+    },
+    "threatens|L": {
+      "bodies_in_A3_matrix": 357,
+      "selected": 2
+    },
+    "totalitarian|C": {
+      "bodies_in_A3_matrix": 6274,
+      "selected": 2
+    },
+    "totalitarian|L": {
+      "bodies_in_A3_matrix": 109,
+      "selected": 2
+    },
+    "trainer|C": {
+      "bodies_in_A3_matrix": 232,
+      "selected": 2
+    },
+    "trainer|L": {
+      "bodies_in_A3_matrix": 184,
+      "selected": 2
+    },
+    "trustees|C": {
+      "bodies_in_A3_matrix": 595,
+      "selected": 2
+    },
+    "trustees|L": {
+      "bodies_in_A3_matrix": 457,
+      "selected": 2
+    },
+    "twitter|C": {
+      "bodies_in_A3_matrix": 64230,
+      "selected": 2
+    },
+    "twitter|L": {
+      "bodies_in_A3_matrix": 4374,
+      "selected": 2
+    },
+    "type|C": {
+      "bodies_in_A3_matrix": 8452,
+      "selected": 2
+    },
+    "type|L": {
+      "bodies_in_A3_matrix": 1753,
+      "selected": 2
+    },
+    "vaccinate|C": {
+      "bodies_in_A3_matrix": 447,
+      "selected": 2
+    },
+    "vaccinate|L": {
+      "bodies_in_A3_matrix": 440,
+      "selected": 2
+    },
+    "vaccine|C": {
+      "bodies_in_A3_matrix": 20334,
+      "selected": 2
+    },
+    "vaccine|L": {
+      "bodies_in_A3_matrix": 1108,
+      "selected": 2
+    },
+    "wander|C": {
+      "bodies_in_A3_matrix": 185,
+      "selected": 2
+    },
+    "wander|L": {
+      "bodies_in_A3_matrix": 180,
+      "selected": 2
+    },
+    "watt|C": {
+      "bodies_in_A3_matrix": 111,
+      "selected": 2
+    },
+    "watt|L": {
+      "bodies_in_A3_matrix": 168,
+      "selected": 2
+    },
+    "wiped|C": {
+      "bodies_in_A3_matrix": 1937,
+      "selected": 2
+    },
+    "wiped|L": {
+      "bodies_in_A3_matrix": 135,
+      "selected": 2
+    },
+    "wire|C": {
+      "bodies_in_A3_matrix": 7231,
+      "selected": 2
+    },
+    "wire|L": {
+      "bodies_in_A3_matrix": 229,
+      "selected": 2
+    },
+    "woke|C": {
+      "bodies_in_A3_matrix": 4403,
+      "selected": 2
+    },
+    "woke|L": {
+      "bodies_in_A3_matrix": 140,
+      "selected": 2
+    }
+  },
+  "a5_supplementary_evidence": {
+    "kept_separate": true,
+    "file": "数据分析/社区关系分析/E6_正式分析与交付/A5_内容证据样本.csv",
+    "rows": 110,
+    "note": "A5 evidence is message/comments layer for V5 only, never merged into course news evidence."
+  },
+  "excerpt_policy": "term: ±170 chars around first boundary match; other: lead 420 chars; whitespace normalised; only excerpts exported; full texts stay in A3 cache"
+}

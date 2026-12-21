@@ -12,8 +12,8 @@
 | A2 | 情感分析 | [VADER 词典法](sentiment/README.md)，未人工验证 | V4 |
 | A3 | [差异词分析](differential_words/README.md)（已冻结，联动转 A6） | 加权 Log-Odds + 文档出现率 | V3 |
 | A4 | [时间与事件分析](time_events/README.md)（已冻结，联动转 A6） | 时间窗口、相对变化率、主题分布变化 | V1、V2 |
-| A5 | 社区关系分析 | 真实关系聚合、NetworkX | V5 |
-| A6 | 证据提取与数据导出 | 代表性文本、统一数据接口 | 全部视图 |
+| A5 | [社区关系分析](../../reports/A5/README.md)（已冻结；补充参考层） | 真实关系聚合、NetworkX | V5 |
+| A6 | [证据提取与数据导出](evidence_export/README.md)（数据侧完成；前端联调待做） | 代表性文本、统一数据接口 | 全部视图 |
 
 
 [A1 主题发现](topic_discovery/README.md)

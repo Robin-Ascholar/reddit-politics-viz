@@ -1,0 +1,218 @@
+{
+  "contract_version": "A6-export-1.0",
+  "a6_version": "A6-v1.0",
+  "generated_date": "2026-12-21",
+  "title": "证据提取与数据导出统一契约（课程新闻层 + 独立补充层）",
+  "source_ids": {
+    "course_primary": "course_reddit_ideology_v1",
+    "supplementary_reference": "supplementary_binghamton_2024_election"
+  },
+  "canonical_entity": {
+    "file_local": "数据分析/证据提取与数据导出/E1_统一实体索引/A6_分享实体索引.pkl",
+    "csv_gz_local": "数据分析/证据提取与数据导出/E1_统一实体索引/A6_分享实体索引.csv.gz",
+    "grain": "article_share = one Reddit share of one news body",
+    "primary_key": "share_id",
+    "body_key": "body_hash",
+    "body_matrix_key": "body_id",
+    "record_type": "article_share",
+    "rows_all": 220832,
+    "rows_default_nontest": 220162,
+    "record_counts_distinct": {
+      "share": "COUNT(DISTINCT share_id) with filters",
+      "unique_body": "COUNT(DISTINCT body_hash) within group/filter",
+      "article_label": "one M6 label set per article_id/body; A3 body×group row"
+    },
+    "default_query": "is_test == false",
+    "fields_dictionary": "A6_E1_字段字典.csv",
+    "index_metadata": "A6_E1_索引说明.json"
+  },
+  "scope_registry": {
+    "file": "A6_E0_范围登记.csv",
+    "rule": "each numeric table carries its owner/scope; never average or add across scope ids without explicit recalc"
+  },
+  "topic_metadata": {
+    "file": "A6_主题元数据.csv",
+    "topic_version": "A1_frozen_v1",
+    "n_topics": 13,
+    "n_categories": 5,
+    "gap_direction": "C_minus_L",
+    "share_denominator": "sum_topic_weight / sum_retained_weight within group cell; NOT unweighted mean of article proportions",
+    "note": "A1 E6 overall share includes test; default V2 interactive series is A4 non-test"
+  },
+  "evidence_protocol": {
+    "file": "A6_代表性文本.csv",
+    "rows": 1222,
+    "primary_key": "evidence_id",
+    "types": {
+      "topic_highweight_example": {
+        "origin": "A1",
+        "views": [
+          "V2"
+        ],
+        "selection": "non-test, M6 topic hit; top aggregated topic weight; up to 3 distinct bodies, prefer distinct source"
+      },
+      "term_occurrence_example": {
+        "origin": "A3",
+        "views": [
+          "V3"
+        ],
+        "selection": "union of A3 natural & source-balanced top30 C/L (115 terms); non-test body with T1a count>0; fixed hash order up to 2/group, prefer distinct source; any eligible term on demand"
+      },
+      "event_window_example": {
+        "origin": "A4",
+        "views": [
+          "V1",
+          "V2"
+        ],
+        "selection": "fixed A4 evidence frame: top-3 significant topics per primary event by |Δpp|, top-3 by topic weight each before/after example; A6 only adds excerpts"
+      },
+      "topic_pair_highweight_example": {
+        "origin": "A1 E7",
+        "views": [
+          "V2",
+          "V6"
+        ],
+        "selection": "frozen representative reports ordered by product of two topic weights; A6 filters test(0 found), keeps order, adds excerpt"
+      }
+    },
+    "all_rows_nontest": true,
+    "not_probability_sample": true,
+    "use": "illustration and drill-down only; never estimate prevalence, effect or uncertainty from the evidence table",
+    "a5_layer": {
+      "views": [
+        "V5"
+      ],
+      "file": "数据分析/社区关系分析/E6_正式分析与交付/A5_内容证据样本.csv",
+      "source_role": "supplementary_reference",
+      "rows": 110,
+      "separate": true,
+      "rule": "msg_key/account/community/time; comment/conversation evidence only; do not merge with news evidence"
+    }
+  },
+  "views": {
+    "V1": {
+      "view_name": "讨论热度时间趋势",
+      "primary_module": "A4",
+      "primary_files": "时间与事件分析/E6_正式分析与交付/A4_时间序列_活动量.csv;时间与事件分析/E6_正式分析与交付/A4_事件窗口_汇总.csv;时间与事件分析/E6_正式分析与交付/A4_事件清单.csv",
+      "grain": "day/week/month/quarter × g；事件7/14/28/56天×before/after",
+      "unit": "分享数 n_shares / 唯一正文数 n_bodies",
+      "default_scope": "A4_time_series_nontest",
+      "test_policy": "strict_non_test",
+      "evidence_types": "event_window_example; 其余按当前筛选 share_id→V6",
+      "evidence_entry": "A6_代表性文本.csv + E1 统一索引；日期/群体筛选后用同一 share_id 列表跳V6",
+      "status_fields": "status; rel_change_allowed",
+      "low_support_rule": "status=insufficient/exploratory时显示对应等级；相对变化分母不足 rel_change_allowed=false 显示不可计算，不写0%",
+      "caveat": "V1活动量用分享UTC时间；正文内容时间有效性审计未通过；不将活动量等同于公众意见强度。"
+    },
+    "V2": {
+      "view_name": "主题演化与事件对比",
+      "primary_module": "A4",
+      "primary_files": "时间与事件分析/E6_正式分析与交付/A4_时间序列_主题.csv;时间与事件分析/E6_正式分析与交付/A4_事件变化_主题.csv;时间与事件分析/E6_正式分析与交付/A4_事件窗口_汇总.csv",
+      "grain": "month/quarter × g × topic_id；事件×期间×g×topic；另 A1_E6 只作冻结基准",
+      "unit": "13主题连续权重份额；可同时展示 A1 涉及率",
+      "default_scope": "A4_time_series_nontest",
+      "test_policy": "strict_non_test",
+      "evidence_types": "topic_highweight_example; event_window_example; topic_pair_highweight_example; 其余按筛选→V6",
+      "evidence_entry": "A6_代表性文本.csv（topic_id/g或event_id/phase）；A1_主题元数据.csv；A1_E6仅基准",
+      "status_fields": "A4 status/topic_support/tier；A1 E6季度 low n",
+      "low_support_rule": "A4 status四级显示；topic_support低命中不显示为0份额；事件tier A/B/C只表示证据分级，不表示因果",
+      "caveat": "份额分母=该组该格Σ主题权重/Σretained_weight；A1 E6含test且是冻结基准，不与非test A4混排；多标签涉及率可>100%，不能与份额相加。"
+    },
+    "V3": {
+      "view_name": "差异词分析",
+      "primary_module": "A3",
+      "primary_files": "差异词分析/E5_正式分析与交付/E5_总体_全部合格词.csv;差异词分析/E5_正式分析与交付/E5_源平衡_全部合格词.csv;差异词分析/E5_正式分析与交付/E5_分主题主榜_bootstrap.csv;差异词分析/E5_正式分析与交付/E5_证据样本.csv",
+      "grain": "词项 × 口径(natural/R3) × 可选topic × 方向C/L",
+      "unit": "WLO δ=C-L；文档出现率 prev_C/prev_L；正文数 n_C/n_L；500次正文簇自助法CI/q",
+      "default_scope": "A3_overall_dev_natural 或 A3_R3_source_balanced_common_sources（显式切换）",
+      "test_policy": "strict_non_test",
+      "evidence_types": "term_occurrence_example; 任意合格词可按同一T1a规则按需查询",
+      "evidence_entry": "A6_代表性文本.csv 中term_occurrence_example（官方两种口径Top30并集，每词每组最多2篇）；其它词运行 lookup_evidence.py 或按body_hash回E1",
+      "status_fields": "support_tier; wlo_main; q_BH; prev_fdr_sig; both_direction_concordant",
+      "low_support_rule": "未过双侧支持门槛/未预计算的分主题或筛选交集显示样本不足或未预计算，不沿用总体CI/显著性",
+      "caveat": "自然构成是观察到的社区媒体生态；来源平衡是构成敏感性对照，不是真值；仅test命中或低支持分别说明。V3命中正文数n_C/n_L不等于V6分享列表数。"
+    },
+    "V4": {
+      "view_name": "情感分布",
+      "primary_module": "A2",
+      "primary_files": "情感分析/正式分布.csv;情感分析/正式季度.csv;情感分析/正式V4.csv",
+      "grain": "topic×g；topic×季度×g",
+      "unit": "有效标签分享数 n 及 negative/neutral/positive 比例",
+      "default_scope": "A2_VADER_nontest",
+      "test_policy": "strict_non_test（670 test字段缺失且reason=test_isolated）",
+      "evidence_types": "按当前 sentiment/g/topic 筛选 share_id→V6（不预置词典情感代表文本）",
+      "evidence_entry": "A6_分享实体索引.parquet 按 sentiment、g、topics、date筛选→V6；不把VADER极值当人工金标",
+      "status_fields": "eligible; n; negative_pct/neutral_pct/positive_pct",
+      "low_support_rule": "eligible=false显示低支持；n=0/null比例显示暂无数据，不补中性；不得把缺失当0",
+      "caveat": "VADER词表代理不是RoBERTa/人工金标，不推断分享者态度；区间不能跨筛选直接复用；比例分母为当前格有效标签数。"
+    },
+    "V5": {
+      "view_name": "跨社区参与关系（补充参考）",
+      "primary_module": "A5",
+      "primary_files": "社区关系分析/E6_正式分析与交付/A5_社区对_共参与.csv;社区关系分析/E6_正式分析与交付/A5_社区网络指标.csv;社区关系分析/E6_正式分析与交付/A5_内容证据样本.csv;社区关系分析/E6_正式分析与交付/A5_V5交接contract.json",
+      "grain": "无向社区对 a<b；节点=社区",
+      "unit": "共同活跃账号 c_ab；无向Jaccard为主效应；Lift/配置零模型为对照",
+      "default_scope": "A5_supplementary_participation",
+      "test_policy": "不适用；独立补充层，不与课程新闻合并",
+      "evidence_types": "A5内容证据样本（补充消息层，独立表）",
+      "evidence_entry": "A5_内容证据样本.csv 按 account_id/msg_key/thread_key；A6不将其并入A6_代表性文本.csv",
+      "status_fields": "support_ok; support_status; tier; claim_label",
+      "low_support_rule": "support_ok=false显示低支持状态，不显示0关系；A/ B /C分级只作描述/条件性，不作有向互动或因果",
+      "caveat": "source_id=supplementary_binghamton_2024_election，source_role=supplementary_reference，2024补充语料；对称共同活跃≠直接回复/引用，课程主视图无此关系字段。"
+    },
+    "V6": {
+      "view_name": "统一原文证据与导出",
+      "primary_module": "A6",
+      "primary_files": "证据提取与数据导出/E1_统一实体索引/A6_分享实体索引.pkl;证据提取与数据导出/E1_统一实体索引/A6_分享实体索引.csv.gz;证据提取与数据导出/E2_代表性文本/A6_代表性文本.csv",
+      "grain": "分享记录（默认非test）或证据行",
+      "unit": "分享数；正文hash去重数；证据行仅示例",
+      "default_scope": "A6_share_entity_index (is_test=false)",
+      "test_policy": "strict_non_test证据和显示；全量索引保留test仅对账",
+      "evidence_types": "全部课程新闻证据类型 + 按全局筛选后的分享清单",
+      "evidence_entry": "证据行 share_id/body_hash→E1；关键词可按term_example→body_hash扩展到同hash的组内分享；CSV按当前筛选非test记录导出",
+      "status_fields": "is_test; default_visible; topics; sentiment; evidence_type",
+      "low_support_rule": "零匹配与仅test匹配分开；仅test命中提示隔离未展示；不以模拟记录填充；证据不代表总体比例",
+      "caveat": "摘录仅用于原文核验，不是完整正文；URL可能失效；V6局部搜索不改全局筛选；导出保留来源身份/版本/记录单位。"
+    }
+  },
+  "status_and_display_rules": {
+    "file": "A6_状态与显示规则.csv",
+    "rule": "status is not point estimate; low support/zero denominator/test isolated are distinct UI states"
+  },
+  "test_isolation": {
+    "split_column": "split",
+    "flag": "is_test",
+    "default_visible": "default_visible==true",
+    "test_shares": 670,
+    "nontest_shares": 220162,
+    "sentiment_missing_reason": "test_isolated",
+    "evidence_must_be_nontest": true,
+    "rule": "filter default_visible==true for UI/evidence; keep full index only for reconciliation; if query only matches test say isolated, not 0"
+  },
+  "linkage_contract": {
+    "V1_to_V6": "take A4 window_start_utc/window_end_utc half-open [start,end), g, non-test; select E1 shares by date_utc/created_utc then V6; n must equal A4 nC/nL",
+    "V2_to_V6": "topic filter uses M6 topics string contains Txx (not primary only); topic examples use topic_id/g; for weight-ranked share list sort E1 shares by Txx desc but do not re-estimate shares from example rows",
+    "V3_to_V6": "term(T1a) -> body_hash via A3 T1 matrix/X or lookup_evidence.py -> all shares with those hashes and current group/date filters; unique body count = A3 n_C/n_L; share list count may be larger due to repeated shares; filter keyword is token not substring",
+    "V4_to_V6": "sentiment label + g + optional topics/date filter -> E1 shares; denominator valid labels only; test null reason isolated",
+    "V5_to_evidence": "use A5 contract and A5 evidence only; independent supplementary mode",
+    "V6_to_others": "share_id links topic weights/labels to A1, sentiment to A2, body_hash to A3, date to A4; evidence_id/source_ref records claim context",
+    "general": "Each view filters its own dimension only as documented by that view; cross-filter recalculations are new estimates unless upstream provides the exact cell; do not reuse population/overall CIs"
+  },
+  "export_rules": {
+    "required_identity_fields": [
+      "source_id",
+      "source_role",
+      "record_type",
+      "share_id",
+      "body_hash"
+    ],
+    "csv_encoding": "UTF-8 with BOM (Excel friendly); quote/escape text; neutralise leading = + - @ in untrusted cells on UI export",
+    "do_not_export": [
+      "full news corpus texts",
+      "test rows in evidence",
+      "supplementary counts inside course counts",
+      "mock data as real evidence"
+    ],
+    "full_text_location": "A3 cache local only; A6 exports only short excerpts"
+  }
+}

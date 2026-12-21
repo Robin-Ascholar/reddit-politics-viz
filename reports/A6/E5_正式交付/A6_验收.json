@@ -1,0 +1,88 @@
+{
+  "a6_version": "A6-v1.0",
+  "generated_date": "2026-12-21",
+  "title": "A6 证据提取与数据导出｜数据侧验收",
+  "status": "PASS_DATA_SIDE",
+  "summary_for_human": "数据侧/契约/证据/对账完成；主前端尚未按契约接入，UI与下载行为待联合验收。",
+  "checks_total": 41,
+  "checks_passed": 41,
+  "checks_failed": 0,
+  "failed_check_ids": [],
+  "delivered": {
+    "upstream_assets_inventoried": 31,
+    "scope_cards": 10,
+    "share_index_rows": 220832,
+    "share_index_columns": 49,
+    "non_test_shares": 220162,
+    "test_shares": 670,
+    "unique_body_hash": 219851,
+    "evidence_rows": 1222,
+    "evidence_unique_ids": 1222,
+    "evidence_unique_share_ids": 991,
+    "evidence_by_type": {
+      "topic_pair_highweight_example": 468,
+      "term_occurrence_example": 460,
+      "event_window_example": 216,
+      "topic_highweight_example": 78
+    },
+    "evidence_by_group": {
+      "C": 611,
+      "L": 611
+    },
+    "topic_metadata_rows": 13,
+    "view_entries": 6,
+    "status_display_rules": 14,
+    "a5_evidence_kept_separate_rows": 110
+  },
+  "hard_gates": {
+    "evidence_test_rows": 0,
+    "evidence_all_shares_exist": true,
+    "sentiment_missing_equals_test": true,
+    "a1_e6_includes_test_and_recomputed": true,
+    "a4_non_test_counts_reconciled": true,
+    "a3_body_to_share_expansion_documented": true,
+    "a5_supplementary_not_merged": true,
+    "status_not_zero_rules_written": true
+  },
+  "key_max_abs_diffs": {
+    "a1_overall_share": 4.1384456972437533e-10,
+    "a1_overall_rate": 2.8503238658217356e-10,
+    "a1_quarter": 1.2654081671392703e-09,
+    "a4_theme_quarter": 3.6974371675491113e-08
+  },
+  "evidence_coverage": {
+    "expected_cells": 26,
+    "covered_cells": 26,
+    "min_per_cell": 3,
+    "max_per_cell": 3,
+    "term_group_cells_expected": 230,
+    "term_group_cells_covered": 230,
+    "term_terms": 115
+  },
+  "local_full_index": {
+    "file": "E1_统一实体索引/A6_分享实体索引.pkl",
+    "bytes": 107304556,
+    "sha256": "6d36d37cad62debd10f7204ee615e6907b3a9d3667b2334b1bc2682244e7763a"
+  },
+  "not_done": [
+    "未修改主前端源码；V1–V6 正式数据接入、共享筛选状态、点击跳转、抽屉/高亮、下载行为尚未完成UI联调与浏览器验收。",
+    "未做人工代表性/情感/主题标注；不提供新的人工金标准。",
+    "未重训NMF/VADER，未重算或替换A1–A5置信区间与显著性；A6只做一致性和交接。",
+    "未把A5补充参考层并入课程新闻层；V5按其自己的交接contract独立接入。",
+    "未把全量新闻正文或107MB全量索引放入git快照；只保存摘录和小表。"
+  ],
+  "key_caveats": [
+    "A1 E6 份额=Σ主题权重/Σretained_weight且含670条test；A4默认时序为非test，两者不能混排。",
+    "A3 n_C/n_L是去重正文数；V6展开到分享后数量可略大。",
+    "证据表是确定性高分/固定哈希/冻结样例，不是随机概率样本；不能用于估计总体比例。",
+    "正文时间有效性审计未通过；A4事件与原文日期只作描述性探索，非因果。",
+    "VADER为词典倾向代理，非人工情感标注；分享/文章标签不代表个人立场。"
+  ],
+  "files": {
+    "manifest": "E5_正式交付/产物清单_SHA256.csv",
+    "checks": "E4_联动验收/A6_E4_联动对账.csv",
+    "report": "报告.md",
+    "design": "实验设计.md",
+    "contract": "E3_导出契约/A6_数据契约.json"
+  }
+}
