@@ -1,0 +1,790 @@
+{
+  "source_id": "supplementary_binghamton_2024_election",
+  "source_role": "supplementary_reference",
+  "official_course_dataset": false,
+  "raw_path": "reddit-politics-viz/data/supplementary/binghamton_2024_election/raw/train-00000-of-00001.parquet",
+  "raw_bytes": 157899301,
+  "raw_sha256": "d423f7cf09d58b7847876b5cefdf675ef9b4a6b0f7600ad31289631098a2e10e",
+  "raw_manifest_sha256": "d423f7cf09d58b7847876b5cefdf675ef9b4a6b0f7600ad31289631098a2e10e",
+  "hash_verified": true,
+  "raw_rows": 173713,
+  "raw_occurrences": 819746,
+  "raw_unique_messages": 421996,
+  "raw_unique_posts": 17309,
+  "raw_empty_rows": 0,
+  "raw_occurrences_before_2022": 197,
+  "raw_missing_message_timestamps": 0,
+  "qualified_rows": 173471,
+  "qualified_occurrences": 818542,
+  "qualified_unique_messages": 421310,
+  "qualified_unique_posts": 17280,
+  "qualified_removed_or_empty_unique_messages": 232,
+  "qualified_valid_message_authors": 96467,
+  "qualified_author_communities_ge2": 7473,
+  "qualified_author_k_distribution": {
+    "1": 88994,
+    "2": 6534,
+    "3": 789,
+    "4": 126,
+    "5": 16,
+    "6": 5,
+    "7": 3
+  },
+  "qualified_author_message_count_quantiles": {
+    "0.5": 2,
+    "0.75": 4,
+    "0.9": 9,
+    "0.95": 15,
+    "0.99": 44,
+    "0.999": 122
+  },
+  "valid_post_authors": 7010,
+  "valid_post_authors_that_also_message": 16576,
+  "wall_clock_min_utc": "2017-02-20T02:13:01+00:00",
+  "wall_clock_max_utc": "2024-11-08T03:29:39+00:00",
+  "qualified_min_utc": "2024-07-01T02:17:35+00:00",
+  "qualified_max_utc": "2024-11-08T03:29:39+00:00",
+  "raw_role_counts_serialization_only": {
+    "user": 409873,
+    "assistant": 409873
+  },
+  "qualified_role_counts_serialization_only": {
+    "user": 409271,
+    "assistant": 409271
+  },
+  "raw_occurrences_in_qualified_valid_authors": 804870,
+  "qualified_messages_authors_valid": 414701,
+  "qualified_messages_authors_invalid": 6609,
+  "qualified_messages_removed_author_valid": 143,
+  "bots_preview_count": 104,
+  "bots_preview": [
+    {
+      "account_id": "U_7ac0705f54cb22a0",
+      "author": "AutoModerator",
+      "W_e0": 222,
+      "k_e0": 7,
+      "rule_preview": "name=automoderator"
+    },
+    {
+      "account_id": "U_c3e891d921393f71",
+      "author": "RemindMeBot",
+      "W_e0": 8,
+      "k_e0": 6,
+      "rule_preview": "name ends with bot"
+    },
+    {
+      "account_id": "U_cff168a3f44f66d7",
+      "author": "be_bo_i_am_robot",
+      "W_e0": 11,
+      "k_e0": 3,
+      "rule_preview": "name ends with bot"
+    },
+    {
+      "account_id": "U_9b94c02a990acec4",
+      "author": "SokkaHaikuBot",
+      "W_e0": 3,
+      "k_e0": 3,
+      "rule_preview": "name ends with bot"
+    },
+    {
+      "account_id": "U_37d308d07f78a461",
+      "author": "substandardrobot",
+      "W_e0": 35,
+      "k_e0": 2,
+      "rule_preview": "name ends with bot"
+    },
+    {
+      "account_id": "U_183c99bd4f3292cd",
+      "author": "nielsbot",
+      "W_e0": 11,
+      "k_e0": 2,
+      "rule_preview": "name ends with bot"
+    },
+    {
+      "account_id": "U_1925c52e72e1a62c",
+      "author": "suburban_robot",
+      "W_e0": 10,
+      "k_e0": 2,
+      "rule_preview": "name ends with bot"
+    },
+    {
+      "account_id": "U_469cac5e3a2df8bd",
+      "author": "oldschoolrobot",
+      "W_e0": 6,
+      "k_e0": 2,
+      "rule_preview": "name ends with bot"
+    },
+    {
+      "account_id": "U_3fc0a7191a50074a",
+      "author": "Noveltyrobot",
+      "W_e0": 5,
+      "k_e0": 2,
+      "rule_preview": "name ends with bot"
+    },
+    {
+      "account_id": "U_4c7e8fc57c03f0a1",
+      "author": "nazbot",
+      "W_e0": 5,
+      "k_e0": 2,
+      "rule_preview": "name ends with bot"
+    },
+    {
+      "account_id": "U_c207203e3a6d528e",
+      "author": "Vampir3Robot",
+      "W_e0": 3,
+      "k_e0": 2,
+      "rule_preview": "name ends with bot"
+    },
+    {
+      "account_id": "U_4aae3b7f6f19f391",
+      "author": "hipsterobot",
+      "W_e0": 3,
+      "k_e0": 2,
+      "rule_preview": "name ends with bot"
+    },
+    {
+      "account_id": "U_fee961ac9226853b",
+      "author": "AmputatorBot",
+      "W_e0": 3,
+      "k_e0": 2,
+      "rule_preview": "name ends with bot"
+    },
+    {
+      "account_id": "U_ce559278bbf12867",
+      "author": "lMRlROBOT",
+      "W_e0": 3,
+      "k_e0": 2,
+      "rule_preview": "name ends with bot"
+    },
+    {
+      "account_id": "U_28baf23c1540e82c",
+      "author": "groupbot",
+      "W_e0": 109,
+      "k_e0": 1,
+      "rule_preview": "name ends with bot"
+    },
+    {
+      "account_id": "U_010ed00e9ba41329",
+      "author": "PoliticsModeratorBot",
+      "W_e0": 62,
+      "k_e0": 1,
+      "rule_preview": "name ends with bot"
+    },
+    {
+      "account_id": "U_e7fc93fe08636c81",
+      "author": "spot-da-bot",
+      "W_e0": 36,
+      "k_e0": 1,
+      "rule_preview": "name ends with bot"
+    },
+    {
+      "account_id": "U_0237943f18c43f69",
+      "author": "Hi_Im_Dadbot",
+      "W_e0": 24,
+      "k_e0": 1,
+      "rule_preview": "name ends with bot"
+    },
+    {
+      "account_id": "U_df6918a25a7fb2cc",
+      "author": "VaushVPostBot",
+      "W_e0": 21,
+      "k_e0": 1,
+      "rule_preview": "name ends with bot"
+    },
+    {
+      "account_id": "U_05bd7de5e3acfbb5",
+      "author": "disasterbot",
+      "W_e0": 15,
+      "k_e0": 1,
+      "rule_preview": "name ends with bot"
+    },
+    {
+      "account_id": "U_7dc8dfcb98b92292",
+      "author": "blorbot",
+      "W_e0": 9,
+      "k_e0": 1,
+      "rule_preview": "name ends with bot"
+    },
+    {
+      "account_id": "U_d97fb07f7d15cbac",
+      "author": "angrydemocratbot",
+      "W_e0": 7,
+      "k_e0": 1,
+      "rule_preview": "name ends with bot"
+    },
+    {
+      "account_id": "U_bcc39a4311918428",
+      "author": "Hawkpolicy_bot",
+      "W_e0": 6,
+      "k_e0": 1,
+      "rule_preview": "name ends with bot"
+    },
+    {
+      "account_id": "U_9d8b8de46d012e7f",
+      "author": "S0LO_Bot",
+      "W_e0": 6,
+      "k_e0": 1,
+      "rule_preview": "name ends with bot"
+    },
+    {
+      "account_id": "U_b2993fd088fd4bfb",
+      "author": "DesensitizedRobot",
+      "W_e0": 6,
+      "k_e0": 1,
+      "rule_preview": "name ends with bot"
+    },
+    {
+      "account_id": "U_6b70d39ff30d263f",
+      "author": "cietalbot",
+      "W_e0": 5,
+      "k_e0": 1,
+      "rule_preview": "name ends with bot"
+    },
+    {
+      "account_id": "U_300c9321a5b80007",
+      "author": "manitobot",
+      "W_e0": 5,
+      "k_e0": 1,
+      "rule_preview": "name ends with bot"
+    },
+    {
+      "account_id": "U_d4ff1f676323abf3",
+      "author": "CottonModerator",
+      "W_e0": 5,
+      "k_e0": 1,
+      "rule_preview": "contains moderator"
+    },
+    {
+      "account_id": "U_e1daa983c60d1732",
+      "author": "FlatBot",
+      "W_e0": 5,
+      "k_e0": 1,
+      "rule_preview": "name ends with bot"
+    },
+    {
+      "account_id": "U_590b199ad9fd1145",
+      "author": "Raskalbot",
+      "W_e0": 5,
+      "k_e0": 1,
+      "rule_preview": "name ends with bot"
+    },
+    {
+      "account_id": "U_9d16945e3dfceae3",
+      "author": "NotObviouslyARobot",
+      "W_e0": 5,
+      "k_e0": 1,
+      "rule_preview": "name ends with bot"
+    },
+    {
+      "account_id": "U_bcbe342d9bdf12b5",
+      "author": "shemubot",
+      "W_e0": 4,
+      "k_e0": 1,
+      "rule_preview": "name ends with bot"
+    },
+    {
+      "account_id": "U_aa9f0b8c95e0df60",
+      "author": "HornyAIBot",
+      "W_e0": 4,
+      "k_e0": 1,
+      "rule_preview": "name ends with bot"
+    },
+    {
+      "account_id": "U_60ecf47364527fc7",
+      "author": "FavoritesBot",
+      "W_e0": 4,
+      "k_e0": 1,
+      "rule_preview": "name ends with bot"
+    },
+    {
+      "account_id": "U_09f29315966eafbe",
+      "author": "commentingrobot",
+      "W_e0": 4,
+      "k_e0": 1,
+      "rule_preview": "name ends with bot"
+    },
+    {
+      "account_id": "U_235f3a91214ca35e",
+      "author": "AthomicBot",
+      "W_e0": 3,
+      "k_e0": 1,
+      "rule_preview": "name ends with bot"
+    },
+    {
+      "account_id": "U_61c8ef8cad5b8d05",
+      "author": "RobonianBattlebot",
+      "W_e0": 3,
+      "k_e0": 1,
+      "rule_preview": "name ends with bot"
+    },
+    {
+      "account_id": "U_52e743260713c45d",
+      "author": "CyclopsLobsterRobot",
+      "W_e0": 3,
+      "k_e0": 1,
+      "rule_preview": "name ends with bot"
+    },
+    {
+      "account_id": "U_d0889994e2337f3e",
+      "author": "self_winding_robot",
+      "W_e0": 3,
+      "k_e0": 1,
+      "rule_preview": "name ends with bot"
+    },
+    {
+      "account_id": "U_d863b75076be33a7",
+      "author": "ActionPlanetRobot",
+      "W_e0": 3,
+      "k_e0": 1,
+      "rule_preview": "name ends with bot"
+    },
+    {
+      "account_id": "U_fa7f1ce11a64167b",
+      "author": "5G_Robot",
+      "W_e0": 3,
+      "k_e0": 1,
+      "rule_preview": "name ends with bot"
+    },
+    {
+      "account_id": "U_90cf43345038bc55",
+      "author": "ShiversifyBot",
+      "W_e0": 3,
+      "k_e0": 1,
+      "rule_preview": "name ends with bot"
+    },
+    {
+      "account_id": "U_eca6c71b15e11b6a",
+      "author": "FallacyAwarenessBot",
+      "W_e0": 3,
+      "k_e0": 1,
+      "rule_preview": "name ends with bot"
+    },
+    {
+      "account_id": "U_c0cda25804740cc6",
+      "author": "1XRobot",
+      "W_e0": 3,
+      "k_e0": 1,
+      "rule_preview": "name ends with bot"
+    },
+    {
+      "account_id": "U_35a64bccd81ab2d4",
+      "author": "TheDancingRobot",
+      "W_e0": 3,
+      "k_e0": 1,
+      "rule_preview": "name ends with bot"
+    },
+    {
+      "account_id": "U_84a7e933c4c64648",
+      "author": "tazebot",
+      "W_e0": 2,
+      "k_e0": 1,
+      "rule_preview": "name ends with bot"
+    },
+    {
+      "account_id": "U_11464afd20520acc",
+      "author": "l33tbot",
+      "W_e0": 2,
+      "k_e0": 1,
+      "rule_preview": "name ends with bot"
+    },
+    {
+      "account_id": "U_569527bf7064d06a",
+      "author": "obvious_bot",
+      "W_e0": 2,
+      "k_e0": 1,
+      "rule_preview": "name ends with bot"
+    },
+    {
+      "account_id": "U_aeb782cd9e1b407a",
+      "author": "probablyNotARSNBot",
+      "W_e0": 2,
+      "k_e0": 1,
+      "rule_preview": "name ends with bot"
+    },
+    {
+      "account_id": "U_9ae261bb00ff9ee0",
+      "author": "definitely-is-a-bot",
+      "W_e0": 2,
+      "k_e0": 1,
+      "rule_preview": "name ends with bot"
+    },
+    {
+      "account_id": "U_afe05616ed057d70",
+      "author": "TBFP_BOT",
+      "W_e0": 2,
+      "k_e0": 1,
+      "rule_preview": "name ends with bot"
+    },
+    {
+      "account_id": "U_bf90c21fa582f54f",
+      "author": "fotorobot",
+      "W_e0": 2,
+      "k_e0": 1,
+      "rule_preview": "name ends with bot"
+    },
+    {
+      "account_id": "U_e1b0e0806000cb8d",
+      "author": "TheRealStepBot",
+      "W_e0": 2,
+      "k_e0": 1,
+      "rule_preview": "name ends with bot"
+    },
+    {
+      "account_id": "U_03ad9dc82e9a3ced",
+      "author": "LittlestHobot",
+      "W_e0": 2,
+      "k_e0": 1,
+      "rule_preview": "name ends with bot"
+    },
+    {
+      "account_id": "U_2ebf591b86ff8621",
+      "author": "mortal_kombot",
+      "W_e0": 2,
+      "k_e0": 1,
+      "rule_preview": "name ends with bot"
+    },
+    {
+      "account_id": "U_5e10593f0367b2f8",
+      "author": "BalooBot",
+      "W_e0": 2,
+      "k_e0": 1,
+      "rule_preview": "name ends with bot"
+    },
+    {
+      "account_id": "U_4bf32ca8501cc47b",
+      "author": "red-bot",
+      "W_e0": 2,
+      "k_e0": 1,
+      "rule_preview": "name ends with bot"
+    },
+    {
+      "account_id": "U_1428ea45f9aa98de",
+      "author": "VladiBot",
+      "W_e0": 2,
+      "k_e0": 1,
+      "rule_preview": "name ends with bot"
+    },
+    {
+      "account_id": "U_8800f58452e9f465",
+      "author": "maybe0a0robot",
+      "W_e0": 1,
+      "k_e0": 1,
+      "rule_preview": "name ends with bot"
+    },
+    {
+      "account_id": "U_a58f21861300010d",
+      "author": "political_bot",
+      "W_e0": 1,
+      "k_e0": 1,
+      "rule_preview": "name ends with bot"
+    },
+    {
+      "account_id": "U_f2a09a98ca7ee98f",
+      "author": "crodbot",
+      "W_e0": 1,
+      "k_e0": 1,
+      "rule_preview": "name ends with bot"
+    },
+    {
+      "account_id": "U_a2f5ea278a35f091",
+      "author": "des1gnbot",
+      "W_e0": 1,
+      "k_e0": 1,
+      "rule_preview": "name ends with bot"
+    },
+    {
+      "account_id": "U_db3868ddf58b812d",
+      "author": "AiMwithoutBoT",
+      "W_e0": 1,
+      "k_e0": 1,
+      "rule_preview": "name ends with bot"
+    },
+    {
+      "account_id": "U_f81c69ff1d730142",
+      "author": "not_a_real_bot",
+      "W_e0": 1,
+      "k_e0": 1,
+      "rule_preview": "name ends with bot"
+    },
+    {
+      "account_id": "U_19045ef8243e8a23",
+      "author": "famousxrobot",
+      "W_e0": 1,
+      "k_e0": 1,
+      "rule_preview": "name ends with bot"
+    },
+    {
+      "account_id": "U_0867b6d4152949d1",
+      "author": "haikusbot",
+      "W_e0": 1,
+      "k_e0": 1,
+      "rule_preview": "name ends with bot"
+    },
+    {
+      "account_id": "U_bb63f13d576eb9a5",
+      "author": "Grammarnazi_bot",
+      "W_e0": 1,
+      "k_e0": 1,
+      "rule_preview": "name ends with bot"
+    },
+    {
+      "account_id": "U_aba761d6d0b6569a",
+      "author": "pehvbot",
+      "W_e0": 1,
+      "k_e0": 1,
+      "rule_preview": "name ends with bot"
+    },
+    {
+      "account_id": "U_4189adc5c04d197c",
+      "author": "urkelbot",
+      "W_e0": 1,
+      "k_e0": 1,
+      "rule_preview": "name ends with bot"
+    },
+    {
+      "account_id": "U_4d8186ff3e2fdb45",
+      "author": "MannerBot",
+      "W_e0": 1,
+      "k_e0": 1,
+      "rule_preview": "name ends with bot"
+    },
+    {
+      "account_id": "U_9190d1ad54fc07dd",
+      "author": "RedTheRobot",
+      "W_e0": 1,
+      "k_e0": 1,
+      "rule_preview": "name ends with bot"
+    },
+    {
+      "account_id": "U_d1a62ff1aee3c9f0",
+      "author": "chobobot",
+      "W_e0": 1,
+      "k_e0": 1,
+      "rule_preview": "name ends with bot"
+    },
+    {
+      "account_id": "U_fb9b87b71bea7bd1",
+      "author": "zootbot",
+      "W_e0": 1,
+      "k_e0": 1,
+      "rule_preview": "name ends with bot"
+    },
+    {
+      "account_id": "U_edf724ba7c1bfd7f",
+      "author": "chrizbot",
+      "W_e0": 1,
+      "k_e0": 1,
+      "rule_preview": "name ends with bot"
+    },
+    {
+      "account_id": "U_36cd6ca87cdad903",
+      "author": "MeanBot",
+      "W_e0": 1,
+      "k_e0": 1,
+      "rule_preview": "name ends with bot"
+    },
+    {
+      "account_id": "U_ace011d7360421da",
+      "author": "AI-RecessionBot",
+      "W_e0": 1,
+      "k_e0": 1,
+      "rule_preview": "name ends with bot"
+    },
+    {
+      "account_id": "U_2e95b8c3162556c3",
+      "author": "GroceryRobot",
+      "W_e0": 1,
+      "k_e0": 1,
+      "rule_preview": "name ends with bot"
+    },
+    {
+      "account_id": "U_e9a2e096c65a66e1",
+      "author": "notjustanotherbot",
+      "W_e0": 1,
+      "k_e0": 1,
+      "rule_preview": "name ends with bot"
+    },
+    {
+      "account_id": "U_ad4a7480b367c076",
+      "author": "PepperPicklingRobot",
+      "W_e0": 1,
+      "k_e0": 1,
+      "rule_preview": "name ends with bot"
+    },
+    {
+      "account_id": "U_ec4f637e35d8c0a2",
+      "author": "everyone_is_a_robot",
+      "W_e0": 1,
+      "k_e0": 1,
+      "rule_preview": "name ends with bot"
+    },
+    {
+      "account_id": "U_3b5ea3f53316c5c7",
+      "author": "arealhumannotabot",
+      "W_e0": 1,
+      "k_e0": 1,
+      "rule_preview": "name ends with bot"
+    },
+    {
+      "account_id": "U_0b7fc8fc0c5c8339",
+      "author": "SoulsLikeBot",
+      "W_e0": 1,
+      "k_e0": 1,
+      "rule_preview": "name ends with bot"
+    },
+    {
+      "account_id": "U_5a192478a8668eaa",
+      "author": "fdxrobot",
+      "W_e0": 1,
+      "k_e0": 1,
+      "rule_preview": "name ends with bot"
+    },
+    {
+      "account_id": "U_4ea410ec8fcdb07b",
+      "author": "setbot",
+      "W_e0": 1,
+      "k_e0": 1,
+      "rule_preview": "name ends with bot"
+    },
+    {
+      "account_id": "U_48ebb08b90ed5386",
+      "author": "FloridianRobot",
+      "W_e0": 1,
+      "k_e0": 1,
+      "rule_preview": "name ends with bot"
+    },
+    {
+      "account_id": "U_0d256080882d9143",
+      "author": "OldClunkyRobot",
+      "W_e0": 1,
+      "k_e0": 1,
+      "rule_preview": "name ends with bot"
+    },
+    {
+      "account_id": "U_6265bf7fbd24295a",
+      "author": "voteforcorruptobot",
+      "W_e0": 1,
+      "k_e0": 1,
+      "rule_preview": "name ends with bot"
+    },
+    {
+      "account_id": "U_be7f9623d2c2f257",
+      "author": "courageousrobot",
+      "W_e0": 1,
+      "k_e0": 1,
+      "rule_preview": "name ends with bot"
+    },
+    {
+      "account_id": "U_cfb4b59e7fa3858e",
+      "author": "Pro_Saibot",
+      "W_e0": 1,
+      "k_e0": 1,
+      "rule_preview": "name ends with bot"
+    },
+    {
+      "account_id": "U_178317e970b67c32",
+      "author": "Meat_Robot",
+      "W_e0": 1,
+      "k_e0": 1,
+      "rule_preview": "name ends with bot"
+    },
+    {
+      "account_id": "U_400d6504bbc25323",
+      "author": "Zanchbot",
+      "W_e0": 1,
+      "k_e0": 1,
+      "rule_preview": "name ends with bot"
+    },
+    {
+      "account_id": "U_65f88a6b60670fb2",
+      "author": "Not_a_russian_bot",
+      "W_e0": 1,
+      "k_e0": 1,
+      "rule_preview": "name ends with bot"
+    },
+    {
+      "account_id": "U_4394c802b5c76972",
+      "author": "seenjbot",
+      "W_e0": 1,
+      "k_e0": 1,
+      "rule_preview": "name ends with bot"
+    },
+    {
+      "account_id": "U_46418b9d86ab6aff",
+      "author": "Chick-fil-A_spellbot",
+      "W_e0": 1,
+      "k_e0": 1,
+      "rule_preview": "name ends with bot"
+    },
+    {
+      "account_id": "U_544ed281b98714b6",
+      "author": "ElectroBot",
+      "W_e0": 1,
+      "k_e0": 1,
+      "rule_preview": "name ends with bot"
+    },
+    {
+      "account_id": "U_ec2071419cf61ea0",
+      "author": "sneakpeekbot",
+      "W_e0": 1,
+      "k_e0": 1,
+      "rule_preview": "name ends with bot"
+    },
+    {
+      "account_id": "U_c8e3c83689292d61",
+      "author": "discourse_bot",
+      "W_e0": 1,
+      "k_e0": 1,
+      "rule_preview": "name ends with bot"
+    },
+    {
+      "account_id": "U_a1a38f9216551d88",
+      "author": "exclaim_bot",
+      "W_e0": 1,
+      "k_e0": 1,
+      "rule_preview": "name ends with bot"
+    },
+    {
+      "account_id": "U_881252fc743f245e",
+      "author": "VettedBot",
+      "W_e0": 1,
+      "k_e0": 1,
+      "rule_preview": "name ends with bot"
+    },
+    {
+      "account_id": "U_a9ae56336cd299f8",
+      "author": "BambiToybot",
+      "W_e0": 1,
+      "k_e0": 1,
+      "rule_preview": "name ends with bot"
+    },
+    {
+      "account_id": "U_37af55b094a461df",
+      "author": "d3lusional-bot",
+      "W_e0": 1,
+      "k_e0": 1,
+      "rule_preview": "name ends with bot"
+    },
+    {
+      "account_id": "U_f207f92511710d68",
+      "author": "octopus_tigerbot",
+      "W_e0": 1,
+      "k_e0": 1,
+      "rule_preview": "name ends with bot"
+    },
+    {
+      "account_id": "U_abf99bbb982cda96",
+      "author": "CounterSpinBot",
+      "W_e0": 1,
+      "k_e0": 1,
+      "rule_preview": "name ends with bot"
+    },
+    {
+      "account_id": "U_041b317736975d42",
+      "author": "maskoffcountbot",
+      "W_e0": 1,
+      "k_e0": 1,
+      "rule_preview": "name ends with bot"
+    }
+  ]
+}

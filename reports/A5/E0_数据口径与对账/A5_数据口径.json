@@ -1,0 +1,41 @@
+{
+  "analysis_version": "A5-v1.0",
+  "generated_utc": "2026-12-21T13:43:18.954262+00:00",
+  "source_id": "supplementary_binghamton_2024_election",
+  "source_role": "supplementary_reference",
+  "official_course_dataset": false,
+  "derived_from": "reddit-politics-viz/data/supplementary/binghamton_2024_election/manifest.json",
+  "raw_sha256": "d423f7cf09d58b7847876b5cefdf675ef9b4a6b0f7600ad31289631098a2e10e",
+  "time_filter_utc": "[2024-07-01T00:00:00Z, 2024-12-01T00:00:00Z)",
+  "filter_rule": "保留 conversations 非空且 post.created_utc 与全部 message.created_utc 存在并落在半开区间的行；不修改原列值。",
+  "fingerprint_rule": "消息指纹 = SHA256(json.dumps([community, author, created_utc, 未改写 content], ensure_ascii=False))；帖子指纹 = SHA256(json.dumps([post.author, post.created_utc, post.title], ensure_ascii=False))。二者均为代理指纹，不是 Reddit 原生 ID。",
+  "dedup_unit": "消息使用代理指纹全局去重（不按对话路径重复计数）；主分析单位为去重消息，不是出现次数或独立帖子数。",
+  "author_rule": "账号为原始 author 字符串；空、[deleted]、[removed] 视为无效，不作为账号；展示用 account_id 是单向哈希，缓存保留本地映射。",
+  "activity_rule": "主活动计数=该有效账号在某社区发表的唯一消息指纹数；内容被删/空但账号有效时保留为活动（不用于内容证据）；是否含机器人由 E2 固定规则另测。",
+  "root_post_rule": "帖子指纹只用于 thread_proxy 和上下文；主计数不将根帖作者再加到消息计数上（E0 观察到有效根帖作者全部也出现在消息作者中，是否正文重复由后续证据审查只读处理）。",
+  "cross_source_rule": "不与课程指定语料合并；不将 2024 subreddit 映射为课程 C/L；不传播 A1/A2/A3 的新闻标签到 2024 评论。",
+  "initial_thresholds_not_frozen": {
+    "m_activity": [
+      1,
+      3,
+      5,
+      10,
+      20,
+      50
+    ],
+    "r_per_community": [
+      1,
+      2,
+      3
+    ],
+    "provisional_main_m": 5,
+    "provisional_main_r": 1
+  },
+  "claim_boundary": "描述性共同活跃，不是直接回复、跨政治倾向、因果影响或全站普查。",
+  "downstream_inputs": {
+    "full_messages_cache": "cache/messages_full.parquet",
+    "public_messages": "E0_数据口径与对账/A5_消息索引.parquet",
+    "account_summary": "cache/account_summary_e0.csv",
+    "raw_occurrence_counts": "cache/raw_occurrence_counts.csv"
+  }
+}
