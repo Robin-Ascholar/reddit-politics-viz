@@ -189,23 +189,9 @@ export default function TermComparison() {
     };
   }, [displayRows, filters.keyword]);
 
-  if (loading) {
-    return <Spin style={{ display: 'block', padding: '48px 0' }} />;
-  }
-  if (error) {
-    return <Empty description={`数据加载失败：${error}`} />;
-  }
-  if (displayRows.length === 0) {
-    return (
-      <Empty
-        description={V3_CONFIG.text.empty}
-        style={{ padding: '40px 0' }}
-      />
-    );
-  }
-
   return (
     <div>
+      {/* 筛选按钮始终保留，空结果时也能切回其他档位 */}
       <div
         style={{
           display: 'flex',
@@ -220,12 +206,23 @@ export default function TermComparison() {
           options={FILTER_OPTIONS}
         />
       </div>
-      <ReactECharts
-        option={option}
-        style={{ width: '100%', height: V3_CONFIG.chartHeight }}
-        onEvents={{ click: handleClick }}
-        opts={{ renderer: V3_CONFIG.renderer }}
-      />
+      {loading ? (
+        <Spin style={{ display: 'block', padding: '48px 0' }} />
+      ) : error ? (
+        <Empty description={`数据加载失败：${error}`} />
+      ) : displayRows.length === 0 ? (
+        <Empty
+          description={V3_CONFIG.text.empty}
+          style={{ padding: '40px 0' }}
+        />
+      ) : (
+        <ReactECharts
+          option={option}
+          style={{ width: '100%', height: V3_CONFIG.chartHeight }}
+          onEvents={{ click: handleClick }}
+          opts={{ renderer: V3_CONFIG.renderer }}
+        />
+      )}
     </div>
   );
 }

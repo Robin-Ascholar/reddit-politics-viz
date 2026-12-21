@@ -230,11 +230,10 @@ export default function CommunityMatrix() {
     );
     const linkData = graph.links.map((l) => {
       const hasReverse = directedKeys.has(`${l.target}=>${l.source}`);
-      // 双向边按字典序确定性分配正负弯曲度，使两条反向弧线对称分开；单边轻微弯曲
+      // 双向边的起终点已经互换（方向相反），两条都取同号正曲率，
+      // 弧线会因行进方向相反自然弯向两侧；单边轻微弯曲
       const curveness = hasReverse
-        ? l.source < l.target
-          ? V5_CONFIG.graph.bidirectionalCurveness
-          : -V5_CONFIG.graph.bidirectionalCurveness
+        ? V5_CONFIG.graph.bidirectionalCurveness
         : V5_CONFIG.graph.singleCurveness;
       return {
         source: l.source,
