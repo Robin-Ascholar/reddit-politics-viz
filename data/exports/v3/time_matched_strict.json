@@ -1,0 +1,2422 @@
+[
+  {
+    "term": "jones",
+    "zScore": 27.35174725690401,
+    "logOdds": 2.106765302071924,
+    "preferredGroup": "liberal",
+    "liberal": {
+      "rawCount": 1820,
+      "tokenTotal": 1456642,
+      "per10k": 12.494490753390332,
+      "docFreq": 240,
+      "docTotal": 2560,
+      "docRate": 0.09375
+    },
+    "conservative": {
+      "rawCount": 185,
+      "tokenTotal": 1220257,
+      "per10k": 1.5160740729207045,
+      "docFreq": 71,
+      "docTotal": 2560,
+      "docRate": 0.027734375
+    }
+  },
+  {
+    "term": "mother",
+    "zScore": 25.44681367177291,
+    "logOdds": 1.4729903848238406,
+    "preferredGroup": "liberal",
+    "liberal": {
+      "rawCount": 1850,
+      "tokenTotal": 1456642,
+      "per10k": 12.700443897676985,
+      "docFreq": 274,
+      "docTotal": 2560,
+      "docRate": 0.10703125
+    },
+    "conservative": {
+      "rawCount": 355,
+      "tokenTotal": 1220257,
+      "per10k": 2.9092232210100004,
+      "docFreq": 164,
+      "docTotal": 2560,
+      "docRate": 0.0640625
+    }
+  },
+  {
+    "term": "trump",
+    "zScore": 22.099532127387665,
+    "logOdds": 0.3693435375001508,
+    "preferredGroup": "liberal",
+    "liberal": {
+      "rawCount": 9744,
+      "tokenTotal": 1456642,
+      "per10k": 66.89358126430517,
+      "docFreq": 1080,
+      "docTotal": 2560,
+      "docRate": 0.421875
+    },
+    "conservative": {
+      "rawCount": 5652,
+      "tokenTotal": 1220257,
+      "per10k": 46.31811167647471,
+      "docFreq": 835,
+      "docTotal": 2560,
+      "docRate": 0.326171875
+    }
+  },
+  {
+    "term": "journalism",
+    "zScore": 18.54910054390685,
+    "logOdds": 1.5765648598864246,
+    "preferredGroup": "liberal",
+    "liberal": {
+      "rawCount": 937,
+      "tokenTotal": 1456642,
+      "per10k": 6.432603206553154,
+      "docFreq": 362,
+      "docTotal": 2560,
+      "docRate": 0.14140625
+    },
+    "conservative": {
+      "rawCount": 162,
+      "tokenTotal": 1220257,
+      "per10k": 1.3275891881792115,
+      "docFreq": 103,
+      "docTotal": 2560,
+      "docRate": 0.040234375
+    }
+  },
+  {
+    "term": "voting",
+    "zScore": 17.610644606325174,
+    "logOdds": 0.9903711427884936,
+    "preferredGroup": "liberal",
+    "liberal": {
+      "rawCount": 1331,
+      "tokenTotal": 1456642,
+      "per10k": 9.137454501517874,
+      "docFreq": 331,
+      "docTotal": 2560,
+      "docRate": 0.129296875
+    },
+    "conservative": {
+      "rawCount": 414,
+      "tokenTotal": 1220257,
+      "per10k": 3.3927279253468736,
+      "docFreq": 198,
+      "docTotal": 2560,
+      "docRate": 0.07734375
+    }
+  },
+  {
+    "term": "sanders",
+    "zScore": 17.587259394002384,
+    "logOdds": 0.9548758403961584,
+    "preferredGroup": "liberal",
+    "liberal": {
+      "rawCount": 1390,
+      "tokenTotal": 1456642,
+      "per10k": 9.542495685281628,
+      "docFreq": 227,
+      "docTotal": 2560,
+      "docRate": 0.088671875
+    },
+    "conservative": {
+      "rawCount": 448,
+      "tokenTotal": 1220257,
+      "per10k": 3.671357754964733,
+      "docFreq": 147,
+      "docTotal": 2560,
+      "docRate": 0.057421875
+    }
+  },
+  {
+    "term": "china",
+    "zScore": -17.239845942313796,
+    "logOdds": -1.0105896769696683,
+    "preferredGroup": "conservative",
+    "liberal": {
+      "rawCount": 417,
+      "tokenTotal": 1456642,
+      "per10k": 2.862748705584488,
+      "docFreq": 132,
+      "docTotal": 2560,
+      "docRate": 0.0515625
+    },
+    "conservative": {
+      "rawCount": 960,
+      "tokenTotal": 1220257,
+      "per10k": 7.8671951892101415,
+      "docFreq": 225,
+      "docTotal": 2560,
+      "docRate": 0.087890625
+    }
+  },
+  {
+    "term": "voters",
+    "zScore": 17.16806192401732,
+    "logOdds": 0.6876301438255874,
+    "preferredGroup": "liberal",
+    "liberal": {
+      "rawCount": 2101,
+      "tokenTotal": 1456642,
+      "per10k": 14.423585204875323,
+      "docFreq": 557,
+      "docTotal": 2560,
+      "docRate": 0.217578125
+    },
+    "conservative": {
+      "rawCount": 885,
+      "tokenTotal": 1220257,
+      "per10k": 7.2525705650531,
+      "docFreq": 396,
+      "docTotal": 2560,
+      "docRate": 0.1546875
+    }
+  },
+  {
+    "term": "corporations",
+    "zScore": 16.349313632038747,
+    "logOdds": 1.5329712245068103,
+    "preferredGroup": "liberal",
+    "liberal": {
+      "rawCount": 742,
+      "tokenTotal": 1456642,
+      "per10k": 5.093907768689904,
+      "docFreq": 299,
+      "docTotal": 2560,
+      "docRate": 0.116796875
+    },
+    "conservative": {
+      "rawCount": 134,
+      "tokenTotal": 1220257,
+      "per10k": 1.0981293284939155,
+      "docFreq": 79,
+      "docTotal": 2560,
+      "docRate": 0.030859375
+    }
+  },
+  {
+    "term": "signing",
+    "zScore": 15.546576113832302,
+    "logOdds": 1.6413712846318198,
+    "preferredGroup": "liberal",
+    "liberal": {
+      "rawCount": 642,
+      "tokenTotal": 1456642,
+      "per10k": 4.407397287734391,
+      "docFreq": 278,
+      "docTotal": 2560,
+      "docRate": 0.10859375
+    },
+    "conservative": {
+      "rawCount": 104,
+      "tokenTotal": 1220257,
+      "per10k": 0.8522794788310987,
+      "docFreq": 78,
+      "docTotal": 2560,
+      "docRate": 0.03046875
+    }
+  },
+  {
+    "term": "voter",
+    "zScore": 15.511076818307323,
+    "logOdds": 1.1725513495669704,
+    "preferredGroup": "liberal",
+    "liberal": {
+      "rawCount": 849,
+      "tokenTotal": 1456642,
+      "per10k": 5.828473983312303,
+      "docFreq": 209,
+      "docTotal": 2560,
+      "docRate": 0.081640625
+    },
+    "conservative": {
+      "rawCount": 220,
+      "tokenTotal": 1220257,
+      "per10k": 1.8028988975273241,
+      "docFreq": 109,
+      "docTotal": 2560,
+      "docRate": 0.042578125
+    }
+  },
+  {
+    "term": "donation",
+    "zScore": 15.496053646671859,
+    "logOdds": 2.3667791178585826,
+    "preferredGroup": "liberal",
+    "liberal": {
+      "rawCount": 588,
+      "tokenTotal": 1456642,
+      "per10k": 4.036681628018415,
+      "docFreq": 228,
+      "docTotal": 2560,
+      "docRate": 0.0890625
+    },
+    "conservative": {
+      "rawCount": 46,
+      "tokenTotal": 1220257,
+      "per10k": 0.37696976948298594,
+      "docFreq": 30,
+      "docTotal": 2560,
+      "docRate": 0.01171875
+    }
+  },
+  {
+    "term": "privacy",
+    "zScore": 15.122590521381616,
+    "logOdds": 0.9643421789760778,
+    "preferredGroup": "liberal",
+    "liberal": {
+      "rawCount": 1015,
+      "tokenTotal": 1456642,
+      "per10k": 6.968081381698455,
+      "docFreq": 434,
+      "docTotal": 2560,
+      "docRate": 0.16953125
+    },
+    "conservative": {
+      "rawCount": 324,
+      "tokenTotal": 1220257,
+      "per10k": 2.655178376358423,
+      "docFreq": 218,
+      "docTotal": 2560,
+      "docRate": 0.08515625
+    }
+  },
+  {
+    "term": "deep",
+    "zScore": 14.914756423779957,
+    "logOdds": 1.2031090240170856,
+    "preferredGroup": "liberal",
+    "liberal": {
+      "rawCount": 764,
+      "tokenTotal": 1456642,
+      "per10k": 5.244940074500118,
+      "docFreq": 382,
+      "docTotal": 2560,
+      "docRate": 0.14921875
+    },
+    "conservative": {
+      "rawCount": 192,
+      "tokenTotal": 1220257,
+      "per10k": 1.5734390378420284,
+      "docFreq": 142,
+      "docTotal": 2560,
+      "docRate": 0.05546875
+    }
+  },
+  {
+    "term": "support",
+    "zScore": 14.663082796657068,
+    "logOdds": 0.46280379183384746,
+    "preferredGroup": "liberal",
+    "liberal": {
+      "rawCount": 2904,
+      "tokenTotal": 1456642,
+      "per10k": 19.93626436694809,
+      "docFreq": 1176,
+      "docTotal": 2560,
+      "docRate": 0.459375
+    },
+    "conservative": {
+      "rawCount": 1532,
+      "tokenTotal": 1220257,
+      "per10k": 12.554732322781184,
+      "docFreq": 793,
+      "docTotal": 2560,
+      "docRate": 0.309765625
+    }
+  },
+  {
+    "term": "democracy",
+    "zScore": 14.169527089089788,
+    "logOdds": 0.969613881046052,
+    "preferredGroup": "liberal",
+    "liberal": {
+      "rawCount": 885,
+      "tokenTotal": 1456642,
+      "per10k": 6.075617756456288,
+      "docFreq": 357,
+      "docTotal": 2560,
+      "docRate": 0.139453125
+    },
+    "conservative": {
+      "rawCount": 281,
+      "tokenTotal": 1220257,
+      "per10k": 2.3027935918417186,
+      "docFreq": 153,
+      "docTotal": 2560,
+      "docRate": 0.059765625
+    }
+  },
+  {
+    "term": "stories",
+    "zScore": 14.121699668887395,
+    "logOdds": 0.792840007229489,
+    "preferredGroup": "liberal",
+    "liberal": {
+      "rawCount": 1153,
+      "tokenTotal": 1456642,
+      "per10k": 7.915465845417062,
+      "docFreq": 494,
+      "docTotal": 2560,
+      "docRate": 0.19296875
+    },
+    "conservative": {
+      "rawCount": 437,
+      "tokenTotal": 1220257,
+      "per10k": 3.5812128100883664,
+      "docFreq": 287,
+      "docTotal": 2560,
+      "docRate": 0.112109375
+    }
+  },
+  {
+    "term": "nonprofit",
+    "zScore": 13.974888671074487,
+    "logOdds": 1.6244660810885598,
+    "preferredGroup": "liberal",
+    "liberal": {
+      "rawCount": 522,
+      "tokenTotal": 1456642,
+      "per10k": 3.5835847105877767,
+      "docFreq": 278,
+      "docTotal": 2560,
+      "docRate": 0.10859375
+    },
+    "conservative": {
+      "rawCount": 86,
+      "tokenTotal": 1220257,
+      "per10k": 0.7047695690334085,
+      "docFreq": 66,
+      "docTotal": 2560,
+      "docRate": 0.02578125
+    }
+  },
+  {
+    "term": "type",
+    "zScore": 13.523026369335517,
+    "logOdds": 1.1374855968025308,
+    "preferredGroup": "liberal",
+    "liberal": {
+      "rawCount": 667,
+      "tokenTotal": 1456642,
+      "per10k": 4.57902490797327,
+      "docFreq": 252,
+      "docTotal": 2560,
+      "docRate": 0.0984375
+    },
+    "conservative": {
+      "rawCount": 179,
+      "tokenTotal": 1220257,
+      "per10k": 1.4669041029881411,
+      "docFreq": 121,
+      "docTotal": 2560,
+      "docRate": 0.047265625
+    }
+  },
+  {
+    "term": "policy",
+    "zScore": 13.275236149622183,
+    "logOdds": 0.4187125306689845,
+    "preferredGroup": "liberal",
+    "liberal": {
+      "rawCount": 2826,
+      "tokenTotal": 1456642,
+      "per10k": 19.40078619180279,
+      "docFreq": 1021,
+      "docTotal": 2560,
+      "docRate": 0.398828125
+    },
+    "conservative": {
+      "rawCount": 1558,
+      "tokenTotal": 1220257,
+      "per10k": 12.76780219248896,
+      "docFreq": 705,
+      "docTotal": 2560,
+      "docRate": 0.275390625
+    }
+  },
+  {
+    "term": "democratic",
+    "zScore": 13.226786343590858,
+    "logOdds": 0.444945565804578,
+    "preferredGroup": "liberal",
+    "liberal": {
+      "rawCount": 2527,
+      "tokenTotal": 1456642,
+      "per10k": 17.348119853745807,
+      "docFreq": 849,
+      "docTotal": 2560,
+      "docRate": 0.331640625
+    },
+    "conservative": {
+      "rawCount": 1357,
+      "tokenTotal": 1220257,
+      "per10k": 11.120608199748085,
+      "docFreq": 621,
+      "docTotal": 2560,
+      "docRate": 0.242578125
+    }
+  },
+  {
+    "term": "messages",
+    "zScore": 12.58008409454205,
+    "logOdds": 1.2745906212684162,
+    "preferredGroup": "liberal",
+    "liberal": {
+      "rawCount": 513,
+      "tokenTotal": 1456642,
+      "per10k": 3.5217987673017803,
+      "docFreq": 211,
+      "docTotal": 2560,
+      "docRate": 0.082421875
+    },
+    "conservative": {
+      "rawCount": 120,
+      "tokenTotal": 1220257,
+      "per10k": 0.9833993986512677,
+      "docFreq": 83,
+      "docTotal": 2560,
+      "docRate": 0.032421875
+    }
+  },
+  {
+    "term": "receive",
+    "zScore": 12.575469635321218,
+    "logOdds": 0.7697553249902578,
+    "preferredGroup": "liberal",
+    "liberal": {
+      "rawCount": 954,
+      "tokenTotal": 1456642,
+      "per10k": 6.549309988315591,
+      "docFreq": 458,
+      "docTotal": 2560,
+      "docRate": 0.17890625
+    },
+    "conservative": {
+      "rawCount": 370,
+      "tokenTotal": 1220257,
+      "per10k": 3.032148145841409,
+      "docFreq": 254,
+      "docTotal": 2560,
+      "docRate": 0.09921875
+    }
+  },
+  {
+    "term": "dig",
+    "zScore": 12.5403661276632,
+    "logOdds": 1.5675177284373625,
+    "preferredGroup": "liberal",
+    "liberal": {
+      "rawCount": 430,
+      "tokenTotal": 1456642,
+      "per10k": 2.9519950681087046,
+      "docFreq": 168,
+      "docTotal": 2560,
+      "docRate": 0.065625
+    },
+    "conservative": {
+      "rawCount": 75,
+      "tokenTotal": 1220257,
+      "per10k": 0.6146246241570423,
+      "docFreq": 45,
+      "docTotal": 2560,
+      "docRate": 0.017578125
+    }
+  },
+  {
+    "term": "warren",
+    "zScore": 12.492900351919676,
+    "logOdds": 0.9975269568020408,
+    "preferredGroup": "liberal",
+    "liberal": {
+      "rawCount": 664,
+      "tokenTotal": 1456642,
+      "per10k": 4.558429593544605,
+      "docFreq": 134,
+      "docTotal": 2560,
+      "docRate": 0.05234375
+    },
+    "conservative": {
+      "rawCount": 205,
+      "tokenTotal": 1220257,
+      "per10k": 1.6799739726959158,
+      "docFreq": 62,
+      "docTotal": 2560,
+      "docRate": 0.02421875
+    }
+  },
+  {
+    "term": "koch",
+    "zScore": 12.319854653333616,
+    "logOdds": 1.787521008230602,
+    "preferredGroup": "liberal",
+    "liberal": {
+      "rawCount": 386,
+      "tokenTotal": 1456642,
+      "per10k": 2.649930456488279,
+      "docFreq": 67,
+      "docTotal": 2560,
+      "docRate": 0.026171875
+    },
+    "conservative": {
+      "rawCount": 54,
+      "tokenTotal": 1220257,
+      "per10k": 0.4425297293930705,
+      "docFreq": 27,
+      "docTotal": 2560,
+      "docRate": 0.010546875
+    }
+  },
+  {
+    "term": "partners",
+    "zScore": 12.301337816468903,
+    "logOdds": 1.2733096535578126,
+    "preferredGroup": "liberal",
+    "liberal": {
+      "rawCount": 491,
+      "tokenTotal": 1456642,
+      "per10k": 3.370766461491568,
+      "docFreq": 204,
+      "docTotal": 2560,
+      "docRate": 0.0796875
+    },
+    "conservative": {
+      "rawCount": 115,
+      "tokenTotal": 1220257,
+      "per10k": 0.9424244237074649,
+      "docFreq": 73,
+      "docTotal": 2560,
+      "docRate": 0.028515625
+    }
+  },
+  {
+    "term": "election",
+    "zScore": 12.27496269530288,
+    "logOdds": 0.3855388025579405,
+    "preferredGroup": "liberal",
+    "liberal": {
+      "rawCount": 2790,
+      "tokenTotal": 1456642,
+      "per10k": 19.153642418658805,
+      "docFreq": 863,
+      "docTotal": 2560,
+      "docRate": 0.337109375
+    },
+    "conservative": {
+      "rawCount": 1590,
+      "tokenTotal": 1220257,
+      "per10k": 13.030042032129298,
+      "docFreq": 641,
+      "docTotal": 2560,
+      "docRate": 0.250390625
+    }
+  },
+  {
+    "term": "commenting",
+    "zScore": -12.163229390539767,
+    "logOdds": -2.4136234532517786,
+    "preferredGroup": "conservative",
+    "liberal": {
+      "rawCount": 28,
+      "tokenTotal": 1456642,
+      "per10k": 0.19222293466754356,
+      "docFreq": 27,
+      "docTotal": 2560,
+      "docRate": 0.010546875
+    },
+    "conservative": {
+      "rawCount": 263,
+      "tokenTotal": 1220257,
+      "per10k": 2.1552836820440286,
+      "docFreq": 252,
+      "docTotal": 2560,
+      "docRate": 0.0984375
+    }
+  },
+  {
+    "term": "inbox",
+    "zScore": 12.074186756828086,
+    "logOdds": 1.0179472989930982,
+    "preferredGroup": "liberal",
+    "liberal": {
+      "rawCount": 605,
+      "tokenTotal": 1456642,
+      "per10k": 4.153388409780852,
+      "docFreq": 310,
+      "docTotal": 2560,
+      "docRate": 0.12109375
+    },
+    "conservative": {
+      "rawCount": 183,
+      "tokenTotal": 1220257,
+      "per10k": 1.4996840829431832,
+      "docFreq": 136,
+      "docTotal": 2560,
+      "docRate": 0.053125
+    }
+  },
+  {
+    "term": "chinese",
+    "zScore": -11.98186517908399,
+    "logOdds": -1.036451548199282,
+    "preferredGroup": "conservative",
+    "liberal": {
+      "rawCount": 190,
+      "tokenTotal": 1456642,
+      "per10k": 1.3043699138154743,
+      "docFreq": 69,
+      "docTotal": 2560,
+      "docRate": 0.026953125
+    },
+    "conservative": {
+      "rawCount": 449,
+      "tokenTotal": 1220257,
+      "per10k": 3.6795527499534932,
+      "docFreq": 151,
+      "docTotal": 2560,
+      "docRate": 0.058984375
+    }
+  },
+  {
+    "term": "pundit",
+    "zScore": -11.967484019033865,
+    "logOdds": -2.0783524472952113,
+    "preferredGroup": "conservative",
+    "liberal": {
+      "rawCount": 38,
+      "tokenTotal": 1456642,
+      "per10k": 0.26087398276309487,
+      "docFreq": 33,
+      "docTotal": 2560,
+      "docRate": 0.012890625
+    },
+    "conservative": {
+      "rawCount": 255,
+      "tokenTotal": 1220257,
+      "per10k": 2.089723722133944,
+      "docFreq": 111,
+      "docTotal": 2560,
+      "docRate": 0.043359375
+    }
+  },
+  {
+    "term": "republicans",
+    "zScore": 11.955312393963652,
+    "logOdds": 0.3723295842301333,
+    "preferredGroup": "liberal",
+    "liberal": {
+      "rawCount": 2814,
+      "tokenTotal": 1456642,
+      "per10k": 19.31840493408813,
+      "docFreq": 855,
+      "docTotal": 2560,
+      "docRate": 0.333984375
+    },
+    "conservative": {
+      "rawCount": 1625,
+      "tokenTotal": 1220257,
+      "per10k": 13.316866856735917,
+      "docFreq": 557,
+      "docTotal": 2560,
+      "docRate": 0.217578125
+    }
+  },
+  {
+    "term": "city",
+    "zScore": -11.853070064562976,
+    "logOdds": -0.5473965278556383,
+    "preferredGroup": "conservative",
+    "liberal": {
+      "rawCount": 792,
+      "tokenTotal": 1456642,
+      "per10k": 5.437163009167661,
+      "docFreq": 337,
+      "docTotal": 2560,
+      "docRate": 0.131640625
+    },
+    "conservative": {
+      "rawCount": 1147,
+      "tokenTotal": 1220257,
+      "per10k": 9.399659252108368,
+      "docFreq": 448,
+      "docTotal": 2560,
+      "docRate": 0.175
+    }
+  },
+  {
+    "term": "media",
+    "zScore": -11.735651009741504,
+    "logOdds": -0.36038828122868605,
+    "preferredGroup": "conservative",
+    "liberal": {
+      "rawCount": 1942,
+      "tokenTotal": 1456642,
+      "per10k": 13.332033540156058,
+      "docFreq": 875,
+      "docTotal": 2560,
+      "docRate": 0.341796875
+    },
+    "conservative": {
+      "rawCount": 2332,
+      "tokenTotal": 1220257,
+      "per10k": 19.110728313789636,
+      "docFreq": 942,
+      "docTotal": 2560,
+      "docRate": 0.36796875
+    }
+  },
+  {
+    "term": "commentary",
+    "zScore": -11.682113231414316,
+    "logOdds": -1.420458099209851,
+    "preferredGroup": "conservative",
+    "liberal": {
+      "rawCount": 87,
+      "tokenTotal": 1456642,
+      "per10k": 0.5972641184312961,
+      "docFreq": 71,
+      "docTotal": 2560,
+      "docRate": 0.027734375
+    },
+    "conservative": {
+      "rawCount": 302,
+      "tokenTotal": 1220257,
+      "per10k": 2.4748884866056904,
+      "docFreq": 208,
+      "docTotal": 2560,
+      "docRate": 0.08125
+    }
+  },
+  {
+    "term": "super",
+    "zScore": 11.65166218205604,
+    "logOdds": 1.0873978569124327,
+    "preferredGroup": "liberal",
+    "liberal": {
+      "rawCount": 521,
+      "tokenTotal": 1456642,
+      "per10k": 3.5767196057782216,
+      "docFreq": 157,
+      "docTotal": 2560,
+      "docRate": 0.061328125
+    },
+    "conservative": {
+      "rawCount": 147,
+      "tokenTotal": 1220257,
+      "per10k": 1.2046642633478029,
+      "docFreq": 98,
+      "docTotal": 2560,
+      "docRate": 0.03828125
+    }
+  },
+  {
+    "term": "gateway",
+    "zScore": -11.590005535312432,
+    "logOdds": -2.629546238602895,
+    "preferredGroup": "conservative",
+    "liberal": {
+      "rawCount": 21,
+      "tokenTotal": 1456642,
+      "per10k": 0.14416720100065766,
+      "docFreq": 15,
+      "docTotal": 2560,
+      "docRate": 0.005859375
+    },
+    "conservative": {
+      "rawCount": 245,
+      "tokenTotal": 1220257,
+      "per10k": 2.0077737722463382,
+      "docFreq": 103,
+      "docTotal": 2560,
+      "docRate": 0.040234375
+    }
+  },
+  {
+    "term": "wing",
+    "zScore": 11.541657448920617,
+    "logOdds": 0.7553290928994336,
+    "preferredGroup": "liberal",
+    "liberal": {
+      "rawCount": 826,
+      "tokenTotal": 1456642,
+      "per10k": 5.670576572692536,
+      "docFreq": 337,
+      "docTotal": 2560,
+      "docRate": 0.131640625
+    },
+    "conservative": {
+      "rawCount": 325,
+      "tokenTotal": 1220257,
+      "per10k": 2.663373371347183,
+      "docFreq": 207,
+      "docTotal": 2560,
+      "docRate": 0.080859375
+    }
+  },
+  {
+    "term": "thirds",
+    "zScore": 11.420357143926491,
+    "logOdds": 1.5585988252844665,
+    "preferredGroup": "liberal",
+    "liberal": {
+      "rawCount": 358,
+      "tokenTotal": 1456642,
+      "per10k": 2.4577075218207356,
+      "docFreq": 214,
+      "docTotal": 2560,
+      "docRate": 0.08359375
+    },
+    "conservative": {
+      "rawCount": 63,
+      "tokenTotal": 1220257,
+      "per10k": 0.5162846842919155,
+      "docFreq": 51,
+      "docTotal": 2560,
+      "docRate": 0.019921875
+    }
+  },
+  {
+    "term": "dems",
+    "zScore": -11.412085877709737,
+    "logOdds": -1.7686554215467876,
+    "preferredGroup": "conservative",
+    "liberal": {
+      "rawCount": 50,
+      "tokenTotal": 1456642,
+      "per10k": 0.34325524047775635,
+      "docFreq": 37,
+      "docTotal": 2560,
+      "docRate": 0.014453125
+    },
+    "conservative": {
+      "rawCount": 246,
+      "tokenTotal": 1220257,
+      "per10k": 2.015968767235099,
+      "docFreq": 113,
+      "docTotal": 2560,
+      "docRate": 0.044140625
+    }
+  },
+  {
+    "term": "caller",
+    "zScore": -11.369715239968068,
+    "logOdds": -2.086355487167845,
+    "preferredGroup": "conservative",
+    "liberal": {
+      "rawCount": 34,
+      "tokenTotal": 1456642,
+      "per10k": 0.23341356352487433,
+      "docFreq": 26,
+      "docTotal": 2560,
+      "docRate": 0.01015625
+    },
+    "conservative": {
+      "rawCount": 230,
+      "tokenTotal": 1220257,
+      "per10k": 1.8848488474149299,
+      "docFreq": 144,
+      "docTotal": 2560,
+      "docRate": 0.05625
+    }
+  },
+  {
+    "term": "continues",
+    "zScore": -11.323759791353421,
+    "logOdds": -0.8455189847826237,
+    "preferredGroup": "conservative",
+    "liberal": {
+      "rawCount": 271,
+      "tokenTotal": 1456642,
+      "per10k": 1.8604434033894395,
+      "docFreq": 203,
+      "docTotal": 2560,
+      "docRate": 0.079296875
+    },
+    "conservative": {
+      "rawCount": 529,
+      "tokenTotal": 1220257,
+      "per10k": 4.335152349054338,
+      "docFreq": 272,
+      "docTotal": 2560,
+      "docRate": 0.10625
+    }
+  },
+  {
+    "term": "directly",
+    "zScore": 11.250940096856516,
+    "logOdds": 0.8293226318541889,
+    "preferredGroup": "liberal",
+    "liberal": {
+      "rawCount": 687,
+      "tokenTotal": 1456642,
+      "per10k": 4.716327004164373,
+      "docFreq": 348,
+      "docTotal": 2560,
+      "docRate": 0.1359375
+    },
+    "conservative": {
+      "rawCount": 251,
+      "tokenTotal": 1220257,
+      "per10k": 2.056943742178902,
+      "docFreq": 191,
+      "docTotal": 2560,
+      "docRate": 0.074609375
+    }
+  },
+  {
+    "term": "donors",
+    "zScore": 11.203425376654291,
+    "logOdds": 1.2199769205088327,
+    "preferredGroup": "liberal",
+    "liberal": {
+      "rawCount": 425,
+      "tokenTotal": 1456642,
+      "per10k": 2.9176695440609293,
+      "docFreq": 147,
+      "docTotal": 2560,
+      "docRate": 0.057421875
+    },
+    "conservative": {
+      "rawCount": 105,
+      "tokenTotal": 1220257,
+      "per10k": 0.8604744738198593,
+      "docFreq": 56,
+      "docTotal": 2560,
+      "docRate": 0.021875
+    }
+  },
+  {
+    "term": "clinton",
+    "zScore": 11.047411848584488,
+    "logOdds": 0.3805805242448539,
+    "preferredGroup": "liberal",
+    "liberal": {
+      "rawCount": 2312,
+      "tokenTotal": 1456642,
+      "per10k": 15.872122319691455,
+      "docFreq": 496,
+      "docTotal": 2560,
+      "docRate": 0.19375
+    },
+    "conservative": {
+      "rawCount": 1324,
+      "tokenTotal": 1220257,
+      "per10k": 10.850173365118987,
+      "docFreq": 356,
+      "docTotal": 2560,
+      "docRate": 0.1390625
+    }
+  },
+  {
+    "term": "obama",
+    "zScore": -10.949416706988687,
+    "logOdds": -0.25397355548347367,
+    "preferredGroup": "conservative",
+    "liberal": {
+      "rawCount": 3578,
+      "tokenTotal": 1456642,
+      "per10k": 24.563345008588247,
+      "docFreq": 853,
+      "docTotal": 2560,
+      "docRate": 0.333203125
+    },
+    "conservative": {
+      "rawCount": 3862,
+      "tokenTotal": 1220257,
+      "per10k": 31.649070646593298,
+      "docFreq": 866,
+      "docTotal": 2560,
+      "docRate": 0.33828125
+    }
+  },
+  {
+    "term": "billionaire",
+    "zScore": 10.914027791507717,
+    "logOdds": 1.3379771609617421,
+    "preferredGroup": "liberal",
+    "liberal": {
+      "rawCount": 369,
+      "tokenTotal": 1456642,
+      "per10k": 2.533223674725842,
+      "docFreq": 210,
+      "docTotal": 2560,
+      "docRate": 0.08203125
+    },
+    "conservative": {
+      "rawCount": 81,
+      "tokenTotal": 1220257,
+      "per10k": 0.6637945940896057,
+      "docFreq": 57,
+      "docTotal": 2560,
+      "docRate": 0.022265625
+    }
+  },
+  {
+    "term": "medicare",
+    "zScore": 10.819198572747013,
+    "logOdds": 0.9771776990229073,
+    "preferredGroup": "liberal",
+    "liberal": {
+      "rawCount": 511,
+      "tokenTotal": 1456642,
+      "per10k": 3.50806855768267,
+      "docFreq": 172,
+      "docTotal": 2560,
+      "docRate": 0.0671875
+    },
+    "conservative": {
+      "rawCount": 161,
+      "tokenTotal": 1220257,
+      "per10k": 1.319394193190451,
+      "docFreq": 78,
+      "docTotal": 2560,
+      "docRate": 0.03046875
+    }
+  },
+  {
+    "term": "pic",
+    "zScore": -10.736627928785046,
+    "logOdds": -1.1456758400685416,
+    "preferredGroup": "conservative",
+    "liberal": {
+      "rawCount": 121,
+      "tokenTotal": 1456642,
+      "per10k": 0.8306776819561704,
+      "docFreq": 78,
+      "docTotal": 2560,
+      "docRate": 0.03046875
+    },
+    "conservative": {
+      "rawCount": 319,
+      "tokenTotal": 1220257,
+      "per10k": 2.61420340141462,
+      "docFreq": 169,
+      "docTotal": 2560,
+      "docRate": 0.066015625
+    }
+  },
+  {
+    "term": "deductible",
+    "zScore": 10.708724770852449,
+    "logOdds": 1.1718366746660216,
+    "preferredGroup": "liberal",
+    "liberal": {
+      "rawCount": 405,
+      "tokenTotal": 1456642,
+      "per10k": 2.7803674478698266,
+      "docFreq": 147,
+      "docTotal": 2560,
+      "docRate": 0.057421875
+    },
+    "conservative": {
+      "rawCount": 105,
+      "tokenTotal": 1220257,
+      "per10k": 0.8604744738198593,
+      "docFreq": 55,
+      "docTotal": 2560,
+      "docRate": 0.021484375
+    }
+  },
+  {
+    "term": "lets",
+    "zScore": 10.592021618513078,
+    "logOdds": 1.661147290324502,
+    "preferredGroup": "liberal",
+    "liberal": {
+      "rawCount": 296,
+      "tokenTotal": 1456642,
+      "per10k": 2.0320710236283177,
+      "docFreq": 159,
+      "docTotal": 2560,
+      "docRate": 0.062109375
+    },
+    "conservative": {
+      "rawCount": 47,
+      "tokenTotal": 1220257,
+      "per10k": 0.3851647644717465,
+      "docFreq": 39,
+      "docTotal": 2560,
+      "docRate": 0.015234375
+    }
+  },
+  {
+    "term": "illegal",
+    "zScore": -10.44995029901331,
+    "logOdds": -0.6629041301674068,
+    "preferredGroup": "conservative",
+    "liberal": {
+      "rawCount": 401,
+      "tokenTotal": 1456642,
+      "per10k": 2.752907028631606,
+      "docFreq": 255,
+      "docTotal": 2560,
+      "docRate": 0.099609375
+    },
+    "conservative": {
+      "rawCount": 652,
+      "tokenTotal": 1220257,
+      "per10k": 5.343136732671888,
+      "docFreq": 277,
+      "docTotal": 2560,
+      "docRate": 0.108203125
+    }
+  },
+  {
+    "term": "reader",
+    "zScore": 10.44593287828997,
+    "logOdds": 1.3560553624572247,
+    "preferredGroup": "liberal",
+    "liberal": {
+      "rawCount": 334,
+      "tokenTotal": 1456642,
+      "per10k": 2.2929450063914127,
+      "docFreq": 197,
+      "docTotal": 2560,
+      "docRate": 0.076953125
+    },
+    "conservative": {
+      "rawCount": 72,
+      "tokenTotal": 1220257,
+      "per10k": 0.5900396391907606,
+      "docFreq": 55,
+      "docTotal": 2560,
+      "docRate": 0.021484375
+    }
+  },
+  {
+    "term": "republican",
+    "zScore": 10.419538796665163,
+    "logOdds": 0.29357736740088214,
+    "preferredGroup": "liberal",
+    "liberal": {
+      "rawCount": 3273,
+      "tokenTotal": 1456642,
+      "per10k": 22.469488041673934,
+      "docFreq": 1055,
+      "docTotal": 2560,
+      "docRate": 0.412109375
+    },
+    "conservative": {
+      "rawCount": 2045,
+      "tokenTotal": 1220257,
+      "per10k": 16.758764752015352,
+      "docFreq": 749,
+      "docTotal": 2560,
+      "docRate": 0.292578125
+    }
+  },
+  {
+    "term": "review",
+    "zScore": -10.409301098851202,
+    "logOdds": -0.6288447802356787,
+    "preferredGroup": "conservative",
+    "liberal": {
+      "rawCount": 448,
+      "tokenTotal": 1456642,
+      "per10k": 3.075566954680697,
+      "docFreq": 249,
+      "docTotal": 2560,
+      "docRate": 0.097265625
+    },
+    "conservative": {
+      "rawCount": 704,
+      "tokenTotal": 1220257,
+      "per10k": 5.769276472087437,
+      "docFreq": 319,
+      "docTotal": 2560,
+      "docRate": 0.124609375
+    }
+  },
+  {
+    "term": "public",
+    "zScore": 10.387654667147343,
+    "logOdds": 0.30468223371278036,
+    "preferredGroup": "liberal",
+    "liberal": {
+      "rawCount": 3041,
+      "tokenTotal": 1456642,
+      "per10k": 20.87678372585714,
+      "docFreq": 1097,
+      "docTotal": 2560,
+      "docRate": 0.428515625
+    },
+    "conservative": {
+      "rawCount": 1879,
+      "tokenTotal": 1220257,
+      "per10k": 15.3983955838811,
+      "docFreq": 828,
+      "docTotal": 2560,
+      "docRate": 0.3234375
+    }
+  },
+  {
+    "term": "inequality",
+    "zScore": 10.165930926053019,
+    "logOdds": 1.1809209455185492,
+    "preferredGroup": "liberal",
+    "liberal": {
+      "rawCount": 362,
+      "tokenTotal": 1456642,
+      "per10k": 2.485167941058956,
+      "docFreq": 146,
+      "docTotal": 2560,
+      "docRate": 0.05703125
+    },
+    "conservative": {
+      "rawCount": 93,
+      "tokenTotal": 1220257,
+      "per10k": 0.7621345339547325,
+      "docFreq": 48,
+      "docTotal": 2560,
+      "docRate": 0.01875
+    }
+  },
+  {
+    "term": "membership",
+    "zScore": 10.144236405715866,
+    "logOdds": 1.3463839912796267,
+    "preferredGroup": "liberal",
+    "liberal": {
+      "rawCount": 317,
+      "tokenTotal": 1456642,
+      "per10k": 2.1762382246289755,
+      "docFreq": 138,
+      "docTotal": 2560,
+      "docRate": 0.05390625
+    },
+    "conservative": {
+      "rawCount": 69,
+      "tokenTotal": 1220257,
+      "per10k": 0.5654546542244789,
+      "docFreq": 44,
+      "docTotal": 2560,
+      "docRate": 0.0171875
+    }
+  },
+  {
+    "term": "corn",
+    "zScore": 10.062022070972057,
+    "logOdds": 2.4491603295275617,
+    "preferredGroup": "liberal",
+    "liberal": {
+      "rawCount": 250,
+      "tokenTotal": 1456642,
+      "per10k": 1.7162762023887819,
+      "docFreq": 115,
+      "docTotal": 2560,
+      "docRate": 0.044921875
+    },
+    "conservative": {
+      "rawCount": 18,
+      "tokenTotal": 1220257,
+      "per10k": 0.14750990979769016,
+      "docFreq": 12,
+      "docTotal": 2560,
+      "docRate": 0.0046875
+    }
+  },
+  {
+    "term": "communist",
+    "zScore": -9.982375331511777,
+    "logOdds": -1.0571019337710155,
+    "preferredGroup": "conservative",
+    "liberal": {
+      "rawCount": 126,
+      "tokenTotal": 1456642,
+      "per10k": 0.8650032060039461,
+      "docFreq": 69,
+      "docTotal": 2560,
+      "docRate": 0.026953125
+    },
+    "conservative": {
+      "rawCount": 304,
+      "tokenTotal": 1220257,
+      "per10k": 2.4912784765832114,
+      "docFreq": 109,
+      "docTotal": 2560,
+      "docRate": 0.042578125
+    }
+  },
+  {
+    "term": "founded",
+    "zScore": 9.973226032786997,
+    "logOdds": 1.0560179528861156,
+    "preferredGroup": "liberal",
+    "liberal": {
+      "rawCount": 395,
+      "tokenTotal": 1456642,
+      "per10k": 2.7117163997742755,
+      "docFreq": 225,
+      "docTotal": 2560,
+      "docRate": 0.087890625
+    },
+    "conservative": {
+      "rawCount": 115,
+      "tokenTotal": 1220257,
+      "per10k": 0.9424244237074649,
+      "docFreq": 86,
+      "docTotal": 2560,
+      "docRate": 0.03359375
+    }
+  },
+  {
+    "term": "cruz",
+    "zScore": -9.904455459822689,
+    "logOdds": -0.6224538389754457,
+    "preferredGroup": "conservative",
+    "liberal": {
+      "rawCount": 415,
+      "tokenTotal": 1456642,
+      "per10k": 2.8490184959653777,
+      "docFreq": 106,
+      "docTotal": 2560,
+      "docRate": 0.04140625
+    },
+    "conservative": {
+      "rawCount": 648,
+      "tokenTotal": 1220257,
+      "per10k": 5.310356752716846,
+      "docFreq": 116,
+      "docTotal": 2560,
+      "docRate": 0.0453125
+    }
+  },
+  {
+    "term": "speech",
+    "zScore": -9.791956165775511,
+    "logOdds": -0.4740829833745428,
+    "preferredGroup": "conservative",
+    "liberal": {
+      "rawCount": 743,
+      "tokenTotal": 1456642,
+      "per10k": 5.1007728734994595,
+      "docFreq": 349,
+      "docTotal": 2560,
+      "docRate": 0.136328125
+    },
+    "conservative": {
+      "rawCount": 1000,
+      "tokenTotal": 1220257,
+      "per10k": 8.194994988760564,
+      "docFreq": 398,
+      "docTotal": 2560,
+      "docRate": 0.15546875
+    }
+  },
+  {
+    "term": "thank",
+    "zScore": -9.727005419271537,
+    "logOdds": -0.7734794005287071,
+    "preferredGroup": "conservative",
+    "liberal": {
+      "rawCount": 245,
+      "tokenTotal": 1456642,
+      "per10k": 1.6819506783410063,
+      "docFreq": 170,
+      "docTotal": 2560,
+      "docRate": 0.06640625
+    },
+    "conservative": {
+      "rawCount": 445,
+      "tokenTotal": 1220257,
+      "per10k": 3.646772769998451,
+      "docFreq": 352,
+      "docTotal": 2560,
+      "docRate": 0.1375
+    }
+  },
+  {
+    "term": "cultural",
+    "zScore": -9.672096934041347,
+    "logOdds": -0.8394308988977208,
+    "preferredGroup": "conservative",
+    "liberal": {
+      "rawCount": 201,
+      "tokenTotal": 1456642,
+      "per10k": 1.3798860667205806,
+      "docFreq": 115,
+      "docTotal": 2560,
+      "docRate": 0.044921875
+    },
+    "conservative": {
+      "rawCount": 390,
+      "tokenTotal": 1220257,
+      "per10k": 3.19604804561662,
+      "docFreq": 180,
+      "docTotal": 2560,
+      "docRate": 0.0703125
+    }
+  },
+  {
+    "term": "bernie",
+    "zScore": 9.645047781963077,
+    "logOdds": 0.8603167917032799,
+    "preferredGroup": "liberal",
+    "liberal": {
+      "rawCount": 480,
+      "tokenTotal": 1456642,
+      "per10k": 3.295250308586461,
+      "docFreq": 197,
+      "docTotal": 2560,
+      "docRate": 0.076953125
+    },
+    "conservative": {
+      "rawCount": 170,
+      "tokenTotal": 1220257,
+      "per10k": 1.393149148089296,
+      "docFreq": 92,
+      "docTotal": 2560,
+      "docRate": 0.0359375
+    }
+  },
+  {
+    "term": "delivered",
+    "zScore": 9.626350463936358,
+    "logOdds": 0.6536915460312152,
+    "preferredGroup": "liberal",
+    "liberal": {
+      "rawCount": 714,
+      "tokenTotal": 1456642,
+      "per10k": 4.901684834022361,
+      "docFreq": 419,
+      "docTotal": 2560,
+      "docRate": 0.163671875
+    },
+    "conservative": {
+      "rawCount": 311,
+      "tokenTotal": 1220257,
+      "per10k": 2.5486434415045354,
+      "docFreq": 239,
+      "docTotal": 2560,
+      "docRate": 0.093359375
+    }
+  },
+  {
+    "term": "samantha",
+    "zScore": 9.612765213622138,
+    "logOdds": 2.3487162560859094,
+    "preferredGroup": "liberal",
+    "liberal": {
+      "rawCount": 226,
+      "tokenTotal": 1456642,
+      "per10k": 1.5515136869594588,
+      "docFreq": 109,
+      "docTotal": 2560,
+      "docRate": 0.042578125
+    },
+    "conservative": {
+      "rawCount": 18,
+      "tokenTotal": 1220257,
+      "per10k": 0.14750990979769016,
+      "docFreq": 10,
+      "docTotal": 2560,
+      "docRate": 0.00390625
+    }
+  },
+  {
+    "term": "bannon",
+    "zScore": 9.60477603424409,
+    "logOdds": 1.2661455561958999,
+    "preferredGroup": "liberal",
+    "liberal": {
+      "rawCount": 301,
+      "tokenTotal": 1456642,
+      "per10k": 2.0663965476760935,
+      "docFreq": 44,
+      "docTotal": 2560,
+      "docRate": 0.0171875
+    },
+    "conservative": {
+      "rawCount": 71,
+      "tokenTotal": 1220257,
+      "per10k": 0.5818446442020001,
+      "docFreq": 23,
+      "docTotal": 2560,
+      "docRate": 0.008984375
+    }
+  },
+  {
+    "term": "culture",
+    "zScore": -9.573253060860232,
+    "logOdds": -0.6669058637843479,
+    "preferredGroup": "conservative",
+    "liberal": {
+      "rawCount": 332,
+      "tokenTotal": 1456642,
+      "per10k": 2.2792147967723024,
+      "docFreq": 188,
+      "docTotal": 2560,
+      "docRate": 0.0734375
+    },
+    "conservative": {
+      "rawCount": 542,
+      "tokenTotal": 1220257,
+      "per10k": 4.441687283908226,
+      "docFreq": 275,
+      "docTotal": 2560,
+      "docRate": 0.107421875
+    }
+  },
+  {
+    "term": "truth",
+    "zScore": -9.244868592750993,
+    "logOdds": -0.5588873244686514,
+    "preferredGroup": "conservative",
+    "liberal": {
+      "rawCount": 460,
+      "tokenTotal": 1456642,
+      "per10k": 3.157948212395359,
+      "docFreq": 289,
+      "docTotal": 2560,
+      "docRate": 0.112890625
+    },
+    "conservative": {
+      "rawCount": 674,
+      "tokenTotal": 1220257,
+      "per10k": 5.52342662242462,
+      "docFreq": 353,
+      "docTotal": 2560,
+      "docRate": 0.137890625
+    }
+  },
+  {
+    "term": "tech",
+    "zScore": -9.176397814631597,
+    "logOdds": -0.8496203883879172,
+    "preferredGroup": "conservative",
+    "liberal": {
+      "rawCount": 176,
+      "tokenTotal": 1456642,
+      "per10k": 1.2082584464817023,
+      "docFreq": 80,
+      "docTotal": 2560,
+      "docRate": 0.03125
+    },
+    "conservative": {
+      "rawCount": 345,
+      "tokenTotal": 1220257,
+      "per10k": 2.8272732711223947,
+      "docFreq": 277,
+      "docTotal": 2560,
+      "docRate": 0.108203125
+    }
+  },
+  {
+    "term": "fails",
+    "zScore": -9.156348524720457,
+    "logOdds": -1.1292185517800473,
+    "preferredGroup": "conservative",
+    "liberal": {
+      "rawCount": 91,
+      "tokenTotal": 1456642,
+      "per10k": 0.6247245376695166,
+      "docFreq": 63,
+      "docTotal": 2560,
+      "docRate": 0.024609375
+    },
+    "conservative": {
+      "rawCount": 236,
+      "tokenTotal": 1220257,
+      "per10k": 1.9340188173474933,
+      "docFreq": 142,
+      "docTotal": 2560,
+      "docRate": 0.05546875
+    }
+  },
+  {
+    "term": "know",
+    "zScore": -9.019276834297033,
+    "logOdds": -0.2760566787356975,
+    "preferredGroup": "conservative",
+    "liberal": {
+      "rawCount": 2033,
+      "tokenTotal": 1456642,
+      "per10k": 13.956758077825574,
+      "docFreq": 973,
+      "docTotal": 2560,
+      "docRate": 0.380078125
+    },
+    "conservative": {
+      "rawCount": 2244,
+      "tokenTotal": 1220257,
+      "per10k": 18.389568754778708,
+      "docFreq": 1079,
+      "docTotal": 2560,
+      "docRate": 0.421484375
+    }
+  },
+  {
+    "term": "men",
+    "zScore": -8.949884236180136,
+    "logOdds": -0.43257935161073835,
+    "preferredGroup": "conservative",
+    "liberal": {
+      "rawCount": 759,
+      "tokenTotal": 1456642,
+      "per10k": 5.210614550452342,
+      "docFreq": 357,
+      "docTotal": 2560,
+      "docRate": 0.139453125
+    },
+    "conservative": {
+      "rawCount": 980,
+      "tokenTotal": 1220257,
+      "per10k": 8.031095088985353,
+      "docFreq": 371,
+      "docTotal": 2560,
+      "docRate": 0.144921875
+    }
+  },
+  {
+    "term": "gender",
+    "zScore": -8.949281333809726,
+    "logOdds": -0.7929006609142597,
+    "preferredGroup": "conservative",
+    "liberal": {
+      "rawCount": 196,
+      "tokenTotal": 1456642,
+      "per10k": 1.345560542672805,
+      "docFreq": 93,
+      "docTotal": 2560,
+      "docRate": 0.036328125
+    },
+    "conservative": {
+      "rawCount": 363,
+      "tokenTotal": 1220257,
+      "per10k": 2.9747831809200846,
+      "docFreq": 112,
+      "docTotal": 2560,
+      "docRate": 0.04375
+    }
+  },
+  {
+    "term": "nations",
+    "zScore": -8.941977248986198,
+    "logOdds": -0.7905648436800714,
+    "preferredGroup": "conservative",
+    "liberal": {
+      "rawCount": 197,
+      "tokenTotal": 1456642,
+      "per10k": 1.3524256474823602,
+      "docFreq": 131,
+      "docTotal": 2560,
+      "docRate": 0.051171875
+    },
+    "conservative": {
+      "rawCount": 364,
+      "tokenTotal": 1220257,
+      "per10k": 2.9829781759088454,
+      "docFreq": 174,
+      "docTotal": 2560,
+      "docRate": 0.06796875
+    }
+  },
+  {
+    "term": "aliens",
+    "zScore": -8.927767085298818,
+    "logOdds": -1.5264896854092775,
+    "preferredGroup": "conservative",
+    "liberal": {
+      "rawCount": 43,
+      "tokenTotal": 1456642,
+      "per10k": 0.2951995068108705,
+      "docFreq": 22,
+      "docTotal": 2560,
+      "docRate": 0.00859375
+    },
+    "conservative": {
+      "rawCount": 166,
+      "tokenTotal": 1220257,
+      "per10k": 1.3603691681342538,
+      "docFreq": 74,
+      "docTotal": 2560,
+      "docRate": 0.02890625
+    }
+  },
+  {
+    "term": "bias",
+    "zScore": -8.79535002724784,
+    "logOdds": -0.9047263958324638,
+    "preferredGroup": "conservative",
+    "liberal": {
+      "rawCount": 140,
+      "tokenTotal": 1456642,
+      "per10k": 0.9611146733377178,
+      "docFreq": 80,
+      "docTotal": 2560,
+      "docRate": 0.03125
+    },
+    "conservative": {
+      "rawCount": 290,
+      "tokenTotal": 1220257,
+      "per10k": 2.3765485467405636,
+      "docFreq": 195,
+      "docTotal": 2560,
+      "docRate": 0.076171875
+    }
+  },
+  {
+    "term": "liberty",
+    "zScore": -8.77974809251223,
+    "logOdds": -0.7239035058620118,
+    "preferredGroup": "conservative",
+    "liberal": {
+      "rawCount": 232,
+      "tokenTotal": 1456642,
+      "per10k": 1.5927043158167895,
+      "docFreq": 93,
+      "docTotal": 2560,
+      "docRate": 0.036328125
+    },
+    "conservative": {
+      "rawCount": 401,
+      "tokenTotal": 1220257,
+      "per10k": 3.2861929904929865,
+      "docFreq": 192,
+      "docTotal": 2560,
+      "docRate": 0.075
+    }
+  },
+  {
+    "term": "constitution",
+    "zScore": -8.745887442528597,
+    "logOdds": -0.5186553906448887,
+    "preferredGroup": "conservative",
+    "liberal": {
+      "rawCount": 486,
+      "tokenTotal": 1456642,
+      "per10k": 3.336440937443792,
+      "docFreq": 224,
+      "docTotal": 2560,
+      "docRate": 0.0875
+    },
+    "conservative": {
+      "rawCount": 684,
+      "tokenTotal": 1220257,
+      "per10k": 5.605376572312226,
+      "docFreq": 240,
+      "docTotal": 2560,
+      "docRate": 0.09375
+    }
+  },
+  {
+    "term": "cuomo",
+    "zScore": -8.734573040830961,
+    "logOdds": -1.5132222708131984,
+    "preferredGroup": "conservative",
+    "liberal": {
+      "rawCount": 42,
+      "tokenTotal": 1456642,
+      "per10k": 0.2883344020013153,
+      "docFreq": 26,
+      "docTotal": 2560,
+      "docRate": 0.01015625
+    },
+    "conservative": {
+      "rawCount": 160,
+      "tokenTotal": 1220257,
+      "per10k": 1.3111991982016904,
+      "docFreq": 45,
+      "docTotal": 2560,
+      "docRate": 0.017578125
+    }
+  },
+  {
+    "term": "france",
+    "zScore": -8.7258231568841,
+    "logOdds": -1.0730456912656035,
+    "preferredGroup": "conservative",
+    "liberal": {
+      "rawCount": 93,
+      "tokenTotal": 1456642,
+      "per10k": 0.6384547472886268,
+      "docFreq": 64,
+      "docTotal": 2560,
+      "docRate": 0.025
+    },
+    "conservative": {
+      "rawCount": 228,
+      "tokenTotal": 1220257,
+      "per10k": 1.8684588574374086,
+      "docFreq": 119,
+      "docTotal": 2560,
+      "docRate": 0.046484375
+    }
+  },
+  {
+    "term": "man",
+    "zScore": -8.708654856075459,
+    "logOdds": -0.36568787538559544,
+    "preferredGroup": "conservative",
+    "liberal": {
+      "rawCount": 1036,
+      "tokenTotal": 1456642,
+      "per10k": 7.112248582699112,
+      "docFreq": 522,
+      "docTotal": 2560,
+      "docRate": 0.20390625
+    },
+    "conservative": {
+      "rawCount": 1251,
+      "tokenTotal": 1220257,
+      "per10k": 10.251938730939466,
+      "docFreq": 570,
+      "docTotal": 2560,
+      "docRate": 0.22265625
+    }
+  },
+  {
+    "term": "pope",
+    "zScore": -8.63303267343723,
+    "logOdds": -1.662569023611665,
+    "preferredGroup": "conservative",
+    "liberal": {
+      "rawCount": 33,
+      "tokenTotal": 1456642,
+      "per10k": 0.2265484587153192,
+      "docFreq": 16,
+      "docTotal": 2560,
+      "docRate": 0.00625
+    },
+    "conservative": {
+      "rawCount": 146,
+      "tokenTotal": 1220257,
+      "per10k": 1.1964692683590423,
+      "docFreq": 23,
+      "docTotal": 2560,
+      "docRate": 0.008984375
+    }
+  },
+  {
+    "term": "charge",
+    "zScore": -8.614533298900737,
+    "logOdds": -0.6899414635079415,
+    "preferredGroup": "conservative",
+    "liberal": {
+      "rawCount": 249,
+      "tokenTotal": 1456642,
+      "per10k": 1.7094110975792267,
+      "docFreq": 197,
+      "docTotal": 2560,
+      "docRate": 0.076953125
+    },
+    "conservative": {
+      "rawCount": 416,
+      "tokenTotal": 1220257,
+      "per10k": 3.4091179153243947,
+      "docFreq": 322,
+      "docTotal": 2560,
+      "docRate": 0.12578125
+    }
+  },
+  {
+    "term": "amnesty",
+    "zScore": -8.579454538188097,
+    "logOdds": -1.4194566789952976,
+    "preferredGroup": "conservative",
+    "liberal": {
+      "rawCount": 47,
+      "tokenTotal": 1456642,
+      "per10k": 0.322659926049091,
+      "docFreq": 23,
+      "docTotal": 2560,
+      "docRate": 0.008984375
+    },
+    "conservative": {
+      "rawCount": 163,
+      "tokenTotal": 1220257,
+      "per10k": 1.335784183167972,
+      "docFreq": 70,
+      "docTotal": 2560,
+      "docRate": 0.02734375
+    }
+  },
+  {
+    "term": "virus",
+    "zScore": -8.398354449513084,
+    "logOdds": -0.8557852522969984,
+    "preferredGroup": "conservative",
+    "liberal": {
+      "rawCount": 145,
+      "tokenTotal": 1456642,
+      "per10k": 0.9954401973854935,
+      "docFreq": 66,
+      "docTotal": 2560,
+      "docRate": 0.02578125
+    },
+    "conservative": {
+      "rawCount": 286,
+      "tokenTotal": 1220257,
+      "per10k": 2.3437685667855215,
+      "docFreq": 108,
+      "docTotal": 2560,
+      "docRate": 0.0421875
+    }
+  },
+  {
+    "term": "islamic",
+    "zScore": -8.366559674064732,
+    "logOdds": -0.8125602072370928,
+    "preferredGroup": "conservative",
+    "liberal": {
+      "rawCount": 162,
+      "tokenTotal": 1456642,
+      "per10k": 1.1121469791479306,
+      "docFreq": 67,
+      "docTotal": 2560,
+      "docRate": 0.026171875
+    },
+    "conservative": {
+      "rawCount": 306,
+      "tokenTotal": 1220257,
+      "per10k": 2.5076684665607325,
+      "docFreq": 111,
+      "docTotal": 2560,
+      "docRate": 0.043359375
+    }
+  },
+  {
+    "term": "ethnic",
+    "zScore": -8.299562003854396,
+    "logOdds": -1.3317398651631613,
+    "preferredGroup": "conservative",
+    "liberal": {
+      "rawCount": 51,
+      "tokenTotal": 1456642,
+      "per10k": 0.3501203452873115,
+      "docFreq": 40,
+      "docTotal": 2560,
+      "docRate": 0.015625
+    },
+    "conservative": {
+      "rawCount": 162,
+      "tokenTotal": 1220257,
+      "per10k": 1.3275891881792115,
+      "docFreq": 73,
+      "docTotal": 2560,
+      "docRate": 0.028515625
+    }
+  },
+  {
+    "term": "terrorists",
+    "zScore": -8.250745859926228,
+    "logOdds": -1.0175490799941134,
+    "preferredGroup": "conservative",
+    "liberal": {
+      "rawCount": 94,
+      "tokenTotal": 1456642,
+      "per10k": 0.645319852098182,
+      "docFreq": 73,
+      "docTotal": 2560,
+      "docRate": 0.028515625
+    },
+    "conservative": {
+      "rawCount": 218,
+      "tokenTotal": 1220257,
+      "per10k": 1.786508907549803,
+      "docFreq": 108,
+      "docTotal": 2560,
+      "docRate": 0.0421875
+    }
+  },
+  {
+    "term": "let",
+    "zScore": -8.188130227133385,
+    "logOdds": -0.34792036826762107,
+    "preferredGroup": "conservative",
+    "liberal": {
+      "rawCount": 1020,
+      "tokenTotal": 1456642,
+      "per10k": 7.00240690574623,
+      "docFreq": 614,
+      "docTotal": 2560,
+      "docRate": 0.23984375
+    },
+    "conservative": {
+      "rawCount": 1210,
+      "tokenTotal": 1220257,
+      "per10k": 9.915943936400282,
+      "docFreq": 740,
+      "docTotal": 2560,
+      "docRate": 0.2890625
+    }
+  },
+  {
+    "term": "video",
+    "zScore": -8.164526783716274,
+    "logOdds": -0.4023247806899306,
+    "preferredGroup": "conservative",
+    "liberal": {
+      "rawCount": 740,
+      "tokenTotal": 1456642,
+      "per10k": 5.080177559070794,
+      "docFreq": 330,
+      "docTotal": 2560,
+      "docRate": 0.12890625
+    },
+    "conservative": {
+      "rawCount": 927,
+      "tokenTotal": 1220257,
+      "per10k": 7.596760354581043,
+      "docFreq": 395,
+      "docTotal": 2560,
+      "docRate": 0.154296875
+    }
+  },
+  {
+    "term": "trending",
+    "zScore": -8.153533087476823,
+    "logOdds": -1.3711512831062933,
+    "preferredGroup": "conservative",
+    "liberal": {
+      "rawCount": 46,
+      "tokenTotal": 1456642,
+      "per10k": 0.31579482123953584,
+      "docFreq": 42,
+      "docTotal": 2560,
+      "docRate": 0.01640625
+    },
+    "conservative": {
+      "rawCount": 152,
+      "tokenTotal": 1220257,
+      "per10k": 1.2456392382916057,
+      "docFreq": 136,
+      "docTotal": 2560,
+      "docRate": 0.053125
+    }
+  },
+  {
+    "term": "iranian",
+    "zScore": -8.151311555840286,
+    "logOdds": -1.0517766559039305,
+    "preferredGroup": "conservative",
+    "liberal": {
+      "rawCount": 85,
+      "tokenTotal": 1456642,
+      "per10k": 0.5835339088121858,
+      "docFreq": 31,
+      "docTotal": 2560,
+      "docRate": 0.012109375
+    },
+    "conservative": {
+      "rawCount": 204,
+      "tokenTotal": 1220257,
+      "per10k": 1.6717789777071552,
+      "docFreq": 82,
+      "docTotal": 2560,
+      "docRate": 0.03203125
+    }
+  },
+  {
+    "term": "islam",
+    "zScore": -8.139538166019827,
+    "logOdds": -0.8979066696646267,
+    "preferredGroup": "conservative",
+    "liberal": {
+      "rawCount": 122,
+      "tokenTotal": 1456642,
+      "per10k": 0.8375427867657256,
+      "docFreq": 38,
+      "docTotal": 2560,
+      "docRate": 0.01484375
+    },
+    "conservative": {
+      "rawCount": 251,
+      "tokenTotal": 1220257,
+      "per10k": 2.056943742178902,
+      "docFreq": 76,
+      "docTotal": 2560,
+      "docRate": 0.0296875
+    }
+  },
+  {
+    "term": "zimmerman",
+    "zScore": -8.131191369308986,
+    "logOdds": -2.4591784478866714,
+    "preferredGroup": "conservative",
+    "liberal": {
+      "rawCount": 12,
+      "tokenTotal": 1456642,
+      "per10k": 0.08238125771466152,
+      "docFreq": 10,
+      "docTotal": 2560,
+      "docRate": 0.00390625
+    },
+    "conservative": {
+      "rawCount": 118,
+      "tokenTotal": 1220257,
+      "per10k": 0.9670094086737466,
+      "docFreq": 14,
+      "docTotal": 2560,
+      "docRate": 0.00546875
+    }
+  },
+  {
+    "term": "israel",
+    "zScore": -8.090461042983277,
+    "logOdds": -0.5656271099528851,
+    "preferredGroup": "conservative",
+    "liberal": {
+      "rawCount": 343,
+      "tokenTotal": 1456642,
+      "per10k": 2.3547309496774087,
+      "docFreq": 74,
+      "docTotal": 2560,
+      "docRate": 0.02890625
+    },
+    "conservative": {
+      "rawCount": 506,
+      "tokenTotal": 1220257,
+      "per10k": 4.146667464312846,
+      "docFreq": 102,
+      "docTotal": 2560,
+      "docRate": 0.03984375
+    }
+  },
+  {
+    "term": "nationalism",
+    "zScore": -8.087220733091275,
+    "logOdds": -1.2809129760411402,
+    "preferredGroup": "conservative",
+    "liberal": {
+      "rawCount": 53,
+      "tokenTotal": 1456642,
+      "per10k": 0.36385055490642176,
+      "docFreq": 33,
+      "docTotal": 2560,
+      "docRate": 0.012890625
+    },
+    "conservative": {
+      "rawCount": 160,
+      "tokenTotal": 1220257,
+      "per10k": 1.3111991982016904,
+      "docFreq": 37,
+      "docTotal": 2560,
+      "docRate": 0.014453125
+    }
+  },
+  {
+    "term": "knowledge",
+    "zScore": -1.9991413267828044,
+    "logOdds": -0.21009542883702892,
+    "preferredGroup": "neutral",
+    "liberal": {
+      "rawCount": 178,
+      "tokenTotal": 1456642,
+      "per10k": 1.2219886561008126,
+      "docFreq": 125,
+      "docTotal": 2560,
+      "docRate": 0.048828125
+    },
+    "conservative": {
+      "rawCount": 184,
+      "tokenTotal": 1220257,
+      "per10k": 1.5078790779319438,
+      "docFreq": 126,
+      "docTotal": 2560,
+      "docRate": 0.04921875
+    }
+  },
+  {
+    "term": "promotion",
+    "zScore": -1.9984846290908818,
+    "logOdds": -0.4370399086282255,
+    "preferredGroup": "neutral",
+    "liberal": {
+      "rawCount": 37,
+      "tokenTotal": 1456642,
+      "per10k": 0.2540088779535397,
+      "docFreq": 31,
+      "docTotal": 2560,
+      "docRate": 0.012109375
+    },
+    "conservative": {
+      "rawCount": 48,
+      "tokenTotal": 1220257,
+      "per10k": 0.3933597594605071,
+      "docFreq": 39,
+      "docTotal": 2560,
+      "docRate": 0.015234375
+    }
+  },
+  {
+    "term": "suggested",
+    "zScore": 1.996613972597334,
+    "logOdds": 0.19137152791579481,
+    "preferredGroup": "neutral",
+    "liberal": {
+      "rawCount": 266,
+      "tokenTotal": 1456642,
+      "per10k": 1.826117879341664,
+      "docFreq": 228,
+      "docTotal": 2560,
+      "docRate": 0.0890625
+    },
+    "conservative": {
+      "rawCount": 184,
+      "tokenTotal": 1220257,
+      "per10k": 1.5078790779319438,
+      "docFreq": 149,
+      "docTotal": 2560,
+      "docRate": 0.058203125
+    }
+  },
+  {
+    "term": "future",
+    "zScore": -1.9954033181486934,
+    "logOdds": -0.10745371695786865,
+    "preferredGroup": "neutral",
+    "liberal": {
+      "rawCount": 714,
+      "tokenTotal": 1456642,
+      "per10k": 4.901684834022361,
+      "docFreq": 453,
+      "docTotal": 2560,
+      "docRate": 0.176953125
+    },
+    "conservative": {
+      "rawCount": 666,
+      "tokenTotal": 1220257,
+      "per10k": 5.457866662514536,
+      "docFreq": 417,
+      "docTotal": 2560,
+      "docRate": 0.162890625
+    }
+  },
+  {
+    "term": "investigated",
+    "zScore": 1.9947626691204805,
+    "logOdds": 0.3487603600515303,
+    "preferredGroup": "neutral",
+    "liberal": {
+      "rawCount": 88,
+      "tokenTotal": 1456642,
+      "per10k": 0.6041292232408512,
+      "docFreq": 65,
+      "docTotal": 2560,
+      "docRate": 0.025390625
+    },
+    "conservative": {
+      "rawCount": 52,
+      "tokenTotal": 1220257,
+      "per10k": 0.42613973941554933,
+      "docFreq": 39,
+      "docTotal": 2560,
+      "docRate": 0.015234375
+    }
+  },
+  {
+    "term": "advocated",
+    "zScore": -1.9946680907191214,
+    "logOdds": -0.4309957477565334,
+    "preferredGroup": "neutral",
+    "liberal": {
+      "rawCount": 38,
+      "tokenTotal": 1456642,
+      "per10k": 0.26087398276309487,
+      "docFreq": 33,
+      "docTotal": 2560,
+      "docRate": 0.012890625
+    },
+    "conservative": {
+      "rawCount": 49,
+      "tokenTotal": 1220257,
+      "per10k": 0.40155475444926764,
+      "docFreq": 41,
+      "docTotal": 2560,
+      "docRate": 0.016015625
+    }
+  },
+  {
+    "term": "cents",
+    "zScore": -1.9946680907191214,
+    "logOdds": -0.4309957477565334,
+    "preferredGroup": "neutral",
+    "liberal": {
+      "rawCount": 38,
+      "tokenTotal": 1456642,
+      "per10k": 0.26087398276309487,
+      "docFreq": 21,
+      "docTotal": 2560,
+      "docRate": 0.008203125
+    },
+    "conservative": {
+      "rawCount": 49,
+      "tokenTotal": 1220257,
+      "per10k": 0.40155475444926764,
+      "docFreq": 18,
+      "docTotal": 2560,
+      "docRate": 0.00703125
+    }
+  },
+  {
+    "term": "drink",
+    "zScore": -1.9946680907191214,
+    "logOdds": -0.4309957477565334,
+    "preferredGroup": "neutral",
+    "liberal": {
+      "rawCount": 38,
+      "tokenTotal": 1456642,
+      "per10k": 0.26087398276309487,
+      "docFreq": 31,
+      "docTotal": 2560,
+      "docRate": 0.012109375
+    },
+    "conservative": {
+      "rawCount": 49,
+      "tokenTotal": 1220257,
+      "per10k": 0.40155475444926764,
+      "docFreq": 35,
+      "docTotal": 2560,
+      "docRate": 0.013671875
+    }
+  },
+  {
+    "term": "spying",
+    "zScore": -1.9946680907191214,
+    "logOdds": -0.4309957477565334,
+    "preferredGroup": "neutral",
+    "liberal": {
+      "rawCount": 38,
+      "tokenTotal": 1456642,
+      "per10k": 0.26087398276309487,
+      "docFreq": 22,
+      "docTotal": 2560,
+      "docRate": 0.00859375
+    },
+    "conservative": {
+      "rawCount": 49,
+      "tokenTotal": 1220257,
+      "per10k": 0.40155475444926764,
+      "docFreq": 16,
+      "docTotal": 2560,
+      "docRate": 0.00625
+    }
+  },
+  {
+    "term": "trayvon",
+    "zScore": -1.9946680907191214,
+    "logOdds": -0.4309957477565334,
+    "preferredGroup": "neutral",
+    "liberal": {
+      "rawCount": 38,
+      "tokenTotal": 1456642,
+      "per10k": 0.26087398276309487,
+      "docFreq": 12,
+      "docTotal": 2560,
+      "docRate": 0.0046875
+    },
+    "conservative": {
+      "rawCount": 49,
+      "tokenTotal": 1220257,
+      "per10k": 0.40155475444926764,
+      "docFreq": 20,
+      "docTotal": 2560,
+      "docRate": 0.0078125
+    }
+  }
+]

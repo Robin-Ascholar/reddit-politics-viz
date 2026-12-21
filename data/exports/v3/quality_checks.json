@@ -1,0 +1,17 @@
+{
+  "status": "passed",
+  "checks": [
+    "input inventory hashes",
+    "complete model fingerprints",
+    "chunk overlap and continuity",
+    "all selected model documents counted",
+    "month/group source reference equality",
+    "unique export terms",
+    "finite scores",
+    "score direction",
+    "integer counts and bounded document frequencies",
+    "document and per-10k denominator arithmetic"
+  ],
+  "human_review": "pending",
+  "analysis_owner_confirmation": "pending"
+}

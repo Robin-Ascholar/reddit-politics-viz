@@ -38,6 +38,9 @@ coverage/
 /data/exports/**
 !/data/exports/**/
 !/data/exports/**/README.md
+# Small aggregate V3 handoff; no original text, record IDs or full count tables.
+!/data/exports/v3/*.json
+!/data/exports/v3/*.csv
 
 # Course attachments and final binaries are available locally / from sources
 /materials/course/*.docx

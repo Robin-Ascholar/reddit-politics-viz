@@ -1,0 +1,375 @@
+{
+  "input_B_sha256": "c1e278a82742b3b10cbedc83ec77c76ad6b0c60a807c4003227cc1ace44de889",
+  "input_A_sha256": "c42968dbb7aca488a3eded5cd46b51b4612cb9ed0e2cbb58cffce8a42ab80815",
+  "reviewer": "AI assistant; not independent student human annotation",
+  "only_source": "B.csv body and supplied topic table; A labels and model predictions not inspected",
+  "labels": {
+    "1": {
+      "labels": "2 9",
+      "rationale": "主体为 C.S. Lewis 宗教讽刺作品和历史/开国思想的当代意义；税收仅作为另一篇文章的引例。",
+      "full_body_read": true
+    },
+    "2": {
+      "labels": "9",
+      "rationale": "反堕胎组织与社交平台内容限制、堕胎立场表达是全文核心；不把一般社媒争议归为法院议题。",
+      "full_body_read": true
+    },
+    "3": {
+      "labels": "4 5",
+      "rationale": "无证移民身份、ICE 拘留政策及州警交通执法/逮捕；例行出庭日期没有展开法院裁决。",
+      "full_body_read": true
+    },
+    "4": {
+      "labels": "6",
+      "rationale": "Gallup 自我政治认同调查及历年民调比例。",
+      "full_body_read": true
+    },
+    "5": {
+      "labels": "1 4 6 7",
+      "rationale": "工会成员支持特朗普、选举动员与边境移民/劳动力供给/工资影响均有实质展开；其他议题多属列表或顺带提及。",
+      "full_body_read": true
+    },
+    "6": {
+      "labels": "2 6 7",
+      "rationale": "黑人选民被争取或被视为固定票仓、选举策略以及特朗普/拜登表现构成核心；疫情/经济和伊朗链接仅顺带出现。",
+      "full_body_read": true
+    },
+    "7": {
+      "labels": "2",
+      "rationale": "教育质量、特许学校和种族成绩差距是核心；贫困是教育研究变量，作者经济学职业介绍不是经济政策议题。",
+      "full_body_read": true
+    },
+    "8": {
+      "labels": "8",
+      "rationale": "雇主医保、Obamacare 成本和保险计划变更；引用国会议员不构成独立国会议程讨论。",
+      "full_body_read": true
+    },
+    "9": {
+      "labels": "5",
+      "rationale": "正文是警察枪击后的宵禁、示威冲突和执法改革；页眉法院、预算与疫苗新闻链接不计。",
+      "full_body_read": true
+    },
+    "10": {
+      "labels": "1 2 7",
+      "rationale": "拜登提名财政部长及其经济治理议程，赤字/通胀/就业与种族性别收入机会差距均有展开；疫情主要是复苏背景。",
+      "full_body_read": true
+    },
+    "11": {
+      "labels": "5 9",
+      "rationale": "跨性别设施使用政策、性别社会价值及骚扰/性侵风险争论均实质讨论；没有法院/法官/司法裁决展开。",
+      "full_body_read": true
+    },
+    "12": {
+      "labels": "4 7",
+      "rationale": "朝鲜核问题、美国军事威慑/外交制裁和特朗普对朝言论及行政行动。",
+      "full_body_read": true
+    },
+    "13": {
+      "labels": "2 5 9",
+      "rationale": "巴黎恐袭受害者、演出抗议、宗教/世俗价值冲突和反白人种族歌词均有正文证据；国外地点不自动构成外交主题。",
+      "full_body_read": true
+    },
+    "14": {
+      "labels": "1 8",
+      "rationale": "福利资格和公共财政收支，以及药检、成瘾治疗和公共卫生干预；州级法案并非国会议程。",
+      "full_body_read": true
+    },
+    "15": {
+      "labels": "0",
+      "rationale": "主体为讽刺奥巴马记者会和媒体表现；Obamacare 仅一句引出另一视频，没有实质医保讨论，不能因总统泛称标特朗普/拜登。",
+      "full_body_read": true
+    },
+    "16": {
+      "labels": "3 7 10 11",
+      "rationale": "众院情报委员会双方备忘录、特朗普阵营通俄调查与 FISA 法院授权/司法部披露合法性均实质展开。",
+      "full_body_read": true
+    },
+    "17": {
+      "labels": "3 5 7",
+      "rationale": "参院听证就国会山暴力及特朗普阵营/支持者责任进行问答；结尾另篇选举审计、口罩和伊拉克新闻不并入本文。",
+      "full_body_read": true
+    },
+    "18": {
+      "labels": "5 6 12",
+      "rationale": "共和党大会反克林顿宣传、对希拉里的死亡威胁及特勤局调查；特朗普只是被说明为威胁者所服务的人，募款页口罩口号不计。",
+      "full_body_read": true
+    },
+    "19": {
+      "labels": "1 2 5",
+      "rationale": "枪支管制和枪击为中心，长段讨论政治社会身份/群体分化及失业、工资与经济不安全感；疫情募款不计。",
+      "full_body_read": true
+    },
+    "20": {
+      "labels": "1 2 6",
+      "rationale": "代际人口与阶级冲突、社会保障/税收分配，以及 Pew 对公众态度的调查均实质讨论。",
+      "full_body_read": true
+    },
+    "21": {
+      "labels": "2 4 6 11",
+      "rationale": "白人男性权力及宪法历史、移民/签证政策、选举权与选举人团、最高法院及宪法解释/修宪均有独立展开；特朗普作为对照的提及不另标人物主题。",
+      "full_body_read": true
+    },
+    "22": {
+      "labels": "1 3 8",
+      "rationale": "Ryan 预算削减、国会两党争论、富人企业税率与 Medicare/Medicaid/SCHIP 的医疗保障影响。",
+      "full_body_read": true
+    },
+    "23": {
+      "labels": "5 11",
+      "rationale": "FBI 泄密调查、记者通讯记录调取、联邦大陪审团对虚假陈述的起诉；不从参院工作人员身份推断国会议程。",
+      "full_body_read": true
+    },
+    "24": {
+      "labels": "1 3 4 8",
+      "rationale": "国防预算/债务上限、国会表决与军工游说筹款、军方使命/军费削减、Tricare 医保保费及军人医疗待遇均实质出现；重复段不另计。",
+      "full_body_read": true
+    },
+    "25": {
+      "labels": "6 7 8",
+      "rationale": "特朗普竞选集会的安排与疫情传播/死亡研究及公共卫生风险为核心。",
+      "full_body_read": true
+    },
+    "26": {
+      "labels": "5",
+      "rationale": "Parler 暴力煽动、死亡威胁和公共安全导致平台停用；特朗普家属/拜登就职日是背景，非人物议题本身。",
+      "full_body_read": true
+    },
+    "27": {
+      "labels": "1 3 6 8",
+      "rationale": "债务上限/停摆/支出，国会选区代表的协商，选举与选区结构，以及废除 Obamacare 等医保政策均有展开；开头携枪场景不构成枪支政策讨论。",
+      "full_body_read": true
+    },
+    "28": {
+      "labels": "9",
+      "rationale": "LGBT 穆斯林的宗教/性身份与社群归属；后续种族、治安、阿富汗、疫情等均为推荐视频标题。",
+      "full_body_read": true
+    },
+    "29": {
+      "labels": "6 7",
+      "rationale": "中期初选投票率、民调和特朗普支持率/对其议程的制衡民意；大量插入式其他新闻标题不计。",
+      "full_body_read": true
+    },
+    "30": {
+      "labels": "1 8",
+      "rationale": "财政赤字、税收、就业和医疗成本/保险支出方案；作者简介中的教育和选举经历不计。",
+      "full_body_read": true
+    },
+    "31": {
+      "labels": "9",
+      "rationale": "主体评论堕胎的伦理与君主立场；其他制度名称仅作修辞。",
+      "full_body_read": true
+    },
+    "32": {
+      "labels": "1 3",
+      "rationale": "债务上限、违约和全球经济后果，以及参众两院预算/停摆谈判；国际机构警告不自动等同战争外交。",
+      "full_body_read": true
+    },
+    "33": {
+      "labels": "0",
+      "rationale": "主体为社交平台假新闻治理和媒体偏向；克林顿及索罗斯只在组织背景中出现，缺少主题表中可实质匹配的议题。",
+      "full_body_read": true
+    },
+    "34": {
+      "labels": "2",
+      "rationale": "身份政治、种族主义/三K党历史及其与言论自由的类比争论；特朗普仅推荐链接。",
+      "full_body_read": true
+    },
+    "35": {
+      "labels": "6 13",
+      "rationale": "罗姆尼竞选中的报税披露指控及回应；个人税单争议未展开税收政策，不据此增加经济政策标签。",
+      "full_body_read": true
+    },
+    "36": {
+      "labels": "8",
+      "rationale": "疫情病例/发病时间、数据回补与公共卫生统计口径为全文主题。",
+      "full_body_read": true
+    },
+    "37": {
+      "labels": "2 5",
+      "rationale": "学校安保、枪支暴力和武装保护的取舍；法院安检是类比而非司法裁决，家庭法律师经历不是婚姻政策议题。",
+      "full_body_read": true
+    },
+    "38": {
+      "labels": "0",
+      "rationale": "正文全部为 CAPTCHA/浏览器验证及网络提示，没有新闻正文。",
+      "full_body_read": true
+    },
+    "39": {
+      "labels": "1 8",
+      "rationale": "疫情封锁、健康防护与商业重启/经济活动限制；学校和教会仅列举场所，不另加教育/宗教。",
+      "full_body_read": true
+    },
+    "40": {
+      "labels": "1 3 6 7 8",
+      "rationale": "医保改革/Medicaid、国会立法和党内分歧、捐款与选民民调/选举激励、特朗普承诺及具体高收入税收削减均实质展开。",
+      "full_body_read": true
+    },
+    "41": {
+      "labels": "4",
+      "rationale": "波斯湾海军部署、对伊朗威慑及地区军事合作为实质核心；节约平台成本是军事方案取舍，没有另展开宏观经济政策。",
+      "full_body_read": true
+    },
+    "42": {
+      "labels": "3 4 7 11",
+      "rationale": "DACA 移民政策、APA/联邦法院和最高法院裁决、特朗普/拜登政府应对、要求国会永久立法及公民身份法案均实质展开。",
+      "full_body_read": true
+    },
+    "43": {
+      "labels": "6 7",
+      "rationale": "共和党提名初选、退出/背书策略及阻止特朗普的党内协调是核心。",
+      "full_body_read": true
+    },
+    "44": {
+      "labels": "4 5 7 8",
+      "rationale": "特朗普庇护/留墨政策、边境执法与走私集团、移民疾病/急救和拥挤人道照护有实质正文；其后的宗教/婚礼/募款日历不计。",
+      "full_body_read": true
+    },
+    "45": {
+      "labels": "1 5 8 11",
+      "rationale": "毒品犯罪降罪/监禁与药物法庭、成瘾和精神健康治疗、已承诺却尚未落实的州级资金及成本比较均实质讨论。",
+      "full_body_read": true
+    },
+    "46": {
+      "labels": "7",
+      "rationale": "特朗普开球邀请争议及其与福奇的曝光竞争；疫情只是解释缺席和无观众的背景，没有公共卫生政策展开。",
+      "full_body_read": true
+    },
+    "47": {
+      "labels": "6 8",
+      "rationale": "疫情预测、防控及忽视科学数据的治理责任，并在多段明确讨论选民选择和下次选举问责；博客宗教标题不计。",
+      "full_body_read": true
+    },
+    "48": {
+      "labels": "2 5 9",
+      "rationale": "黑人无神论者与教会/主流无神论组织、种族教育差距及学校到监狱/青少年监禁的制度问题均有展开。",
+      "full_body_read": true
+    },
+    "49": {
+      "labels": "4 7 8",
+      "rationale": "特朗普外交危机、中俄/G7/香港/国际联盟和 WHO/全球卫生治理为实质核心；失业和 Floyd 抗议主要是引出外交混乱的背景。",
+      "full_body_read": true
+    },
+    "50": {
+      "labels": "1 2",
+      "rationale": "工厂外迁、就业/工资与失业救济，以及纽约工人阶层变迁与黑人男性就业差距；祈祷/既往成瘾/短暂入狱为人物背景。",
+      "full_body_read": true
+    },
+    "51": {
+      "labels": "1 3 4 6 12",
+      "rationale": "克林顿家族竞选中的高额闭门演讲收入/政治付费接触与透明度争议、中美投资及外交分歧、希拉里竞选和桑德斯的质疑均展开；特朗普只顺带列为批评者。",
+      "full_body_read": true
+    },
+    "52": {
+      "labels": "1 3 8",
+      "rationale": "国会持续拨款/债务上限/违约与政府停摆策略、Obamacare 撤资博弈为中心。",
+      "full_body_read": true
+    },
+    "53": {
+      "labels": "2 11",
+      "rationale": "种族主义及奴隶制历史叙述，Kagan/Marshall 的最高法院及宪法理解争议；末尾其他政策只是并列举例。",
+      "full_body_read": true
+    },
+    "54": {
+      "labels": "1 3 4 6 8 11",
+      "rationale": "公平税收与财政责任、国会阻挠/政治资金、移民边境、竞选广告与连任目标、医保共济、最高法院多项裁决均有实质段落。",
+      "full_body_read": true
+    },
+    "55": {
+      "labels": "2 3 6 12",
+      "rationale": "黑人抗议/结构性种族不平等、政治组织资金和动员资源、民主党竞选策略，以及桑德斯和希拉里阵营回应为核心；警察国家仅是诉求概括。",
+      "full_body_read": true
+    },
+    "56": {
+      "labels": "1 2 7",
+      "rationale": "职业教育与就业技能/工薪阶层机会、大学通识教育与公民参与，以及对特朗普政府职业教育主张的实质批评。",
+      "full_body_read": true
+    },
+    "57": {
+      "labels": "7 11",
+      "rationale": "特朗普拟议行政命令、第一修正案与 CDA 第230条保护范围、机构规制和法院合宪性问题均实质展开。",
+      "full_body_read": true
+    },
+    "58": {
+      "labels": "1 3 6 8",
+      "rationale": "社保消费/就业乘数和工资税上限、国会大交易/金钱游说、分党派公众态度调查，以及拟削减 Medicare 的共同社会保障议程。",
+      "full_body_read": true
+    },
+    "59": {
+      "labels": "1 2 5 6 7",
+      "rationale": "北欧经济制度/贫困分配、工运/民权和种族阶级社会史、镇压罢工枪击及反抗执法暴力的非暴力策略、特朗普选民投票动因与反特朗普运动均有展开；桑德斯主要作简短比较。",
+      "full_body_read": true
+    },
+    "60": {
+      "labels": "2 3 7",
+      "rationale": "总统与新闻调查的历史、弹劾/参院票数和总统问责机制，以及特朗普治理/言行的持续讨论；医保/预算/Russia story 是举例，没有完整单独政策或通俄调查分析。",
+      "full_body_read": true
+    }
+  },
+  "repository_sync": {
+    "origin_main": "69fc779",
+    "analysis_branch": "03f8447",
+    "latest_main_worktree": "/home/Zepi/reddit-politics-viz-latest-main",
+    "original_preprocessing_branch_preserved": true
+  },
+  "boundary_reviewed_rows": [
+    3,
+    10,
+    11,
+    13,
+    15,
+    16,
+    17,
+    18,
+    19,
+    21,
+    26,
+    30,
+    33,
+    35,
+    37,
+    38,
+    41,
+    44,
+    46,
+    47,
+    48,
+    49,
+    50,
+    51,
+    53,
+    54,
+    56,
+    57,
+    58,
+    59,
+    60
+  ],
+  "student_confirmation": "pending; do not count as independent human inter-annotator reliability without student review",
+  "completed_client_date": "2026-12-21",
+  "candidate_data_issues": {
+    "38": "CAPTCHA page, no article; label 0",
+    "24": "Repeated paragraphs; read content but do not count duplicate topic occurrences",
+    "44": "Long unrelated event calendar follows the article; exclude calendar topics",
+    "9/17/28/29/35/41": "Recommended headlines, unrelated excerpts or site notices require article-boundary distinction",
+    "15/33": "Article present but outside the supplied 13-topic coverage; label 0"
+  },
+  "output_B_sha256": "5c99c064db08b90e7cf3519b7b65da177c8fcb9e5eabcd9bde120c6f0f51d19a",
+  "validation": {
+    "rows": 60,
+    "blank_labels": 0,
+    "only_labels_changed": true,
+    "other_column_bytes_preserved": true,
+    "A_unchanged": true,
+    "filename": "B.csv",
+    "encoding": "UTF-8 with original BOM",
+    "original_line_endings_preserved": true,
+    "zero_rows": [
+      15,
+      33,
+      38
+    ],
+    "multi_topic_rows": 45,
+    "more_than_three_topics_rows": 14,
+    "max_topics": 6
+  }
+}
