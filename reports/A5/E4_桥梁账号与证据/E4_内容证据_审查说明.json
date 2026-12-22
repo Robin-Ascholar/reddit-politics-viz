@@ -1,0 +1,169 @@
+{
+  "generated_utc": "2026-12-21T13:44:58.950890+00:00",
+  "sampling_frame": "E4 bridge accounts ranked by expH_ci_low (message-resampling lower bound), top 12 fixed before reading content",
+  "n_accounts": 12,
+  "n_messages": 110,
+  "communities_represented": 19,
+  "theme_counts": {
+    "选举、候选人与竞选策略": 31,
+    "政策、治理与对外事务": 28,
+    "意识形态、身份与政治文化": 17,
+    "媒体、舆论与社区规范": 15,
+    "其他/低语境/纯链接": 19
+  },
+  "substantive_n": 91,
+  "non_substantive_n": 19,
+  "reviewer": "A5 assistant, single-reviewer AI-assisted open coding; no independent human double coding",
+  "interpretation_limit": "只描述抽到的110条消息；不能外推为全部跨社区账号或全部评论的主题份额；不能由此推断个人政治立场或全部互动内容。",
+  "sample_by_account": [
+    {
+      "evidence_frame_rank": 1,
+      "account_id": "U_18c30e499779af45",
+      "n_reviewed": 11,
+      "communities_reviewed": 6,
+      "substantive_n": 10,
+      "n_E": 4,
+      "n_P": 4,
+      "n_I": 1,
+      "n_M": 1,
+      "n_O": 1
+    },
+    {
+      "evidence_frame_rank": 2,
+      "account_id": "U_707104beaab39347",
+      "n_reviewed": 8,
+      "communities_reviewed": 4,
+      "substantive_n": 6,
+      "n_E": 6,
+      "n_P": 0,
+      "n_I": 0,
+      "n_M": 0,
+      "n_O": 2
+    },
+    {
+      "evidence_frame_rank": 3,
+      "account_id": "U_4119bd1bc714c76a",
+      "n_reviewed": 11,
+      "communities_reviewed": 6,
+      "substantive_n": 9,
+      "n_E": 3,
+      "n_P": 2,
+      "n_I": 2,
+      "n_M": 2,
+      "n_O": 2
+    },
+    {
+      "evidence_frame_rank": 4,
+      "account_id": "U_42a6c6cc41930678",
+      "n_reviewed": 10,
+      "communities_reviewed": 5,
+      "substantive_n": 7,
+      "n_E": 3,
+      "n_P": 3,
+      "n_I": 0,
+      "n_M": 1,
+      "n_O": 3
+    },
+    {
+      "evidence_frame_rank": 5,
+      "account_id": "U_1ce168917023a95c",
+      "n_reviewed": 8,
+      "communities_reviewed": 4,
+      "substantive_n": 5,
+      "n_E": 2,
+      "n_P": 2,
+      "n_I": 1,
+      "n_M": 0,
+      "n_O": 3
+    },
+    {
+      "evidence_frame_rank": 6,
+      "account_id": "U_079b608300a7a364",
+      "n_reviewed": 8,
+      "communities_reviewed": 4,
+      "substantive_n": 8,
+      "n_E": 1,
+      "n_P": 3,
+      "n_I": 3,
+      "n_M": 1,
+      "n_O": 0
+    },
+    {
+      "evidence_frame_rank": 7,
+      "account_id": "U_0671dd2d4fad1ea6",
+      "n_reviewed": 8,
+      "communities_reviewed": 4,
+      "substantive_n": 7,
+      "n_E": 2,
+      "n_P": 1,
+      "n_I": 2,
+      "n_M": 2,
+      "n_O": 1
+    },
+    {
+      "evidence_frame_rank": 8,
+      "account_id": "U_9ea652c037f1a873",
+      "n_reviewed": 11,
+      "communities_reviewed": 6,
+      "substantive_n": 9,
+      "n_E": 5,
+      "n_P": 0,
+      "n_I": 3,
+      "n_M": 1,
+      "n_O": 2
+    },
+    {
+      "evidence_frame_rank": 9,
+      "account_id": "U_232ff82ac701ac47",
+      "n_reviewed": 11,
+      "communities_reviewed": 6,
+      "substantive_n": 8,
+      "n_E": 1,
+      "n_P": 2,
+      "n_I": 0,
+      "n_M": 5,
+      "n_O": 3
+    },
+    {
+      "evidence_frame_rank": 10,
+      "account_id": "U_3cda5d6dbeb17e9e",
+      "n_reviewed": 8,
+      "communities_reviewed": 4,
+      "substantive_n": 8,
+      "n_E": 1,
+      "n_P": 5,
+      "n_I": 2,
+      "n_M": 0,
+      "n_O": 0
+    },
+    {
+      "evidence_frame_rank": 11,
+      "account_id": "U_02469f9e3f7af2f5",
+      "n_reviewed": 7,
+      "communities_reviewed": 4,
+      "substantive_n": 7,
+      "n_E": 2,
+      "n_P": 3,
+      "n_I": 2,
+      "n_M": 0,
+      "n_O": 0
+    },
+    {
+      "evidence_frame_rank": 12,
+      "account_id": "U_eff03300df7e79c0",
+      "n_reviewed": 9,
+      "communities_reviewed": 5,
+      "substantive_n": 7,
+      "n_E": 1,
+      "n_P": 3,
+      "n_I": 1,
+      "n_M": 2,
+      "n_O": 2
+    }
+  ],
+  "notes": [
+    "抽样以 E4 消息重抽样下界的稳健排序为依据，而非按内容/立场挑选；固定名次前12。",
+    "每条主类互斥、共5类；O=其他/低语境/纯链接，不用于主题份额的正式估计。",
+    "不含原始用户名；account_id 为单向哈希。"
+  ]
+}

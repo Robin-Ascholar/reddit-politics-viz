@@ -1,0 +1,12 @@
+{
+  "B": 500,
+  "seed": 20261221,
+  "prior_fraction": 0.005,
+  "eligible_tested": 21411,
+  "wlo_main_terms": 8433,
+  "wlo_main_C": 4378,
+  "wlo_main_L": 4055,
+  "both_direction_concordant": 5913,
+  "bootstrap_seconds": 77.2,
+  "note": "Bounded only to primary-support T1a terms (web-chrome tokens excluded); normal approximation p from bootstrap SD; BH across these eligible terms. Intervals are percentile, excluding model/tokenizer error. Main list sorted by |delta/bootstrap SE|."
+}

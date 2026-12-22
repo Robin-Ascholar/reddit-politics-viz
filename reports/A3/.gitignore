@@ -1,0 +1,6 @@
+cache/
+*.npz
+*.npy
+正文索引.csv
+E5_证据样本.csv
+产物清单_SHA256.csv

@@ -1,0 +1,8 @@
+﻿rule,side,eligible_terms,jaccard_vs_T1_top50,jaccard_vs_T1a_top50,only_in_T0,top10
+T0_no_stopword_removal,C,21756,0.886792453,0.666666667,below is yourself,biden advertisement twitter china com media covid police pic chinese
+T1_generic_stopwords_raw,C,21442,1,0.754385965,advertisement com commenting newsletter pic thank trending,biden advertisement twitter china com media covid police pic chinese
+T1a_web_chrome_removed_FROZEN,C,21411,0.754385965,1,,biden twitter china media covid police chinese vaccine continues tech
+T0_no_stopword_removal,L,21756,0.960784314,0.818181818,more,sanders jones clinton mother signing donation trump bernie corporations journalism
+T1_generic_stopwords_raw,L,21442,1,0.851851852,amp reader signing subscribe,sanders jones clinton mother signing donation trump bernie corporations journalism
+T1a_web_chrome_removed_FROZEN,L,21411,0.851851852,1,,sanders jones clinton mother donation trump bernie corporations journalism democratic
+T1a_both_sides_frozen,both,21411,,1,,biden twitter china media covid police chinese vaccine continues tech | sanders jones clinton mother donation trump bernie corporations journalism democratic

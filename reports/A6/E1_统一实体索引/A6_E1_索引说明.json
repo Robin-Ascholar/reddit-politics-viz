@@ -1,0 +1,25 @@
+{
+  "a6_version": "A6-v1.0",
+  "generated_date": "2026-12-21",
+  "primary_file": "A6_分享实体索引.pkl",
+  "read_hint": "pd.read_pickle(E1/'A6_分享实体索引.pkl'); 或 pd.read_csv('A6_分享实体索引.csv.gz', encoding='utf-8')",
+  "csv_gz_file": "A6_分享实体索引.csv.gz",
+  "csv_gz_bytes": 42270983,
+  "rows": 220832,
+  "columns": 49,
+  "bytes": 107304556,
+  "sha256": "6d36d37cad62debd10f7204ee615e6907b3a9d3667b2334b1bc2682244e7763a",
+  "csv_gz_sha256": "40d991d3d3a4b695135b9711db384a1a5af29dd4ea52c1b33f9e396a68c8fbee",
+  "grain": "one row per Reddit share of one news body (article_share)",
+  "primary_key": "share_id = g + ':' + idx (same as upstream docId)",
+  "body_key": "body_hash = A1/A2/A3正文指纹; body_id = A3 T1矩阵行号",
+  "default_query": "is_test == false (220,162 shares)",
+  "test_policy": "is_test rows kept only for reconciliation; sentiment is NA; no test in evidence",
+  "upstream": {
+    "A1_record_index": "数据分析/主题发现/E4 多标签阈值实验/frozen_v1/记录索引.csv",
+    "A1_weights": "数据分析/主题发现/E4 多标签阈值实验/frozen_v1/权重.csv",
+    "A1_labels": "数据分析/主题发现/E4 多标签阈值实验/frozen_v1/标签.csv",
+    "A2_sentiment": "数据分析/情感分析/正式V4.csv",
+    "A3_body_map_only": "数据分析/差异词分析/cache/bodies_primary.pkl"
+  }
+}

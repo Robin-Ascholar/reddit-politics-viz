@@ -1,0 +1,50 @@
+{
+  "contract_version": "A5-V5-1.0",
+  "mode_id": "supplementary_cross_community_participation_v1",
+  "display_name": "补充参考·跨社区参与（探索）",
+  "source_id": "supplementary_binghamton_2024_election",
+  "source_role": "supplementary_reference",
+  "official_course_dataset": false,
+  "period_utc": [
+    "2024-07-01T02:17:35+00:00",
+    "2024-11-08T03:29:39+00:00"
+  ],
+  "relation_type": "cross_community_participation",
+  "directed": false,
+  "graph_type": "undirected community projection of account-community bipartite graph",
+  "nodes_file": "A5_社区网络指标.csv",
+  "edges_file": "A5_社区对_共参与.csv",
+  "evidence_file": "A5_内容证据样本.csv",
+  "node_id": "community",
+  "edge_ids": [
+    "a",
+    "b"
+  ],
+  "matrix_symmetry": "symmetric; canonical rows use a<b; V5 may mirror values for display only",
+  "weight_fields": {
+    "primary_effect": "jaccard",
+    "volume": "c_ab",
+    "margin_reference": "lift",
+    "degree_preserving_reference": "c_null_mean",
+    "uncertainty": "jaccard_ci_low/jaccard_ci_high"
+  },
+  "default_filter": "support_ok == true; default highlight tier A_双基线一致; low support rows must show status not zero estimate",
+  "required_tooltips": [
+    "{a} ↔ {b}",
+    "共同活跃账号 c_ab={c_ab}（n_a={n_a}, n_b={n_b}, N={N_active}）",
+    "Jaccard={jaccard} [CI]",
+    "Lift={lift} [CI] / 配置零模型均值={c_null_mean}",
+    "分级={tier}；source=supplementary_reference；2024-07-01至2024-11-08",
+    "共同活跃≠直接回复、不是跨政治倾向、不是因果"
+  ],
+  "forbidden": [
+    "有向箭头（共同活跃无向）",
+    "互动次数/回复次数",
+    "把 raw c 当主排序",
+    "把补充数据写成课程主数据",
+    "把A级候选写成人格/立场/因果"
+  ],
+  "empty_state_course_only": "课程指定语料缺少作者、回复/引用关系字段，不能估计真实社区互动网络；不展示模拟 reference。",
+  "legacy_type_note": "现有 V5 的 reference/reply 类型只能保持空并解释数据未提供；participation 层按无向共同活跃重命名与改画法。",
+  "script_entry": "e6_finalize.py / make_figures.py / verify_outputs.py"
+}

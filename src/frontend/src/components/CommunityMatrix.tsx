@@ -27,17 +27,31 @@ const V5_CONFIG = {
     conservative: '#cf3339',
     unknown: '#8c8c8c',
   } as Record<string, string>,
-  edgeColor: '#bfbfbf',
+  // 图例分组名称（顺序固定，索引即 graph category）
+  groupLegend: [
+    { key: 'liberal', label: '自由派' },
+    { key: 'conservative', label: '保守派' },
+    { key: 'unknown', label: '未知' },
+  ],
+  // 加深边与箭头颜色，方向更清晰
+  edgeColor: '#8c8c8c',
   graph: {
-    nodeSizeMin: 24,
-    nodeSizeMax: 56,
-    edgeWidthMin: 1,
-    edgeWidthMax: 8,
-    repulsion: 240,
-    edgeLength: 95,
+    // 节点大小映射范围（适当收窄，避免大节点遮挡）
+    nodeSizeMin: 26,
+    nodeSizeMax: 52,
+    edgeWidthMin: 1.5,
+    edgeWidthMax: 7,
+    // 增大斥力与边长、降低重力，让节点向四周分散
+    repulsion: 620,
+    edgeLength: 150,
+    gravity: 0.04,
+    friction: 0.6,
+    // 双向边用正负相反的弯曲度向两侧分开；单边轻微弯曲
+    bidirectionalCurveness: 0.28,
+    singleCurveness: 0.08,
   },
   matrixHeight: 340,
-  networkHeight: 430,
+  networkHeight: 470,
   topN: 5,
   rateDecimals: 1,
   renderer: 'canvas' as const,
@@ -191,28 +205,58 @@ export default function CommunityMatrix() {
 
   // ---------------- 网络图 option ----------------
   const networkOption = useMemo<EChartsOption>(() => {
+    // 分组 -> category 索引（未知组兜底）
+    const categoryIndex = (group: string) => {
+      const i = V5_CONFIG.groupLegend.findIndex((g) => g.key === group);
+      if (i >= 0) return i;
+      return V5_CONFIG.groupLegend.findIndex((g) => g.key === 'unknown');
+    };
+
     const nodeData = graph.nodes.map((n) => ({
       id: n.id,
       name: n.name,
       symbolSize: n.symbolSize,
       interactionTotal: n.interactionTotal,
       group: n.group,
+      category: categoryIndex(n.group),
       itemStyle: {
         color: V5_CONFIG.groupColor[n.group] ?? V5_CONFIG.groupColor.unknown,
       },
     }));
-    const linkData = graph.links.map((l) => ({
-      source: l.source,
-      target: l.target,
-      count: l.count,
-      lineStyle: { width: l.lineWidth, color: V5_CONFIG.edgeColor },
-    }));
+
+    // 有向边集合，用于判断是否存在反向边
+    const directedKeys = new Set(
+      graph.links.map((l) => `${l.source}=>${l.target}`),
+    );
+    const linkData = graph.links.map((l) => {
+      const hasReverse = directedKeys.has(`${l.target}=>${l.source}`);
+      // 双向边的起终点已经互换（方向相反），两条都取同号正曲率，
+      // 弧线会因行进方向相反自然弯向两侧；单边轻微弯曲
+      const curveness = hasReverse
+        ? V5_CONFIG.graph.bidirectionalCurveness
+        : V5_CONFIG.graph.singleCurveness;
+      return {
+        source: l.source,
+        target: l.target,
+        count: l.count,
+        lineStyle: {
+          width: l.lineWidth,
+          color: V5_CONFIG.edgeColor,
+          curveness,
+        },
+      };
+    });
 
     return {
       title: {
         text: V5_CONFIG.networkTitle,
         left: 'center',
         textStyle: { fontSize: 13, fontWeight: 'normal' },
+      },
+      legend: {
+        top: 24,
+        left: 'center',
+        data: V5_CONFIG.groupLegend.map((g) => g.label),
       },
       tooltip: {
         formatter: (params: unknown) => {
@@ -258,13 +302,21 @@ export default function CommunityMatrix() {
           layout: 'force',
           roam: true,
           draggable: true,
+          categories: V5_CONFIG.groupLegend.map((g) => ({
+            name: g.label,
+            itemStyle: { color: V5_CONFIG.groupColor[g.key] },
+          })),
           label: { show: true, position: 'right', fontSize: 11 },
+          // 标签重叠时自动隐藏兜底，主要靠节点分散避免遮挡
+          labelLayout: { hideOverlap: true },
           edgeSymbol: ['none', 'arrow'],
-          edgeSymbolSize: 9,
-          lineStyle: { color: V5_CONFIG.edgeColor, curveness: 0.12 },
+          edgeSymbolSize: 10,
+          lineStyle: { color: V5_CONFIG.edgeColor },
           force: {
             repulsion: V5_CONFIG.graph.repulsion,
             edgeLength: V5_CONFIG.graph.edgeLength,
+            gravity: V5_CONFIG.graph.gravity,
+            friction: V5_CONFIG.graph.friction,
           },
           emphasis: { focus: 'adjacency' },
           data: nodeData,

@@ -1,0 +1,36 @@
+{
+  "generated_utc": "2026-12-21T13:32:04.300408+00:00",
+  "primary_relation": "cross_community_participation",
+  "primary_direction": "undirected",
+  "primary_source": "supplementary_binghamton_2024_election qualified [2024-07-01, 2024-12-01) UTC",
+  "primary_node_A": "account_id（原始 author 字符串的单向哈希；观测账号，不是自然人/政治身份）",
+  "primary_node_B": "subreddit（23 个，原始社区名小写）",
+  "primary_edge": "w_uv = 账号 u 在社区 v 的去重消息指纹数；主拓扑是否 w>=r，权重用于有效广度",
+  "primary_node_weight": "W_u = 该账号全部有效性保留的去重消息数；主门槛 W_u>=m",
+  "primary_bridge_definition": "在至少 2 个社区满足每社区 w>=r 的合格账号（主候选 m=5,r=1，由 E2 校准后冻结）",
+  "primary_eligibility_rule": "author 非空/[deleted]/[removed]；E0 有效消息作者 96,467；E2 再冻结已确认自动账号清理规则",
+  "no_reply_network": true,
+  "not_ideology": true,
+  "A1_A4_tags_not_transferred": true,
+  "decisions": [
+    "先看字段覆盖，再选关系类型；不因 NetworkX 能画图而造边。",
+    "直接回复/跨社区引用：当前不可建；同帖共现只列探索不运行。",
+    "跨社区参与是唯一主关系；输出必须始终显示 supplementary_reference 与时间范围。",
+    "所有频数按去重消息指纹，不按对话路径行或出现次数。"
+  ],
+  "supporting_e0": {
+    "qualified_rows": 173471,
+    "qualified_occurrences": 818542,
+    "qualified_unique_messages": 421310,
+    "valid_message_authors": 96467,
+    "authors_ge2_communities": 7473,
+    "raw_has_parent_id": false,
+    "supplementary_has_parent_id": false,
+    "arctic_probe_records_present": 494
+  },
+  "not_run_optional": [
+    "same_thread_co_presence network",
+    "community detection/clustering",
+    "direct_reply extension"
+  ]
+}

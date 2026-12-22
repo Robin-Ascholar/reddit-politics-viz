@@ -1,0 +1,32 @@
+﻿field,meaning,dtype,nullable
+evidence_id,证据行稳定ID（类型+主题/词/事件/对+群体+序号）,str,False
+evidence_type,topic_highweight_example / term_occurrence_example / event_window_example / topic_pair_highweight_example,str,False
+origin_module,该证据的冻结上游：A1/A3/A4（A5在独立表）,str,False
+view_refs,主要对应的前端视图,str,False
+scope_ref,证据协议/证据抽取框（不是推断口径）,str,False
+origin_ref,上游表/规则来源,str,False
+g,社区分组 C/L,str,False
+topic_id,单个13主题编号；词项/议题对证据为空,str,True
+pair_a,议题对A（Txx）；仅topic_pair_highweight_example,str,True
+pair_b,议题对B（Txx）,str,True
+term,小写T1a词项；仅term_occurrence_example,str,True
+event_id,事件日期ID（如2016-11-08）,str,True
+phase,事件前/后窗 before/after,str,True
+rank,在证据抽取组内的1起始序号,int64,False
+origin_rank,词项在A3官方Top榜中的名次（口径:方向#名次）；其它类型可为空,str,True
+score_name,用于抽取/排序的模型分名称，不是推断效应量,str,False
+score_value,对应分值,float64,False
+share_id,代表分享 g:idx；回连E1统一索引与A4窗口,str,False
+body_hash,正文指纹；跨社区去重键,str,False
+body_id,A3 T1矩阵行号,int64,False
+date_utc,该代表分享的UTC日期（正文实际时间不可靠）,str,False
+source,新闻来源站点,str,False
+url,原始URL，可能失效,str,False
+topics,该分享的M6标签字符串,str,True
+sentiment,该分享的A2 VADER标签；A6证据均非test故有值,str,False
+term_count_in_body,词项在该正文的T1a出现次数；非词项证据为空,float64,True
+excerpt,显示摘录：词项为±170字符窗，其他为首段约420字符；非完整正文,str,False
+excerpt_chars,摘录字符数,int64,False
+excerpt_rule,摘录规则,str,False
+selection_rule,可复核的确定性抽取规则；不可当随机抽样,str,False
+caveat,该证据的推断限制,str,False

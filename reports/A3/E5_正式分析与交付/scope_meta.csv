@@ -1,0 +1,3 @@
+﻿scope,description,C_bodies,L_bodies,C_tokens_all_tokens,L_tokens_all_tokens,C_distinct_sources,L_distinct_sources,prior_fraction,bootstrap_B,support_gate,term_rule
+overall_dev_natural,社区自然分享构成，去重正文，每篇一权,198642,21471,162544217,21752072,5357,1492,0.005,500,each side n>=20 and prevalence>=0.05%,T1a-v1
+R3_source_balanced_common_sources,仅96个共同来源，两组重加权到平均来源分布,88060,15146,,,96,96,0.005,500,variant weighted support + T1a,T1a-v1

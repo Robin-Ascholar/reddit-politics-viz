@@ -1,0 +1,62 @@
+{
+  "raw_record_counts": {
+    "Conservative": 203456,
+    "Liberal": 22554
+  },
+  "shares_all": 220832,
+  "bodies_unique_all": 219851,
+  "shares_by_g": {
+    "C": 199030,
+    "L": 21802
+  },
+  "unique_bodies_by_g": {
+    "C": 198982,
+    "L": 21801
+  },
+  "overlap_body_clusters": 932,
+  "duplicate_extra_shares_within_g": {
+    "C": 48,
+    "L": 1
+  },
+  "split_share_counts": {
+    "outside": 216346,
+    "train": 3144,
+    "valid": 672,
+    "test": 670
+  },
+  "test_shares": 670,
+  "test_unique_bodies": 660,
+  "dev_shares": 220162,
+  "dev_unique_bodies": 219191,
+  "body_g_rows": 220783,
+  "t1_vocab": 75220,
+  "t1_nnz": 61398444,
+  "zero_token_bodies": 6,
+  "t1_tokens_in_all_alphabetic_denominator": {
+    "C": 162820984,
+    "L": 22068322
+  },
+  "mean_tokens_by_g": {
+    "C": 818.27,
+    "L": 1012.26
+  },
+  "median_tokens_by_g": {
+    "C": 631.0,
+    "L": 821.0
+  },
+  "source_count": 5936,
+  "top10_source_share_by_g": {
+    "C": 0.37732558723904674,
+    "L": 0.3435622219164258
+  },
+  "top_source_by_g": {
+    "C": {
+      "breitbart": 17245
+    },
+    "L": {
+      "nytimes": 1347
+    }
+  },
+  "no_topic_shares": 24279,
+  "hash_split_consistent": true
+}

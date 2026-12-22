@@ -48,7 +48,7 @@ def main():
             except (ValueError, UnicodeError) as error:
                 errors.append(f"Invalid JSON: {relative}: {error}")
 
-    registry = json.loads((ROOT / "data/registry.json").read_text())
+    registry = json.loads((ROOT / "data/registry.json").read_text(encoding="utf-8"))
     seen_ids = set()
     data_files = []
     for source in registry["sources"]:
@@ -63,7 +63,7 @@ def main():
         if source["platform"] != "Reddit" or not source["manifest"].startswith(expected_root):
             errors.append(f"Platform or source-directory mismatch: {source_id}")
         manifest_path = ROOT / source["manifest"]
-        manifest = json.loads(manifest_path.read_text())
+        manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
         for key in ["source_id", "source_role", "official_course_dataset", "platform"]:
             if manifest.get(key) != source[key]:
                 errors.append(f"Registry/manifest mismatch: {source_id}: {key}")
@@ -91,7 +91,7 @@ def main():
         path = ROOT / relative
         if path.suffix != ".md" or path.name in external_docs:
             continue
-        for url in re.findall(r"\]\(([^)\n]+)\)", path.read_text()):
+        for url in re.findall(r"\]\(([^)\n]+)\)", path.read_text(encoding="utf-8")):
             if url.startswith(("https:", "http:", "mailto:", "#")):
                 continue
             target = (path.parent / unquote(urlsplit(url).path)).resolve()

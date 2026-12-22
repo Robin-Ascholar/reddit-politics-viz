@@ -1,0 +1,89 @@
+{
+  "B_NULL": 200,
+  "trades_factor": 5,
+  "trades_per_null": 126410,
+  "row_degrees_preserved_assert": true,
+  "col_degrees_preserved_assert": true,
+  "observed_c_mean_all_pairs": 26.31225296442688,
+  "config_null_mean_all_pairs": 26.31225296442688,
+  "config_null_sd_median": 2.3133814359810416,
+  "supported_pairs": 96,
+  "config_enriched_supported": 49,
+  "signal_both_baselines_supported": 33,
+  "independence_enriched_but_not_config_enough": 0,
+  "config_enriched_but_lift_ci_not_above_1": 16,
+  "independence_below_supported": 43,
+  "raw_top10_lift_below_1": 5,
+  "note_two_baselines": "超几何期望=n_a*n_b/N 假设边际独立；curveball 保持每个账号的观测社区度数与社区规模，单社区账号不能同时出现在两社区，故配置零模型期望通常更低。两者都报告，不混为同一基线。",
+  "rank_correlations": [
+    {
+      "metric_a": "raw_c",
+      "metric_b": "jaccard",
+      "spearman_rho": 0.4960557637289904,
+      "kendall_tau": 0.34525192783865144,
+      "top10_overlap": 3,
+      "top10_jaccard": 0.17647058823529413,
+      "top10_a": "conservative--politics;democrats--politics;destiny--neoliberal;destiny--politics;destiny--samharris;destiny--thedavidpakmanshow;neoliberal--politics;news--politics;politics--thedavidpakmanshow;politics--worldnews",
+      "top10_b": "conservative--republican;democrats--politics;destiny--neoliberal;destiny--thedavidpakmanshow;hasan_piker--seculartalk;hasan_piker--themajorityreport;news--worldnews;seculartalk--themajorityreport;thedavidpakmanshow--vaushv;themajorityreport--vaushv"
+    },
+    {
+      "metric_a": "raw_c",
+      "metric_b": "lift",
+      "spearman_rho": -0.013805951680817868,
+      "kendall_tau": -0.007520725740977553,
+      "top10_overlap": 0,
+      "top10_jaccard": 0.0,
+      "top10_a": "conservative--politics;democrats--politics;destiny--neoliberal;destiny--politics;destiny--samharris;destiny--thedavidpakmanshow;neoliberal--politics;news--politics;politics--thedavidpakmanshow;politics--worldnews",
+      "top10_b": "benshapiro--jordanpeterson;conservative--republican;daverubin--joerogan;daverubin--themajorityreport;hasan_piker--seculartalk;hasan_piker--socialism;hasan_piker--themajorityreport;seculartalk--themajorityreport;seculartalk--vaushv;themajorityreport--vaushv"
+    },
+    {
+      "metric_a": "jaccard",
+      "metric_b": "lift",
+      "spearman_rho": 0.7516031999609143,
+      "kendall_tau": 0.5586138864600416,
+      "top10_overlap": 5,
+      "top10_jaccard": 0.3333333333333333,
+      "top10_a": "conservative--republican;democrats--politics;destiny--neoliberal;destiny--thedavidpakmanshow;hasan_piker--seculartalk;hasan_piker--themajorityreport;news--worldnews;seculartalk--themajorityreport;thedavidpakmanshow--vaushv;themajorityreport--vaushv",
+      "top10_b": "benshapiro--jordanpeterson;conservative--republican;daverubin--joerogan;daverubin--themajorityreport;hasan_piker--seculartalk;hasan_piker--socialism;hasan_piker--themajorityreport;seculartalk--themajorityreport;seculartalk--vaushv;themajorityreport--vaushv"
+    }
+  ],
+  "top10_jaccard_by_metric": {
+    "raw_c": [
+      "conservative--politics",
+      "democrats--politics",
+      "destiny--neoliberal",
+      "destiny--politics",
+      "destiny--samharris",
+      "destiny--thedavidpakmanshow",
+      "neoliberal--politics",
+      "news--politics",
+      "politics--thedavidpakmanshow",
+      "politics--worldnews"
+    ],
+    "jaccard": [
+      "conservative--republican",
+      "democrats--politics",
+      "destiny--neoliberal",
+      "destiny--thedavidpakmanshow",
+      "hasan_piker--seculartalk",
+      "hasan_piker--themajorityreport",
+      "news--worldnews",
+      "seculartalk--themajorityreport",
+      "thedavidpakmanshow--vaushv",
+      "themajorityreport--vaushv"
+    ],
+    "lift": [
+      "benshapiro--jordanpeterson",
+      "conservative--republican",
+      "daverubin--joerogan",
+      "daverubin--themajorityreport",
+      "hasan_piker--seculartalk",
+      "hasan_piker--socialism",
+      "hasan_piker--themajorityreport",
+      "seculartalk--themajorityreport",
+      "seculartalk--vaushv",
+      "themajorityreport--vaushv"
+    ]
+  },
+  "networkx_version": "3.6.1"
+}

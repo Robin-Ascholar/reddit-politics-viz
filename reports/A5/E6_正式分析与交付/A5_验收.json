@@ -1,0 +1,343 @@
+{
+  "analysis_version": "A5-v1.0",
+  "verified_utc": "2026-12-21T14:02:27.516131+00:00",
+  "passed": true,
+  "checks_total": 64,
+  "checks_passed": 64,
+  "failed": [],
+  "checks": [
+    {
+      "check": "raw_exists_and_sha256",
+      "passed": true,
+      "detail": "D:\\大三上课程\\可视语言与信息可视化\\reddit-politics-viz\\data\\supplementary\\binghamton_2024_election\\raw\\train-00000-of-00001.parquet"
+    },
+    {
+      "check": "e0_unique_message_count",
+      "passed": true,
+      "detail": "421310"
+    },
+    {
+      "check": "e0_message_key_unique",
+      "passed": true,
+      "detail": "421310"
+    },
+    {
+      "check": "e0_valid_author_messages",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "e0_invalid_author_messages",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "e0_removed_unique",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "e0_posts_proxy_count",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "e0_author_count",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "e0_time_range",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "e0_valid_authors_seen_all_communities_le_23",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "e0_no_duplicate_keys",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "main_shape",
+      "passed": true,
+      "detail": "(19831, 23)"
+    },
+    {
+      "check": "main_accounts_unique",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "main_no_zero_rows",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "main_counts_nonnegative_integers",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "main_community_sizes",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "main_bridge_count",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "main_no_confirmed_bots",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "main_account_table_matches",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "main_account_scores_match_wide",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "expH_recomputed",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "expH_ci_brackets_point",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "single_community_expH_one",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "bridge_table_count",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "long_table_edges",
+      "passed": true,
+      "detail": "25282"
+    },
+    {
+      "check": "long_table_row_sums_match",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "pairs_count",
+      "passed": true,
+      "detail": "253"
+    },
+    {
+      "check": "pairs_unique_unordered",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "pairs_all_canonical",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "pairs_c_n_recomputed",
+      "passed": true,
+      "detail": "(0, 0, 0)"
+    },
+    {
+      "check": "pair_support_rule",
+      "passed": true,
+      "detail": "96"
+    },
+    {
+      "check": "pair_jaccard_ci_brackets_point",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "tier_counts",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "low_support_status",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "tier_A_requires_both",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "tier_B_only_config",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "q_BH_config_recomputed",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "p_hypergeom_recomputed",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "raw_top10_lift_below1",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "config_null_file",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "config_null_degree_sum_constant",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "evidence_n_110",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "evidence_12_accounts_19_communities",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "evidence_ids_unique",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "evidence_theme_counts",
+      "passed": true,
+      "detail": "{'E': 31, 'P': 28, 'O': 19, 'I': 17, 'M': 15}"
+    },
+    {
+      "check": "evidence_substantive_count",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "evidence_excerpts_present",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "evidence_frame_is_top12_expH_lower",
+      "passed": true,
+      "detail": "[]"
+    },
+    {
+      "check": "evidence_ai_disclosed",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "evidence_belongs_to_main_participation",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "e5_scenarios",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "e5_r1_inflation",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "e5_time_instability_recorded",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "e5_no_unrun_claims",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "figures_exist_nonempty",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "v5_contract_boundaries",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "v5_forbids_directed_arrows",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "v5_nodes_file_is_community_metrics",
+      "passed": true,
+      "detail": "A5_社区网络指标.csv"
+    },
+    {
+      "check": "v5_node_id_field_unique_nonmissing",
+      "passed": true,
+      "detail": "community"
+    },
+    {
+      "check": "v5_nodes_cover_all_edge_endpoints",
+      "passed": true,
+      "detail": "[]"
+    },
+    {
+      "check": "v5_nodes_equal_all_pair_endpoints",
+      "passed": true,
+      "detail": "[]"
+    },
+    {
+      "check": "metadata_counts",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "report_exists",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "no_direct_reply_claim_in_formal_pair",
+      "passed": true,
+      "detail": ""
+    }
+  ],
+  "key_numbers": {
+    "unique_messages": 421310,
+    "valid_message_authors": 96467,
+    "active_accounts": 19831,
+    "bridges": 4458,
+    "supported_pairs": 96,
+    "tier_A": 33,
+    "tier_B": 16,
+    "tier_C": 47,
+    "evidence_messages": 110,
+    "evidence_accounts": 12,
+    "evidence_communities": 19
+  }
+}

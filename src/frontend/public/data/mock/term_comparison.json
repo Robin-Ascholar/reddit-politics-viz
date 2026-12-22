@@ -1,0 +1,530 @@
+[
+  {
+    "term": "climate",
+    "zScore": 4.82,
+    "logOdds": 0.63,
+    "preferredGroup": "liberal",
+    "liberal": {
+      "rawCount": 320,
+      "tokenTotal": 1200000,
+      "per10k": 2.67,
+      "docFreq": 180,
+      "docTotal": 3000,
+      "docRate": 0.06
+    },
+    "conservative": {
+      "rawCount": 150,
+      "tokenTotal": 1100000,
+      "per10k": 1.36,
+      "docFreq": 90,
+      "docTotal": 3000,
+      "docRate": 0.03
+    }
+  },
+  {
+    "term": "abortion",
+    "zScore": 4.35,
+    "logOdds": 0.57,
+    "preferredGroup": "liberal",
+    "liberal": {
+      "rawCount": 295,
+      "tokenTotal": 1200000,
+      "per10k": 2.46,
+      "docFreq": 165,
+      "docTotal": 3000,
+      "docRate": 0.055
+    },
+    "conservative": {
+      "rawCount": 130,
+      "tokenTotal": 1100000,
+      "per10k": 1.18,
+      "docFreq": 80,
+      "docTotal": 3000,
+      "docRate": 0.0267
+    }
+  },
+  {
+    "term": "renewable",
+    "zScore": 3.78,
+    "logOdds": 0.49,
+    "preferredGroup": "liberal",
+    "liberal": {
+      "rawCount": 255,
+      "tokenTotal": 1200000,
+      "per10k": 2.12,
+      "docFreq": 140,
+      "docTotal": 3000,
+      "docRate": 0.0467
+    },
+    "conservative": {
+      "rawCount": 110,
+      "tokenTotal": 1100000,
+      "per10k": 1.0,
+      "docFreq": 68,
+      "docTotal": 3000,
+      "docRate": 0.0227
+    }
+  },
+  {
+    "term": "healthcare",
+    "zScore": 3.42,
+    "logOdds": 0.44,
+    "preferredGroup": "liberal",
+    "liberal": {
+      "rawCount": 380,
+      "tokenTotal": 1200000,
+      "per10k": 3.17,
+      "docFreq": 210,
+      "docTotal": 3000,
+      "docRate": 0.07
+    },
+    "conservative": {
+      "rawCount": 240,
+      "tokenTotal": 1100000,
+      "per10k": 2.18,
+      "docFreq": 150,
+      "docTotal": 3000,
+      "docRate": 0.05
+    }
+  },
+  {
+    "term": "equality",
+    "zScore": 3.21,
+    "logOdds": 0.41,
+    "preferredGroup": "liberal",
+    "liberal": {
+      "rawCount": 210,
+      "tokenTotal": 1200000,
+      "per10k": 1.75,
+      "docFreq": 125,
+      "docTotal": 3000,
+      "docRate": 0.0417
+    },
+    "conservative": {
+      "rawCount": 95,
+      "tokenTotal": 1100000,
+      "per10k": 0.86,
+      "docFreq": 60,
+      "docTotal": 3000,
+      "docRate": 0.02
+    }
+  },
+  {
+    "term": "immigration",
+    "zScore": 3.05,
+    "logOdds": 0.38,
+    "preferredGroup": "liberal",
+    "liberal": {
+      "rawCount": 300,
+      "tokenTotal": 1200000,
+      "per10k": 2.5,
+      "docFreq": 170,
+      "docTotal": 3000,
+      "docRate": 0.0567
+    },
+    "conservative": {
+      "rawCount": 200,
+      "tokenTotal": 1100000,
+      "per10k": 1.82,
+      "docFreq": 130,
+      "docTotal": 3000,
+      "docRate": 0.0433
+    }
+  },
+  {
+    "term": "education",
+    "zScore": 2.78,
+    "logOdds": 0.35,
+    "preferredGroup": "liberal",
+    "liberal": {
+      "rawCount": 340,
+      "tokenTotal": 1200000,
+      "per10k": 2.83,
+      "docFreq": 190,
+      "docTotal": 3000,
+      "docRate": 0.0633
+    },
+    "conservative": {
+      "rawCount": 260,
+      "tokenTotal": 1100000,
+      "per10k": 2.36,
+      "docFreq": 165,
+      "docTotal": 3000,
+      "docRate": 0.055
+    }
+  },
+  {
+    "term": "welfare",
+    "zScore": 2.45,
+    "logOdds": 0.3,
+    "preferredGroup": "liberal",
+    "liberal": {
+      "rawCount": 180,
+      "tokenTotal": 1200000,
+      "per10k": 1.5,
+      "docFreq": 105,
+      "docTotal": 3000,
+      "docRate": 0.035
+    },
+    "conservative": {
+      "rawCount": 115,
+      "tokenTotal": 1100000,
+      "per10k": 1.05,
+      "docFreq": 75,
+      "docTotal": 3000,
+      "docRate": 0.025
+    }
+  },
+  {
+    "term": "diversity",
+    "zScore": 2.18,
+    "logOdds": 0.26,
+    "preferredGroup": "liberal",
+    "liberal": {
+      "rawCount": 160,
+      "tokenTotal": 1200000,
+      "per10k": 1.33,
+      "docFreq": 95,
+      "docTotal": 3000,
+      "docRate": 0.0317
+    },
+    "conservative": {
+      "rawCount": 100,
+      "tokenTotal": 1100000,
+      "per10k": 0.91,
+      "docFreq": 66,
+      "docTotal": 3000,
+      "docRate": 0.022
+    }
+  },
+  {
+    "term": "science",
+    "zScore": 2.05,
+    "logOdds": 0.22,
+    "preferredGroup": "liberal",
+    "liberal": {
+      "rawCount": 270,
+      "tokenTotal": 1200000,
+      "per10k": 2.25,
+      "docFreq": 155,
+      "docTotal": 3000,
+      "docRate": 0.0517
+    },
+    "conservative": {
+      "rawCount": 215,
+      "tokenTotal": 1100000,
+      "per10k": 1.95,
+      "docFreq": 135,
+      "docTotal": 3000,
+      "docRate": 0.045
+    }
+  },
+  {
+    "term": "economy",
+    "zScore": 1.42,
+    "logOdds": 0.15,
+    "preferredGroup": "neutral",
+    "liberal": {
+      "rawCount": 420,
+      "tokenTotal": 1200000,
+      "per10k": 3.5,
+      "docFreq": 230,
+      "docTotal": 3000,
+      "docRate": 0.0767
+    },
+    "conservative": {
+      "rawCount": 390,
+      "tokenTotal": 1100000,
+      "per10k": 3.55,
+      "docFreq": 220,
+      "docTotal": 3000,
+      "docRate": 0.0733
+    }
+  },
+  {
+    "term": "jobs",
+    "zScore": 1.15,
+    "logOdds": 0.12,
+    "preferredGroup": "neutral",
+    "liberal": {
+      "rawCount": 360,
+      "tokenTotal": 1200000,
+      "per10k": 3.0,
+      "docFreq": 200,
+      "docTotal": 3000,
+      "docRate": 0.0667
+    },
+    "conservative": {
+      "rawCount": 335,
+      "tokenTotal": 1100000,
+      "per10k": 3.05,
+      "docFreq": 190,
+      "docTotal": 3000,
+      "docRate": 0.0633
+    }
+  },
+  {
+    "term": "future",
+    "zScore": 0.78,
+    "logOdds": 0.08,
+    "preferredGroup": "neutral",
+    "liberal": {
+      "rawCount": 250,
+      "tokenTotal": 1200000,
+      "per10k": 2.08,
+      "docFreq": 145,
+      "docTotal": 3000,
+      "docRate": 0.0483
+    },
+    "conservative": {
+      "rawCount": 235,
+      "tokenTotal": 1100000,
+      "per10k": 2.14,
+      "docFreq": 140,
+      "docTotal": 3000,
+      "docRate": 0.0467
+    }
+  },
+  {
+    "term": "community",
+    "zScore": 0.45,
+    "logOdds": 0.05,
+    "preferredGroup": "neutral",
+    "liberal": {
+      "rawCount": 220,
+      "tokenTotal": 1200000,
+      "per10k": 1.83,
+      "docFreq": 130,
+      "docTotal": 3000,
+      "docRate": 0.0433
+    },
+    "conservative": {
+      "rawCount": 210,
+      "tokenTotal": 1100000,
+      "per10k": 1.91,
+      "docFreq": 125,
+      "docTotal": 3000,
+      "docRate": 0.0417
+    }
+  },
+  {
+    "term": "family",
+    "zScore": -0.38,
+    "logOdds": -0.04,
+    "preferredGroup": "neutral",
+    "liberal": {
+      "rawCount": 310,
+      "tokenTotal": 1200000,
+      "per10k": 2.58,
+      "docFreq": 175,
+      "docTotal": 3000,
+      "docRate": 0.0583
+    },
+    "conservative": {
+      "rawCount": 325,
+      "tokenTotal": 1100000,
+      "per10k": 2.95,
+      "docFreq": 182,
+      "docTotal": 3000,
+      "docRate": 0.0607
+    }
+  },
+  {
+    "term": "country",
+    "zScore": -0.82,
+    "logOdds": -0.09,
+    "preferredGroup": "neutral",
+    "liberal": {
+      "rawCount": 280,
+      "tokenTotal": 1200000,
+      "per10k": 2.33,
+      "docFreq": 160,
+      "docTotal": 3000,
+      "docRate": 0.0533
+    },
+    "conservative": {
+      "rawCount": 305,
+      "tokenTotal": 1100000,
+      "per10k": 2.77,
+      "docFreq": 175,
+      "docTotal": 3000,
+      "docRate": 0.0583
+    }
+  },
+  {
+    "term": "police",
+    "zScore": -2.12,
+    "logOdds": -0.24,
+    "preferredGroup": "conservative",
+    "liberal": {
+      "rawCount": 200,
+      "tokenTotal": 1200000,
+      "per10k": 1.67,
+      "docFreq": 120,
+      "docTotal": 3000,
+      "docRate": 0.04
+    },
+    "conservative": {
+      "rawCount": 260,
+      "tokenTotal": 1100000,
+      "per10k": 2.36,
+      "docFreq": 150,
+      "docTotal": 3000,
+      "docRate": 0.05
+    }
+  },
+  {
+    "term": "veterans",
+    "zScore": -2.48,
+    "logOdds": -0.31,
+    "preferredGroup": "conservative",
+    "liberal": {
+      "rawCount": 140,
+      "tokenTotal": 1200000,
+      "per10k": 1.17,
+      "docFreq": 85,
+      "docTotal": 3000,
+      "docRate": 0.0283
+    },
+    "conservative": {
+      "rawCount": 205,
+      "tokenTotal": 1100000,
+      "per10k": 1.86,
+      "docFreq": 120,
+      "docTotal": 3000,
+      "docRate": 0.04
+    }
+  },
+  {
+    "term": "deficit",
+    "zScore": -2.72,
+    "logOdds": -0.34,
+    "preferredGroup": "conservative",
+    "liberal": {
+      "rawCount": 175,
+      "tokenTotal": 1200000,
+      "per10k": 1.46,
+      "docFreq": 100,
+      "docTotal": 3000,
+      "docRate": 0.0333
+    },
+    "conservative": {
+      "rawCount": 255,
+      "tokenTotal": 1100000,
+      "per10k": 2.32,
+      "docFreq": 148,
+      "docTotal": 3000,
+      "docRate": 0.0493
+    }
+  },
+  {
+    "term": "traditional",
+    "zScore": -2.95,
+    "logOdds": -0.37,
+    "preferredGroup": "conservative",
+    "liberal": {
+      "rawCount": 120,
+      "tokenTotal": 1200000,
+      "per10k": 1.0,
+      "docFreq": 72,
+      "docTotal": 3000,
+      "docRate": 0.024
+    },
+    "conservative": {
+      "rawCount": 195,
+      "tokenTotal": 1100000,
+      "per10k": 1.77,
+      "docFreq": 115,
+      "docTotal": 3000,
+      "docRate": 0.0383
+    }
+  },
+  {
+    "term": "gun",
+    "zScore": -3.48,
+    "logOdds": -0.45,
+    "preferredGroup": "conservative",
+    "liberal": {
+      "rawCount": 180,
+      "tokenTotal": 1200000,
+      "per10k": 1.5,
+      "docFreq": 105,
+      "docTotal": 3000,
+      "docRate": 0.035
+    },
+    "conservative": {
+      "rawCount": 300,
+      "tokenTotal": 1100000,
+      "per10k": 2.73,
+      "docFreq": 170,
+      "docTotal": 3000,
+      "docRate": 0.0567
+    }
+  },
+  {
+    "term": "military",
+    "zScore": -3.75,
+    "logOdds": -0.49,
+    "preferredGroup": "conservative",
+    "liberal": {
+      "rawCount": 160,
+      "tokenTotal": 1200000,
+      "per10k": 1.33,
+      "docFreq": 92,
+      "docTotal": 3000,
+      "docRate": 0.0307
+    },
+    "conservative": {
+      "rawCount": 290,
+      "tokenTotal": 1100000,
+      "per10k": 2.64,
+      "docFreq": 165,
+      "docTotal": 3000,
+      "docRate": 0.055
+    }
+  },
+  {
+    "term": "religion",
+    "zScore": -4.12,
+    "logOdds": -0.54,
+    "preferredGroup": "conservative",
+    "liberal": {
+      "rawCount": 130,
+      "tokenTotal": 1200000,
+      "per10k": 1.08,
+      "docFreq": 78,
+      "docTotal": 3000,
+      "docRate": 0.026
+    },
+    "conservative": {
+      "rawCount": 280,
+      "tokenTotal": 1100000,
+      "per10k": 2.55,
+      "docFreq": 160,
+      "docTotal": 3000,
+      "docRate": 0.0533
+    }
+  },
+  {
+    "term": "freedom",
+    "zScore": -4.55,
+    "logOdds": -0.6,
+    "preferredGroup": "conservative",
+    "liberal": {
+      "rawCount": 240,
+      "tokenTotal": 1200000,
+      "per10k": 2.0,
+      "docFreq": 138,
+      "docTotal": 3000,
+      "docRate": 0.046
+    },
+    "conservative": {
+      "rawCount": 420,
+      "tokenTotal": 1100000,
+      "per10k": 3.82,
+      "docFreq": 235,
+      "docTotal": 3000,
+      "docRate": 0.0783
+    }
+  }
+]

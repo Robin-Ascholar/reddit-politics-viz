@@ -1,0 +1,13 @@
+{
+  "scope": "overall_dev_dedup_primary",
+  "vocab": 75220,
+  "eligible_primary": 21442,
+  "C_bodies": 198642.0,
+  "L_bodies": 21471.0,
+  "C_tokens": 162544217.0,
+  "L_tokens": 21752072.0,
+  "prior_fraction": 0.005,
+  "prior_pseudo_tokens": 921481.4450000001,
+  "M2_abs_delta_median": 0.2254173601330578,
+  "M2_max_abs_delta": 3.5119126652091364
+}

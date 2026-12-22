@@ -1,0 +1,17 @@
+{
+  "scope": "R3_source_balanced_common_sources",
+  "B": 500,
+  "seed": 20261224,
+  "common_sources": 96,
+  "C_bodies": 88060,
+  "L_bodies": 15146,
+  "C_weight_sum": 88059.99999999999,
+  "L_weight_sum": 15146.0,
+  "C_kish_effective": 20181.543094482677,
+  "L_kish_effective": 2020.8459217600214,
+  "eligible_tested": 16871,
+  "wlo_main_C": 999,
+  "wlo_main_L": 479,
+  "seconds": 36.4,
+  "note": "Sensitivity estimand: common sources only, both groups reweighted to averaged source distribution. Bootstrap resamples body fingerprints carrying fixed standardization weights. Not a causal adjustment."
+}

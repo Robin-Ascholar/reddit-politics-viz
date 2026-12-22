@@ -43,6 +43,23 @@ const V4_CONFIG = {
 const SENTIMENTS: SentimentLabel[] = ['positive', 'neutral', 'negative'];
 const GROUPS = ['liberal', 'conservative'] as const;
 
+/**
+ * 按净分绝对值计算对称坐标轴边界（保留零点）：取最大绝对值并留余量，
+ * 向上取整到 1/2/5×10^n 的美观刻度；无有效数据回退 100，全为 0 返回 1。
+ */
+function symmetricBound(values: Array<number | null>): number {
+  const valid = values.filter((v): v is number => v !== null);
+  if (valid.length === 0) return 100;
+  const maxAbs = Math.max(...valid.map((v) => Math.abs(v)), 0);
+  if (maxAbs === 0) return 1;
+  const raw = maxAbs * 1.5;
+  const exp = Math.floor(Math.log10(raw));
+  const base = 10 ** exp;
+  const norm = raw / base;
+  const nice = norm <= 1 ? 1 : norm <= 2 ? 2 : norm <= 5 ? 5 : 10;
+  return nice * base;
+}
+
 export default function SentimentChart() {
   const { filters, setFilters } = useFilterStore();
 
@@ -156,9 +173,11 @@ export default function SentimentChart() {
     };
   }, [stats, filters.group, filters.sentiment, anySelected]);
 
-  // 净情感得分对比（双向条形，0 居中，单位百分点）
-  const diffChartOption = useMemo<EChartsOption>(
-    () => ({
+  // 净情感得分对比（双向条形，0 居中，单位百分点；坐标轴随数据动态对称）
+  const diffChartOption = useMemo<EChartsOption>(() => {
+    const netValues = GROUPS.map((g) => diff.netScore[g]);
+    const bound = symmetricBound(netValues);
+    return {
       title: {
         text: '净情感得分对比（正面占比 − 负面占比，单位百分点）',
         left: 'center',
@@ -173,7 +192,7 @@ export default function SentimentChart() {
           )} 百分点`;
         },
       },
-      xAxis: { type: 'value', min: -100, max: 100 },
+      xAxis: { type: 'value', min: -bound, max: bound },
       yAxis: {
         type: 'category',
         data: GROUPS.map((g) => V4_CONFIG.groupLabel[g]),
@@ -204,9 +223,8 @@ export default function SentimentChart() {
           }),
         },
       ],
-    }),
-    [diff],
-  );
+    };
+  }, [diff]);
 
   // 差值格式化：null 显示 —，正数补 +，统一一位小数
   const formatGap = (v: number | null) =>

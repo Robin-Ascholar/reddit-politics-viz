@@ -1,0 +1,3146 @@
+<!doctype html><meta charset=utf-8><title>E1 文本特征选择</title><style>body{max-width:1250px;margin:40px auto;padding:0 20px;color:#173449;font:16px/1.7 'Microsoft YaHei',sans-serif}table{border-collapse:collapse;width:100%;font-size:14px}th,td{padding:7px;text-align:left;border:0;border-bottom:1px solid #dae7ea}th{background:#145665;color:white}tr:nth-child(even){background:#f0f6f7}summary{cursor:pointer;font-weight:bold;padding:12px 0}details{border-bottom:1px solid #cbdde1}pre{font:inherit;white-space:pre-wrap}section{overflow:auto}@media print{body{font-size:11pt}table{font-size:8pt}tr{break-inside:avoid}details{display:none}} </style><h1>E1 · 文本特征选择实验</h1><p>主题发现研究 · Reddit Liberal 与 Conservative 社区</p>
+<h2>选型结论与证据</h2><pre>E1 推荐方案
+先清理重复网页片段，再采用 F3 + S2。以 2011–2021 年双社区均衡抽取的 4400 篇文章筛选，训练 3080 篇、验证和测试各 660 篇。固定 20 个主题。每轮 S1 是最佳 F 组复跑。
+
+为什么清理
+原始 F4 的一致性达 0.5435，但主题 2、3、4、9、10、19 指向 Mother Jones、Gateway Pundit、Nexstar、MRC、Right Wing Watch、Daily Caller，另有浏览器提示和登录框。清理后 F4 的对应来源主题为 0。下表来源数按关键词中可识别的媒体或组织品牌复核，属于保守估计。自动词表漏判，原始 CSV 中的 media 仅供排查。
+
+clean.py 删除在至少 4 篇训练文章重复的连续 8 个空白分词所覆盖的片段。可能误删重复引语。清理前后评分参考文本不同，不能按分数高低直接选轮次。
+
+为什么选 F3 + S2
+清理后 F3 保留单词与双词组合，至少 5 篇训练文章出现，能分出疫情、气候变化、移民边境等。提高到 50 篇时，疫情和移民未再独立成类。S2 在英语停用词外过滤新闻模板词，广告提示主题消失，学校教育单独出现。S3 再删媒体词后疫情未独立成类。S4 进一步删除人名，出现同性婚姻议题，但失去直接识别候选人的线索。上述变化只描述本次排名，不能证明议题从语料消失。S2 仍有口语杂项和人物主题。
+
+测试集 659/660 篇有有效权重。覆盖率不等于分类准确率。下界和上界为文档重抽的 95% 百分位区间，稀有词对在重抽中容易零共现，导致区间偏低，甚至不包含原估计，不能据此断言微小差异显著。多样性指前十词去重比例。停用词 1–4 对应 S1–S4。原始组与 clean 组分别展示，test 只评估 clean/S2。
+</pre><h2>推荐配置的独立测试</h2>
+<p>测试集 NPMI 为 <b>0.2912</b>，主题多样性为 <b>95.5%</b>，有效覆盖率为 <b>99.85%</b>。验证集上 S2 的 NPMI 为 0.3053，S4 为 0.3106。选择 S2 是为了保留候选人身份，便于后续追踪具体政治事件。</p>
+<h2>推荐模型识别出的主题</h2><p>中文名称依据关键词概括。主题 1 以口语表达为主，主题 17 主要体现人物身份，后续需要抽查原文。</p><table border="1" class="dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th>编号</th>
+      <th>中文解读</th>
+      <th>一致性</th>
+      <th>模型前十词</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>1</td>
+      <td>口语表达</td>
+      <td>0.1903</td>
+      <td>know | don | just | think | like | ve | really | people | want | going</td>
+    </tr>
+    <tr>
+      <td>2</td>
+      <td>税收与收入</td>
+      <td>0.2881</td>
+      <td>tax | income | taxes | economy | percent | rate | cuts | economic | jobs | growth</td>
+    </tr>
+    <tr>
+      <td>3</td>
+      <td>民调与选民</td>
+      <td>0.2586</td>
+      <td>percent | voters | poll | romney | republican | election | polls | vote | party | republicans</td>
+    </tr>
+    <tr>
+      <td>4</td>
+      <td>联邦调查</td>
+      <td>0.3517</td>
+      <td>investigation | fbi | mueller | russian | russia | trump | comey | counsel | attorney | intelligence</td>
+    </tr>
+    <tr>
+      <td>5</td>
+      <td>最高法院与司法</td>
+      <td>0.2899</td>
+      <td>court | supreme court | supreme | judge | justice | law | ruling | state | federal | case</td>
+    </tr>
+    <tr>
+      <td>6</td>
+      <td>战争与国际局势</td>
+      <td>0.1692</td>
+      <td>war | world | political | history | power | government | society | free | party | america</td>
+    </tr>
+    <tr>
+      <td>7</td>
+      <td>军事与伊朗</td>
+      <td>0.2711</td>
+      <td>military | iran | obama | syria | war | foreign | nuclear | security | iraq | administration</td>
+    </tr>
+    <tr>
+      <td>8</td>
+      <td>国会与两党</td>
+      <td>0.2607</td>
+      <td>senate | republicans | house | republican | democrats | gop | mcconnell | sen | leader | senators</td>
+    </tr>
+    <tr>
+      <td>9</td>
+      <td>新冠疫情</td>
+      <td>0.4594</td>
+      <td>covid | covid 19 | coronavirus | 19 | pandemic | virus | fauci | health | disease | vaccine</td>
+    </tr>
+    <tr>
+      <td>10</td>
+      <td>医疗保险</td>
+      <td>0.5001</td>
+      <td>health | insurance | care | obamacare | health care | health insurance | coverage | affordable | care act | affordable care</td>
+    </tr>
+    <tr>
+      <td>11</td>
+      <td>企业与商业</td>
+      <td>0.1176</td>
+      <td>company | million | money | companies | organization | information | donors | website | group | 000</td>
+    </tr>
+    <tr>
+      <td>12</td>
+      <td>民主党候选人竞选</td>
+      <td>0.4208</td>
+      <td>clinton | sanders | hillary | hillary clinton | bernie | democratic | bernie sanders | campaign | presidential | candidate</td>
+    </tr>
+    <tr>
+      <td>13</td>
+      <td>堕胎与女性权益</td>
+      <td>0.1812</td>
+      <td>abortion | women | marriage | gay | abortions | sex | religious | parenthood | planned parenthood | woman</td>
+    </tr>
+    <tr>
+      <td>14</td>
+      <td>种族议题</td>
+      <td>0.3106</td>
+      <td>black | white | racist | racial | racism | african | black people | white people | race | people</td>
+    </tr>
+    <tr>
+      <td>15</td>
+      <td>气候变化</td>
+      <td>0.4162</td>
+      <td>climate | climate change | warming | change | energy | global | emissions | global warming | carbon | gas</td>
+    </tr>
+    <tr>
+      <td>16</td>
+      <td>移民与边境</td>
+      <td>0.2446</td>
+      <td>immigration | border | immigrants | ice | illegal | immigrant | enforcement | deportation | customs | amnesty</td>
+    </tr>
+    <tr>
+      <td>17</td>
+      <td>特朗普与拜登</td>
+      <td>0.3426</td>
+      <td>trump | biden | president | donald | donald trump | president trump | joe | joe biden | president donald | white house</td>
+    </tr>
+    <tr>
+      <td>18</td>
+      <td>警察与执法</td>
+      <td>0.2720</td>
+      <td>police | officers | officer | arrested | city | county | law enforcement | protesters | enforcement | man</td>
+    </tr>
+    <tr>
+      <td>19</td>
+      <td>枪支管控</td>
+      <td>0.4898</td>
+      <td>gun | guns | gun control | second amendment | shooting | firearms | control | nra | amendment | rifle</td>
+    </tr>
+    <tr>
+      <td>20</td>
+      <td>学校与教育</td>
+      <td>0.2716</td>
+      <td>students | school | student | schools | university | campus | teachers | education | high school | parents</td>
+    </tr>
+  </tbody>
+</table><h2>实验分组与读表说明</h2>
+<p>每轮先比较 F1–F6，再固定验证集一致性最高的特征配置，依次比较 S1 英语通用停用词、S2 在 S1 基础上删除新闻模板词、S3 再删媒体词、S4 再删高频政治人物姓名。原始轮选中 F4，清理轮选中 F3。共拟合 20 次。最大词组长度 2 表示同时保留单词和双词组合。来源复核列为品牌主导主题数。</p>
+<h2>各组指标</h2><section><table border="1" class="dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th>组别</th>
+      <th>最大词组长度</th>
+      <th>最少篇数</th>
+      <th>停用词级别</th>
+      <th>词表大小</th>
+      <th>一致性</th>
+      <th>下界</th>
+      <th>上界</th>
+      <th>多样性</th>
+      <th>覆盖率</th>
+      <th>来源复核</th>
+      <th>拟合秒</th>
+      <th>峰值MiB</th>
+      <th>迭代数</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>F1</td>
+      <td>1</td>
+      <td>10</td>
+      <td>1</td>
+      <td>11831</td>
+      <td>0.3399</td>
+      <td>0.1887</td>
+      <td>0.3490</td>
+      <td>0.980</td>
+      <td>1.0000</td>
+      <td>6</td>
+      <td>4.9759</td>
+      <td>231.1094</td>
+      <td>35</td>
+    </tr>
+    <tr>
+      <td>F2</td>
+      <td>1</td>
+      <td>20</td>
+      <td>1</td>
+      <td>7483</td>
+      <td>0.3172</td>
+      <td>0.2394</td>
+      <td>0.3290</td>
+      <td>0.970</td>
+      <td>1.0000</td>
+      <td>5</td>
+      <td>5.4610</td>
+      <td>226.8281</td>
+      <td>72</td>
+    </tr>
+    <tr>
+      <td>F3</td>
+      <td>2</td>
+      <td>5</td>
+      <td>1</td>
+      <td>39236</td>
+      <td>0.4787</td>
+      <td>0.2759</td>
+      <td>0.4840</td>
+      <td>0.995</td>
+      <td>1.0000</td>
+      <td>8</td>
+      <td>19.4053</td>
+      <td>484.9258</td>
+      <td>52</td>
+    </tr>
+    <tr>
+      <td>F4</td>
+      <td>2</td>
+      <td>10</td>
+      <td>1</td>
+      <td>19310</td>
+      <td>0.5435</td>
+      <td>0.3400</td>
+      <td>0.5489</td>
+      <td>0.995</td>
+      <td>1.0000</td>
+      <td>6</td>
+      <td>19.3895</td>
+      <td>486.1211</td>
+      <td>62</td>
+    </tr>
+    <tr>
+      <td>F5</td>
+      <td>2</td>
+      <td>20</td>
+      <td>1</td>
+      <td>9826</td>
+      <td>0.5116</td>
+      <td>0.3827</td>
+      <td>0.5192</td>
+      <td>0.995</td>
+      <td>1.0000</td>
+      <td>6</td>
+      <td>26.4050</td>
+      <td>485.5000</td>
+      <td>185</td>
+    </tr>
+    <tr>
+      <td>F6</td>
+      <td>2</td>
+      <td>50</td>
+      <td>1</td>
+      <td>4401</td>
+      <td>0.4258</td>
+      <td>0.3639</td>
+      <td>0.4330</td>
+      <td>0.970</td>
+      <td>1.0000</td>
+      <td>6</td>
+      <td>22.0179</td>
+      <td>484.9258</td>
+      <td>42</td>
+    </tr>
+    <tr>
+      <td>S1</td>
+      <td>2</td>
+      <td>10</td>
+      <td>1</td>
+      <td>19310</td>
+      <td>0.5435</td>
+      <td>0.3400</td>
+      <td>0.5489</td>
+      <td>0.995</td>
+      <td>1.0000</td>
+      <td>6</td>
+      <td>36.5414</td>
+      <td>485.7344</td>
+      <td>62</td>
+    </tr>
+    <tr>
+      <td>S2</td>
+      <td>2</td>
+      <td>10</td>
+      <td>2</td>
+      <td>18771</td>
+      <td>0.4795</td>
+      <td>0.2845</td>
+      <td>0.4854</td>
+      <td>1.000</td>
+      <td>1.0000</td>
+      <td>7</td>
+      <td>14.9136</td>
+      <td>482.3867</td>
+      <td>53</td>
+    </tr>
+    <tr>
+      <td>S3</td>
+      <td>2</td>
+      <td>10</td>
+      <td>3</td>
+      <td>18673</td>
+      <td>0.5445</td>
+      <td>0.3487</td>
+      <td>0.5505</td>
+      <td>1.000</td>
+      <td>1.0000</td>
+      <td>6</td>
+      <td>18.6218</td>
+      <td>481.5039</td>
+      <td>107</td>
+    </tr>
+    <tr>
+      <td>S4</td>
+      <td>2</td>
+      <td>10</td>
+      <td>4</td>
+      <td>18407</td>
+      <td>0.5434</td>
+      <td>0.3476</td>
+      <td>0.5492</td>
+      <td>1.000</td>
+      <td>1.0000</td>
+      <td>6</td>
+      <td>12.0871</td>
+      <td>480.0508</td>
+      <td>38</td>
+    </tr>
+    <tr>
+      <td>clean/F1</td>
+      <td>1</td>
+      <td>10</td>
+      <td>1</td>
+      <td>11390</td>
+      <td>0.2500</td>
+      <td>0.2111</td>
+      <td>0.2538</td>
+      <td>0.940</td>
+      <td>0.9924</td>
+      <td>0</td>
+      <td>9.1455</td>
+      <td>225.1602</td>
+      <td>63</td>
+    </tr>
+    <tr>
+      <td>clean/F2</td>
+      <td>1</td>
+      <td>20</td>
+      <td>1</td>
+      <td>7178</td>
+      <td>0.2432</td>
+      <td>0.2051</td>
+      <td>0.2453</td>
+      <td>0.935</td>
+      <td>0.9924</td>
+      <td>0</td>
+      <td>22.3980</td>
+      <td>223.8359</td>
+      <td>157</td>
+    </tr>
+    <tr>
+      <td>clean/F3</td>
+      <td>2</td>
+      <td>5</td>
+      <td>1</td>
+      <td>34265</td>
+      <td>0.2933</td>
+      <td>0.2471</td>
+      <td>0.2991</td>
+      <td>0.960</td>
+      <td>0.9924</td>
+      <td>0</td>
+      <td>23.5346</td>
+      <td>478.1445</td>
+      <td>55</td>
+    </tr>
+    <tr>
+      <td>clean/F4</td>
+      <td>2</td>
+      <td>10</td>
+      <td>1</td>
+      <td>16150</td>
+      <td>0.2855</td>
+      <td>0.2385</td>
+      <td>0.2890</td>
+      <td>0.965</td>
+      <td>0.9924</td>
+      <td>0</td>
+      <td>14.4462</td>
+      <td>477.3594</td>
+      <td>67</td>
+    </tr>
+    <tr>
+      <td>clean/F5</td>
+      <td>2</td>
+      <td>20</td>
+      <td>1</td>
+      <td>8580</td>
+      <td>0.2856</td>
+      <td>0.2390</td>
+      <td>0.2891</td>
+      <td>0.965</td>
+      <td>0.9924</td>
+      <td>0</td>
+      <td>13.7758</td>
+      <td>478.1914</td>
+      <td>69</td>
+    </tr>
+    <tr>
+      <td>clean/F6</td>
+      <td>2</td>
+      <td>50</td>
+      <td>1</td>
+      <td>3908</td>
+      <td>0.2801</td>
+      <td>0.2452</td>
+      <td>0.2841</td>
+      <td>0.945</td>
+      <td>0.9924</td>
+      <td>0</td>
+      <td>11.1468</td>
+      <td>478.3203</td>
+      <td>62</td>
+    </tr>
+    <tr>
+      <td>clean/S1</td>
+      <td>2</td>
+      <td>5</td>
+      <td>1</td>
+      <td>34265</td>
+      <td>0.2933</td>
+      <td>0.2471</td>
+      <td>0.2991</td>
+      <td>0.960</td>
+      <td>0.9924</td>
+      <td>0</td>
+      <td>11.8701</td>
+      <td>477.3398</td>
+      <td>55</td>
+    </tr>
+    <tr>
+      <td>clean/S2</td>
+      <td>2</td>
+      <td>5</td>
+      <td>2</td>
+      <td>33137</td>
+      <td>0.3053</td>
+      <td>0.2656</td>
+      <td>0.3087</td>
+      <td>0.955</td>
+      <td>0.9924</td>
+      <td>0</td>
+      <td>16.8940</td>
+      <td>475.0234</td>
+      <td>99</td>
+    </tr>
+    <tr>
+      <td>clean/S3</td>
+      <td>2</td>
+      <td>5</td>
+      <td>3</td>
+      <td>32971</td>
+      <td>0.2985</td>
+      <td>0.2577</td>
+      <td>0.3019</td>
+      <td>0.950</td>
+      <td>0.9924</td>
+      <td>0</td>
+      <td>12.4549</td>
+      <td>474.0117</td>
+      <td>84</td>
+    </tr>
+    <tr>
+      <td>clean/S4</td>
+      <td>2</td>
+      <td>5</td>
+      <td>4</td>
+      <td>32227</td>
+      <td>0.3106</td>
+      <td>0.2625</td>
+      <td>0.3123</td>
+      <td>0.970</td>
+      <td>0.9924</td>
+      <td>0</td>
+      <td>12.5677</td>
+      <td>473.3398</td>
+      <td>91</td>
+    </tr>
+    <tr>
+      <td>test</td>
+      <td>2</td>
+      <td>5</td>
+      <td>2</td>
+      <td>33137</td>
+      <td>0.2912</td>
+      <td>0.2398</td>
+      <td>0.2845</td>
+      <td>0.955</td>
+      <td>0.9985</td>
+      <td>0</td>
+      <td>—</td>
+      <td>—</td>
+      <td>99</td>
+    </tr>
+  </tbody>
+</table></section><h2>展开查看各组 20 个主题</h2><details><summary>F1</summary><table border="1" class="dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th>编号</th>
+      <th>一致性</th>
+      <th>媒体词数</th>
+      <th>前十关键词</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>1</td>
+      <td>0.1645</td>
+      <td>0</td>
+      <td>like | people | don | know | think | just | right | things | way | really</td>
+    </tr>
+    <tr>
+      <td>2</td>
+      <td>0.4819</td>
+      <td>0</td>
+      <td>jones | mother | dig | subscribe | type | partners | journalism | deductible | donation | messages</td>
+    </tr>
+    <tr>
+      <td>3</td>
+      <td>0.2340</td>
+      <td>0</td>
+      <td>trump | investigation | fbi | russian | president | russia | mueller | campaign | said | comey</td>
+    </tr>
+    <tr>
+      <td>4</td>
+      <td>0.2380</td>
+      <td>0</td>
+      <td>voters | clinton | democratic | election | sanders | party | candidate | campaign | percent | presidential</td>
+    </tr>
+    <tr>
+      <td>5</td>
+      <td>0.5904</td>
+      <td>1</td>
+      <td>advertisement | gateway | pundit | fails | newsletter | continues | science | illiteracy | video | newsweek</td>
+    </tr>
+    <tr>
+      <td>6</td>
+      <td>0.2301</td>
+      <td>0</td>
+      <td>tax | percent | income | economic | economy | jobs | taxes | rate | pay | workers</td>
+    </tr>
+    <tr>
+      <td>7</td>
+      <td>0.8073</td>
+      <td>0</td>
+      <td>628 | nexstar | 202 | 1998 | reserved | hill | 8503 | 8500 | 1625 | fax</td>
+    </tr>
+    <tr>
+      <td>8</td>
+      <td>0.2021</td>
+      <td>0</td>
+      <td>police | said | officers | city | gun | officer | shooting | black | violence | arrested</td>
+    </tr>
+    <tr>
+      <td>9</td>
+      <td>0.8198</td>
+      <td>0</td>
+      <td>reload | redirecting | du | att | cookies | browser | checking | scan | på | om</td>
+    </tr>
+    <tr>
+      <td>10</td>
+      <td>0.2370</td>
+      <td>0</td>
+      <td>newell | caroline | judge | sun | discovered | graham | afghanistan | sexual | county | child</td>
+    </tr>
+    <tr>
+      <td>11</td>
+      <td>0.1804</td>
+      <td>0</td>
+      <td>court | law | supreme | state | legal | laws | rights | justice | abortion | federal</td>
+    </tr>
+    <tr>
+      <td>12</td>
+      <td>0.2659</td>
+      <td>0</td>
+      <td>war | military | iran | united | foreign | world | nuclear | syria | china | iraq</td>
+    </tr>
+    <tr>
+      <td>13</td>
+      <td>-0.4191</td>
+      <td>0</td>
+      <td>wing | browse | matched | pm | donations | archive | 3x | watch | project | expose</td>
+    </tr>
+    <tr>
+      <td>14</td>
+      <td>0.7179</td>
+      <td>0</td>
+      <td>murdaugh | gala | kravitz | comedic | laundrie | petito | zoë | carpet | met | smith</td>
+    </tr>
+    <tr>
+      <td>15</td>
+      <td>0.2485</td>
+      <td>0</td>
+      <td>senate | republicans | house | republican | democrats | gop | sen | congress | leader | mcconnell</td>
+    </tr>
+    <tr>
+      <td>16</td>
+      <td>0.3803</td>
+      <td>0</td>
+      <td>log | commenting | account | notify | using | email | change | posts | facebook | icon</td>
+    </tr>
+    <tr>
+      <td>17</td>
+      <td>0.2676</td>
+      <td>0</td>
+      <td>biden | covid | mr | dems | 19 | coronavirus | manage | vaccine | pandemic | newsletters</td>
+    </tr>
+    <tr>
+      <td>18</td>
+      <td>0.1977</td>
+      <td>0</td>
+      <td>enter | email | posting | comment | image | valid | address | letters | posted | helps</td>
+    </tr>
+    <tr>
+      <td>19</td>
+      <td>0.4182</td>
+      <td>0</td>
+      <td>site | cookie | privacy | user | condé | nast | agreement | ad | permission | cached</td>
+    </tr>
+    <tr>
+      <td>20</td>
+      <td>0.5347</td>
+      <td>0</td>
+      <td>mrc | nb | research | flourish | 501 | connect | operating | contributions | center | section</td>
+    </tr>
+  </tbody>
+</table></details><details><summary>F2</summary><table border="1" class="dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th>编号</th>
+      <th>一致性</th>
+      <th>媒体词数</th>
+      <th>前十关键词</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>1</td>
+      <td>0.1645</td>
+      <td>0</td>
+      <td>like | don | people | think | just | know | right | way | things | really</td>
+    </tr>
+    <tr>
+      <td>2</td>
+      <td>0.4819</td>
+      <td>0</td>
+      <td>jones | mother | dig | subscribe | type | partners | journalism | deductible | donation | messages</td>
+    </tr>
+    <tr>
+      <td>3</td>
+      <td>0.2687</td>
+      <td>0</td>
+      <td>investigation | fbi | russian | russia | trump | mueller | information | department | comey | attorney</td>
+    </tr>
+    <tr>
+      <td>4</td>
+      <td>0.2380</td>
+      <td>0</td>
+      <td>voters | clinton | democratic | sanders | candidate | party | campaign | percent | election | presidential</td>
+    </tr>
+    <tr>
+      <td>5</td>
+      <td>0.5904</td>
+      <td>1</td>
+      <td>advertisement | gateway | pundit | fails | continues | newsletter | science | illiteracy | newsweek | video</td>
+    </tr>
+    <tr>
+      <td>6</td>
+      <td>0.2456</td>
+      <td>0</td>
+      <td>tax | income | economy | economic | percent | taxes | jobs | rate | workers | growth</td>
+    </tr>
+    <tr>
+      <td>7</td>
+      <td>0.8073</td>
+      <td>0</td>
+      <td>628 | nexstar | 202 | 1998 | reserved | hill | 8503 | 8500 | 1625 | fax</td>
+    </tr>
+    <tr>
+      <td>8</td>
+      <td>0.2659</td>
+      <td>0</td>
+      <td>war | military | iran | foreign | united | world | nuclear | syria | iraq | china</td>
+    </tr>
+    <tr>
+      <td>9</td>
+      <td>0.2370</td>
+      <td>0</td>
+      <td>newell | caroline | judge | sun | discovered | graham | afghanistan | sexual | county | child</td>
+    </tr>
+    <tr>
+      <td>10</td>
+      <td>0.5968</td>
+      <td>0</td>
+      <td>cookies | du | browser | checking | enable | infected | page | ip | javascript | 170</td>
+    </tr>
+    <tr>
+      <td>11</td>
+      <td>0.2366</td>
+      <td>0</td>
+      <td>court | supreme | law | state | rights | legal | laws | justice | ruling | judge</td>
+    </tr>
+    <tr>
+      <td>12</td>
+      <td>0.2021</td>
+      <td>0</td>
+      <td>police | officers | said | city | gun | officer | black | shooting | arrested | violence</td>
+    </tr>
+    <tr>
+      <td>13</td>
+      <td>-0.3477</td>
+      <td>0</td>
+      <td>wing | browse | pm | matched | donations | archive | watch | project | expose | dedicated</td>
+    </tr>
+    <tr>
+      <td>14</td>
+      <td>0.2528</td>
+      <td>0</td>
+      <td>senate | republicans | house | republican | democrats | gop | congress | sen | senators | mcconnell</td>
+    </tr>
+    <tr>
+      <td>15</td>
+      <td>0.2403</td>
+      <td>0</td>
+      <td>gala | met | carpet | smith | sept | star | carolina | designer | shooting | red</td>
+    </tr>
+    <tr>
+      <td>16</td>
+      <td>0.3090</td>
+      <td>0</td>
+      <td>log | email | account | commenting | notify | using | enter | address | change | posts</td>
+    </tr>
+    <tr>
+      <td>17</td>
+      <td>0.1416</td>
+      <td>1</td>
+      <td>trump | president | biden | donald | said | news | joe | twitter | 2020 | told</td>
+    </tr>
+    <tr>
+      <td>18</td>
+      <td>0.5713</td>
+      <td>0</td>
+      <td>mr | dems | manage | shameless | livelihood | newsletters | overreach | totalitarian | lecture | biden</td>
+    </tr>
+    <tr>
+      <td>19</td>
+      <td>0.3073</td>
+      <td>0</td>
+      <td>health | insurance | care | obamacare | coverage | affordable | medical | plan | medicaid | patients</td>
+    </tr>
+    <tr>
+      <td>20</td>
+      <td>0.5347</td>
+      <td>0</td>
+      <td>mrc | research | nb | 501 | flourish | connect | operating | contributions | section | center</td>
+    </tr>
+  </tbody>
+</table></details><details><summary>F3</summary><table border="1" class="dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th>编号</th>
+      <th>一致性</th>
+      <th>媒体词数</th>
+      <th>前十关键词</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>1</td>
+      <td>0.1619</td>
+      <td>0</td>
+      <td>police | court | law | said | state | justice | federal | enforcement | department | legal</td>
+    </tr>
+    <tr>
+      <td>2</td>
+      <td>0.8419</td>
+      <td>0</td>
+      <td>mother jones | jones | mother | policy terms | subscribe mother | dig deep | jones partners | jones daily | messages mother | use receive</td>
+    </tr>
+    <tr>
+      <td>3</td>
+      <td>0.7360</td>
+      <td>0</td>
+      <td>advertisement | gateway pundit | gateway | pundit | advertisement story | story continues | advertisement advertisement | fails | continues | newsletter</td>
+    </tr>
+    <tr>
+      <td>4</td>
+      <td>0.8702</td>
+      <td>0</td>
+      <td>202 628 | 628 | 1998 2021 | 2021 nexstar | nexstar media | nexstar | media rights | 202 | 1998 | rights reserved</td>
+    </tr>
+    <tr>
+      <td>5</td>
+      <td>0.4242</td>
+      <td>0</td>
+      <td>sun reported | war afghanistan | caroline county | newell | caroline | sun | judge | discovered | graham | afghanistan</td>
+    </tr>
+    <tr>
+      <td>6</td>
+      <td>0.2250</td>
+      <td>0</td>
+      <td>tax | percent | income | economic | economy | health | taxes | jobs | rate | pay</td>
+    </tr>
+    <tr>
+      <td>7</td>
+      <td>0.1429</td>
+      <td>0</td>
+      <td>like | people | world | right | just | don | know | way | think | life</td>
+    </tr>
+    <tr>
+      <td>8</td>
+      <td>0.2716</td>
+      <td>0</td>
+      <td>party | voters | democratic | republican | democrats | vote | republicans | election | clinton | campaign</td>
+    </tr>
+    <tr>
+      <td>9</td>
+      <td>0.9395</td>
+      <td>0</td>
+      <td>reload page | reload | browser redirecting | cookies reload | checking browser | stand checking | redirecting | enable cookies | att | du</td>
+    </tr>
+    <tr>
+      <td>10</td>
+      <td>0.9644</td>
+      <td>0</td>
+      <td>mrc | media research | research center | liberty flourish | operating section | mrc tax | mrc research | culture america | contributions mrc | create media</td>
+    </tr>
+    <tr>
+      <td>11</td>
+      <td>-0.5755</td>
+      <td>0</td>
+      <td>wing watch | right wing | project people | archive posts | people american | american way | year end | browse archive | wing | browse</td>
+    </tr>
+    <tr>
+      <td>12</td>
+      <td>0.9448</td>
+      <td>0</td>
+      <td>met gala | murdaugh | gala | 2021 met | kravitz | zoë kravitz | comedic | petito | laundrie | zoë</td>
+    </tr>
+    <tr>
+      <td>13</td>
+      <td>0.7762</td>
+      <td>0</td>
+      <td>account log | log change | commenting using | log | change commenting | commenting | notify new | notify | account | posts email</td>
+    </tr>
+    <tr>
+      <td>14</td>
+      <td>0.1705</td>
+      <td>0</td>
+      <td>trump | president | russia | white house | said | russian | house | administration | investigation | security</td>
+    </tr>
+    <tr>
+      <td>15</td>
+      <td>0.8570</td>
+      <td>0</td>
+      <td>dems | mr | manage newsletters | totalitarian overreach | use 11 | biden forced | attack minorities | america unity | 11 lecture | unity biden</td>
+    </tr>
+    <tr>
+      <td>16</td>
+      <td>0.9536</td>
+      <td>0</td>
+      <td>daily caller | caller | 1150 290 | 290 washington | eye street | caller 1775 | suite 1150 | 1775 eye | 1150 | 1775</td>
+    </tr>
+    <tr>
+      <td>17</td>
+      <td>0.6176</td>
+      <td>0</td>
+      <td>cookie | policy cookie | cookie statement | user agreement | privacy | site | user | condé nast | condé | nast</td>
+    </tr>
+    <tr>
+      <td>18</td>
+      <td>0.4693</td>
+      <td>0</td>
+      <td>email address | enter | comment enter | letters numbers | enter valid | valid email | email | posting | image | address</td>
+    </tr>
+    <tr>
+      <td>19</td>
+      <td>0.7840</td>
+      <td>0</td>
+      <td>quarterback | buccaneers quarterback | buccaneers | watt | trainer | dog | tampa bay | tampa | friday morning | season</td>
+    </tr>
+    <tr>
+      <td>20</td>
+      <td>-1.0000</td>
+      <td>0</td>
+      <td>patriot post | patriot | digest | solid conservative | memes | mankind | start conversation | using share | share links | conversation using</td>
+    </tr>
+  </tbody>
+</table></details><details><summary>F4</summary><table border="1" class="dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th>编号</th>
+      <th>一致性</th>
+      <th>媒体词数</th>
+      <th>前十关键词</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>1</td>
+      <td>0.8570</td>
+      <td>0</td>
+      <td>dems | mr | manage newsletters | overreach threatens | forced covid | totalitarian overreach | attack minorities | dems totalitarian | vaccine attack | biden forced</td>
+    </tr>
+    <tr>
+      <td>2</td>
+      <td>0.8419</td>
+      <td>0</td>
+      <td>mother jones | jones | mother | policy terms | messages mother | jones daily | jones partners | use receive | subscribe mother | dig deep</td>
+    </tr>
+    <tr>
+      <td>3</td>
+      <td>0.7360</td>
+      <td>0</td>
+      <td>advertisement | gateway pundit | gateway | pundit | advertisement story | story continues | advertisement advertisement | fails | continues | newsletter</td>
+    </tr>
+    <tr>
+      <td>4</td>
+      <td>0.8702</td>
+      <td>0</td>
+      <td>202 628 | 628 | 2021 nexstar | 1998 2021 | nexstar | nexstar media | media rights | 202 | 1998 | rights reserved</td>
+    </tr>
+    <tr>
+      <td>5</td>
+      <td>0.4242</td>
+      <td>0</td>
+      <td>sun reported | war afghanistan | newell | caroline county | caroline | sun | judge | discovered | graham | afghanistan</td>
+    </tr>
+    <tr>
+      <td>6</td>
+      <td>0.2328</td>
+      <td>0</td>
+      <td>tax | percent | income | economic | economy | jobs | taxes | rate | pay | million</td>
+    </tr>
+    <tr>
+      <td>7</td>
+      <td>0.2716</td>
+      <td>0</td>
+      <td>party | democratic | voters | republican | democrats | republicans | clinton | vote | election | campaign</td>
+    </tr>
+    <tr>
+      <td>8</td>
+      <td>0.1399</td>
+      <td>0</td>
+      <td>like | people | world | just | right | don | way | think | know | america</td>
+    </tr>
+    <tr>
+      <td>9</td>
+      <td>0.9644</td>
+      <td>0</td>
+      <td>mrc | media research | research center | center create | mrc tax | liberty flourish | 501 internal | mrc research | flourish mrc | truth liberty</td>
+    </tr>
+    <tr>
+      <td>10</td>
+      <td>-0.5755</td>
+      <td>0</td>
+      <td>wing watch | right wing | project people | archive posts | people american | american way | year end | browse archive | wing | browse</td>
+    </tr>
+    <tr>
+      <td>11</td>
+      <td>0.9448</td>
+      <td>0</td>
+      <td>met gala | murdaugh | gala | 2021 met | comedic | kravitz | zoë kravitz | petito | laundrie | zoë</td>
+    </tr>
+    <tr>
+      <td>12</td>
+      <td>0.9395</td>
+      <td>0</td>
+      <td>reload page | reload | checking browser | cookies reload | redirecting | browser redirecting | stand checking | enable cookies | du | att</td>
+    </tr>
+    <tr>
+      <td>13</td>
+      <td>0.7762</td>
+      <td>0</td>
+      <td>log change | account log | commenting using | log | change commenting | commenting | notify new | notify | account | new posts</td>
+    </tr>
+    <tr>
+      <td>14</td>
+      <td>0.1705</td>
+      <td>0</td>
+      <td>trump | president | russia | white house | russian | administration | investigation | house | said | security</td>
+    </tr>
+    <tr>
+      <td>15</td>
+      <td>0.2496</td>
+      <td>0</td>
+      <td>court | supreme court | supreme | law | state | justice | legal | federal | rights | laws</td>
+    </tr>
+    <tr>
+      <td>16</td>
+      <td>0.7840</td>
+      <td>0</td>
+      <td>quarterback | buccaneers quarterback | buccaneers | watt | trainer | dog | tampa bay | tampa | friday morning | season</td>
+    </tr>
+    <tr>
+      <td>17</td>
+      <td>0.6176</td>
+      <td>0</td>
+      <td>cookie | policy cookie | user agreement | cookie statement | privacy | site | user | nast | condé nast | condé</td>
+    </tr>
+    <tr>
+      <td>18</td>
+      <td>0.4693</td>
+      <td>0</td>
+      <td>email address | enter | comment enter | letters numbers | enter valid | valid email | email | posting | image | address</td>
+    </tr>
+    <tr>
+      <td>19</td>
+      <td>0.9536</td>
+      <td>0</td>
+      <td>daily caller | caller | 290 washington | 1775 eye | suite 1150 | caller 1775 | 1150 290 | eye street | 1150 | 1775</td>
+    </tr>
+    <tr>
+      <td>20</td>
+      <td>0.2021</td>
+      <td>0</td>
+      <td>police | said | officers | city | officer | black | gun | shooting | violence | arrested</td>
+    </tr>
+  </tbody>
+</table></details><details><summary>F5</summary><table border="1" class="dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th>编号</th>
+      <th>一致性</th>
+      <th>媒体词数</th>
+      <th>前十关键词</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>1</td>
+      <td>0.1645</td>
+      <td>0</td>
+      <td>like | people | don | just | know | think | right | way | things | really</td>
+    </tr>
+    <tr>
+      <td>2</td>
+      <td>0.8419</td>
+      <td>0</td>
+      <td>mother jones | jones | mother | policy terms | jones daily | jones partners | use receive | dig deep | subscribe mother | messages mother</td>
+    </tr>
+    <tr>
+      <td>3</td>
+      <td>0.7360</td>
+      <td>0</td>
+      <td>advertisement | gateway pundit | gateway | pundit | advertisement story | story continues | advertisement advertisement | fails | continues | newsletter</td>
+    </tr>
+    <tr>
+      <td>4</td>
+      <td>0.8702</td>
+      <td>0</td>
+      <td>202 628 | 628 | 2021 nexstar | 1998 2021 | nexstar media | nexstar | media rights | 202 | 1998 | rights reserved</td>
+    </tr>
+    <tr>
+      <td>5</td>
+      <td>0.2024</td>
+      <td>0</td>
+      <td>trump | president | investigation | white house | fbi | donald | donald trump | said | russian | house</td>
+    </tr>
+    <tr>
+      <td>6</td>
+      <td>0.2819</td>
+      <td>0</td>
+      <td>democratic | party | voters | republican | democrats | clinton | republicans | vote | election | candidate</td>
+    </tr>
+    <tr>
+      <td>7</td>
+      <td>0.2301</td>
+      <td>0</td>
+      <td>tax | income | percent | economy | economic | taxes | jobs | pay | rate | workers</td>
+    </tr>
+    <tr>
+      <td>8</td>
+      <td>0.4242</td>
+      <td>0</td>
+      <td>sun reported | caroline county | newell | war afghanistan | caroline | sun | judge | discovered | graham | afghanistan</td>
+    </tr>
+    <tr>
+      <td>9</td>
+      <td>0.9644</td>
+      <td>0</td>
+      <td>mrc | media research | research center | truth liberty | organization operating | code contributions | operating section | create media | 501 internal | center create</td>
+    </tr>
+    <tr>
+      <td>10</td>
+      <td>0.6765</td>
+      <td>0</td>
+      <td>log change | account log | commenting using | log | change commenting | commenting | notify new | notify | account | email</td>
+    </tr>
+    <tr>
+      <td>11</td>
+      <td>0.2183</td>
+      <td>0</td>
+      <td>war | military | united | iran | united states | foreign | world | nuclear | china | obama</td>
+    </tr>
+    <tr>
+      <td>12</td>
+      <td>0.5968</td>
+      <td>0</td>
+      <td>du | cookies | browser | checking | enable | infected | javascript | page | ip | 170</td>
+    </tr>
+    <tr>
+      <td>13</td>
+      <td>0.2496</td>
+      <td>0</td>
+      <td>court | law | supreme court | supreme | state | legal | justice | laws | rights | federal</td>
+    </tr>
+    <tr>
+      <td>14</td>
+      <td>0.8570</td>
+      <td>0</td>
+      <td>dems | mr | manage newsletters | vaccine attack | unity biden | america unity | use 11 | biden forced | totalitarian overreach | overreach threatens</td>
+    </tr>
+    <tr>
+      <td>15</td>
+      <td>0.9536</td>
+      <td>0</td>
+      <td>daily caller | caller | suite 1150 | caller 1775 | 290 washington | eye street | 1150 290 | 1775 eye | 1150 | 1775</td>
+    </tr>
+    <tr>
+      <td>16</td>
+      <td>-0.4262</td>
+      <td>0</td>
+      <td>wing watch | right wing | wing | people american | american way | browse archive | year end | browse | pm | matched</td>
+    </tr>
+    <tr>
+      <td>17</td>
+      <td>0.6176</td>
+      <td>0</td>
+      <td>cookie | policy cookie | cookie statement | user agreement | privacy | site | user | nast | condé | condé nast</td>
+    </tr>
+    <tr>
+      <td>18</td>
+      <td>0.9825</td>
+      <td>0</td>
+      <td>free memberships | memberships | tpm | strives build | build inclusive | conversation sign | prime membership | experiencing financial | possible offer | tpm strives</td>
+    </tr>
+    <tr>
+      <td>19</td>
+      <td>0.5951</td>
+      <td>0</td>
+      <td>covid 19 | covid | pandemic | 19 | goal | vaccines | 19 pandemic | free financial | covering covid | beginning goal</td>
+    </tr>
+    <tr>
+      <td>20</td>
+      <td>0.1955</td>
+      <td>0</td>
+      <td>police | said | city | shooting | officers | officer | arrested | gun | year old | black</td>
+    </tr>
+  </tbody>
+</table></details><details><summary>F6</summary><table border="1" class="dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th>编号</th>
+      <th>一致性</th>
+      <th>媒体词数</th>
+      <th>前十关键词</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>1</td>
+      <td>0.1955</td>
+      <td>0</td>
+      <td>police | said | city | officers | shooting | officer | arrested | gun | black | year old</td>
+    </tr>
+    <tr>
+      <td>2</td>
+      <td>0.8419</td>
+      <td>0</td>
+      <td>mother jones | jones | mother | policy terms | jones daily | jones partners | subscribe mother | dig deep | messages mother | use receive</td>
+    </tr>
+    <tr>
+      <td>3</td>
+      <td>0.7360</td>
+      <td>0</td>
+      <td>advertisement | gateway pundit | gateway | pundit | advertisement story | story continues | advertisement advertisement | fails | continues | newsletter</td>
+    </tr>
+    <tr>
+      <td>4</td>
+      <td>0.8702</td>
+      <td>0</td>
+      <td>202 628 | 2021 nexstar | 1998 2021 | 628 | nexstar media | nexstar | media rights | 202 | 1998 | rights reserved</td>
+    </tr>
+    <tr>
+      <td>5</td>
+      <td>0.2301</td>
+      <td>0</td>
+      <td>tax | income | percent | economy | economic | taxes | pay | jobs | rate | workers</td>
+    </tr>
+    <tr>
+      <td>6</td>
+      <td>0.2523</td>
+      <td>0</td>
+      <td>voters | election | percent | poll | vote | republican | romney | party | polls | elections</td>
+    </tr>
+    <tr>
+      <td>7</td>
+      <td>0.1645</td>
+      <td>0</td>
+      <td>like | don | people | just | think | know | things | way | right | really</td>
+    </tr>
+    <tr>
+      <td>8</td>
+      <td>0.2183</td>
+      <td>0</td>
+      <td>war | military | united | united states | iran | foreign | world | obama | nuclear | china</td>
+    </tr>
+    <tr>
+      <td>9</td>
+      <td>0.2496</td>
+      <td>0</td>
+      <td>court | supreme court | supreme | law | justice | legal | state | federal | rights | laws</td>
+    </tr>
+    <tr>
+      <td>10</td>
+      <td>0.2024</td>
+      <td>0</td>
+      <td>trump | president | investigation | donald | donald trump | white house | fbi | russian | house | said</td>
+    </tr>
+    <tr>
+      <td>11</td>
+      <td>0.2485</td>
+      <td>0</td>
+      <td>senate | republicans | house | republican | democrats | gop | congress | sen | mcconnell | leader</td>
+    </tr>
+    <tr>
+      <td>12</td>
+      <td>0.9536</td>
+      <td>0</td>
+      <td>daily caller | caller | 1150 290 | 290 washington | suite 1150 | caller 1775 | eye street | 1775 eye | 1150 | 1775</td>
+    </tr>
+    <tr>
+      <td>13</td>
+      <td>0.4254</td>
+      <td>0</td>
+      <td>cookies | browser | enable | page | network | id | stand | device | devices | customer</td>
+    </tr>
+    <tr>
+      <td>14</td>
+      <td>0.1735</td>
+      <td>0</td>
+      <td>caroline | judge | sun | discovered | graham | sexual | afghanistan | county | child | reported</td>
+    </tr>
+    <tr>
+      <td>15</td>
+      <td>0.5236</td>
+      <td>0</td>
+      <td>log | account | commenting | email | notify new | notify | using | posts email | new posts | email address</td>
+    </tr>
+    <tr>
+      <td>16</td>
+      <td>-0.0620</td>
+      <td>0</td>
+      <td>right wing | wing | pm | donations | archive | project | watch | far right | right | dedicated</td>
+    </tr>
+    <tr>
+      <td>17</td>
+      <td>0.5223</td>
+      <td>0</td>
+      <td>cookie | policy cookie | privacy | user agreement | cookie statement | site | user | privacy policy | agreement | privacy rights</td>
+    </tr>
+    <tr>
+      <td>18</td>
+      <td>0.8820</td>
+      <td>0</td>
+      <td>big tech | tech | issues commenting | having issues | know having | tech thank | commenting protect | protect big | let know | commenting</td>
+    </tr>
+    <tr>
+      <td>19</td>
+      <td>0.4129</td>
+      <td>0</td>
+      <td>clinton | sanders | hillary | hillary clinton | bernie | democratic | bernie sanders | campaign | presidential | candidate</td>
+    </tr>
+    <tr>
+      <td>20</td>
+      <td>0.4755</td>
+      <td>1</td>
+      <td>research center | research | 501 | internal revenue | 2021 media | daily newsletter | latest news | connect | media | center</td>
+    </tr>
+  </tbody>
+</table></details><details><summary>S1</summary><table border="1" class="dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th>编号</th>
+      <th>一致性</th>
+      <th>媒体词数</th>
+      <th>前十关键词</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>1</td>
+      <td>0.8570</td>
+      <td>0</td>
+      <td>dems | mr | manage newsletters | overreach threatens | forced covid | totalitarian overreach | attack minorities | dems totalitarian | vaccine attack | biden forced</td>
+    </tr>
+    <tr>
+      <td>2</td>
+      <td>0.8419</td>
+      <td>0</td>
+      <td>mother jones | jones | mother | policy terms | messages mother | jones daily | jones partners | use receive | subscribe mother | dig deep</td>
+    </tr>
+    <tr>
+      <td>3</td>
+      <td>0.7360</td>
+      <td>0</td>
+      <td>advertisement | gateway pundit | gateway | pundit | advertisement story | story continues | advertisement advertisement | fails | continues | newsletter</td>
+    </tr>
+    <tr>
+      <td>4</td>
+      <td>0.8702</td>
+      <td>0</td>
+      <td>202 628 | 628 | 2021 nexstar | 1998 2021 | nexstar | nexstar media | media rights | 202 | 1998 | rights reserved</td>
+    </tr>
+    <tr>
+      <td>5</td>
+      <td>0.4242</td>
+      <td>0</td>
+      <td>sun reported | war afghanistan | newell | caroline county | caroline | sun | judge | discovered | graham | afghanistan</td>
+    </tr>
+    <tr>
+      <td>6</td>
+      <td>0.2328</td>
+      <td>0</td>
+      <td>tax | percent | income | economic | economy | jobs | taxes | rate | pay | million</td>
+    </tr>
+    <tr>
+      <td>7</td>
+      <td>0.2716</td>
+      <td>0</td>
+      <td>party | democratic | voters | republican | democrats | republicans | clinton | vote | election | campaign</td>
+    </tr>
+    <tr>
+      <td>8</td>
+      <td>0.1399</td>
+      <td>0</td>
+      <td>like | people | world | just | right | don | way | think | know | america</td>
+    </tr>
+    <tr>
+      <td>9</td>
+      <td>0.9644</td>
+      <td>0</td>
+      <td>mrc | media research | research center | center create | mrc tax | liberty flourish | 501 internal | mrc research | flourish mrc | truth liberty</td>
+    </tr>
+    <tr>
+      <td>10</td>
+      <td>-0.5755</td>
+      <td>0</td>
+      <td>wing watch | right wing | project people | archive posts | people american | american way | year end | browse archive | wing | browse</td>
+    </tr>
+    <tr>
+      <td>11</td>
+      <td>0.9448</td>
+      <td>0</td>
+      <td>met gala | murdaugh | gala | 2021 met | comedic | kravitz | zoë kravitz | petito | laundrie | zoë</td>
+    </tr>
+    <tr>
+      <td>12</td>
+      <td>0.9395</td>
+      <td>0</td>
+      <td>reload page | reload | checking browser | cookies reload | redirecting | browser redirecting | stand checking | enable cookies | du | att</td>
+    </tr>
+    <tr>
+      <td>13</td>
+      <td>0.7762</td>
+      <td>0</td>
+      <td>log change | account log | commenting using | log | change commenting | commenting | notify new | notify | account | new posts</td>
+    </tr>
+    <tr>
+      <td>14</td>
+      <td>0.1705</td>
+      <td>0</td>
+      <td>trump | president | russia | white house | russian | administration | investigation | house | said | security</td>
+    </tr>
+    <tr>
+      <td>15</td>
+      <td>0.2496</td>
+      <td>0</td>
+      <td>court | supreme court | supreme | law | state | justice | legal | federal | rights | laws</td>
+    </tr>
+    <tr>
+      <td>16</td>
+      <td>0.7840</td>
+      <td>0</td>
+      <td>quarterback | buccaneers quarterback | buccaneers | watt | trainer | dog | tampa bay | tampa | friday morning | season</td>
+    </tr>
+    <tr>
+      <td>17</td>
+      <td>0.6176</td>
+      <td>0</td>
+      <td>cookie | policy cookie | user agreement | cookie statement | privacy | site | user | nast | condé nast | condé</td>
+    </tr>
+    <tr>
+      <td>18</td>
+      <td>0.4693</td>
+      <td>0</td>
+      <td>email address | enter | comment enter | letters numbers | enter valid | valid email | email | posting | image | address</td>
+    </tr>
+    <tr>
+      <td>19</td>
+      <td>0.9536</td>
+      <td>0</td>
+      <td>daily caller | caller | 290 washington | 1775 eye | suite 1150 | caller 1775 | 1150 290 | eye street | 1150 | 1775</td>
+    </tr>
+    <tr>
+      <td>20</td>
+      <td>0.2021</td>
+      <td>0</td>
+      <td>police | said | officers | city | officer | black | gun | shooting | violence | arrested</td>
+    </tr>
+  </tbody>
+</table></details><details><summary>S2</summary><table border="1" class="dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th>编号</th>
+      <th>一致性</th>
+      <th>媒体词数</th>
+      <th>前十关键词</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>1</td>
+      <td>0.2023</td>
+      <td>0</td>
+      <td>court | law | police | state | justice | federal | legal | supreme | enforcement | department</td>
+    </tr>
+    <tr>
+      <td>2</td>
+      <td>0.8419</td>
+      <td>0</td>
+      <td>mother jones | jones | mother | policy terms | messages mother | jones partners | use receive | dig deep | jones daily | receive messages</td>
+    </tr>
+    <tr>
+      <td>3</td>
+      <td>0.7967</td>
+      <td>0</td>
+      <td>gateway pundit | gateway | pundit | story continues | fails | science | continues | pundit rights | science illiteracy | 2021 gateway</td>
+    </tr>
+    <tr>
+      <td>4</td>
+      <td>0.8980</td>
+      <td>0</td>
+      <td>202 628 | 628 | 2021 nexstar | 1998 2021 | nexstar | nexstar media | media rights | 202 | 1998 | hill</td>
+    </tr>
+    <tr>
+      <td>5</td>
+      <td>0.3283</td>
+      <td>0</td>
+      <td>war afghanistan | caroline county | newell | caroline | sun | judge | discovered | graham | afghanistan | sexual</td>
+    </tr>
+    <tr>
+      <td>6</td>
+      <td>0.2250</td>
+      <td>0</td>
+      <td>tax | percent | income | economic | economy | jobs | taxes | health | pay | rate</td>
+    </tr>
+    <tr>
+      <td>7</td>
+      <td>0.2716</td>
+      <td>0</td>
+      <td>party | democratic | voters | republican | democrats | vote | republicans | election | clinton | campaign</td>
+    </tr>
+    <tr>
+      <td>8</td>
+      <td>0.1429</td>
+      <td>0</td>
+      <td>people | like | just | world | don | right | know | way | think | life</td>
+    </tr>
+    <tr>
+      <td>9</td>
+      <td>0.9644</td>
+      <td>0</td>
+      <td>mrc | media research | research center | center create | 501 internal | truth liberty | culture america | media culture | contributions mrc | code contributions</td>
+    </tr>
+    <tr>
+      <td>10</td>
+      <td>-0.5755</td>
+      <td>0</td>
+      <td>wing watch | right wing | project people | archive posts | people american | american way | year end | browse archive | wing | browse</td>
+    </tr>
+    <tr>
+      <td>11</td>
+      <td>0.9448</td>
+      <td>0</td>
+      <td>met gala | murdaugh | gala | 2021 met | kravitz | zoë kravitz | comedic | petito | laundrie | zoë</td>
+    </tr>
+    <tr>
+      <td>12</td>
+      <td>0.9395</td>
+      <td>0</td>
+      <td>reload page | reload | checking browser | browser redirecting | stand checking | cookies reload | redirecting | enable cookies | du | att</td>
+    </tr>
+    <tr>
+      <td>13</td>
+      <td>0.1968</td>
+      <td>0</td>
+      <td>trump | president | russia | white house | russian | house | administration | investigation | security | intelligence</td>
+    </tr>
+    <tr>
+      <td>14</td>
+      <td>0.7872</td>
+      <td>0</td>
+      <td>account log | log change | commenting using | log | change commenting | using account | commenting | notify new | notify | account</td>
+    </tr>
+    <tr>
+      <td>15</td>
+      <td>0.8570</td>
+      <td>0</td>
+      <td>dems | mr | manage newsletters | minorities dems | threatens americans | totalitarian overreach | americans livelihood | america unity | forced covid | unity biden</td>
+    </tr>
+    <tr>
+      <td>16</td>
+      <td>0.7840</td>
+      <td>0</td>
+      <td>quarterback | buccaneers quarterback | buccaneers | watt | trainer | dog | tampa bay | friday morning | tampa | season</td>
+    </tr>
+    <tr>
+      <td>17</td>
+      <td>0.6176</td>
+      <td>0</td>
+      <td>cookie | policy cookie | cookie statement | user agreement | privacy | site | user | nast | condé nast | condé</td>
+    </tr>
+    <tr>
+      <td>18</td>
+      <td>0.9536</td>
+      <td>0</td>
+      <td>daily caller | caller | 1775 eye | eye street | caller 1775 | 290 washington | 1150 290 | suite 1150 | 1150 | 1775</td>
+    </tr>
+    <tr>
+      <td>19</td>
+      <td>0.4145</td>
+      <td>0</td>
+      <td>letters numbers | comment enter | enter | posting | image | enter valid | comment | address | letters | valid</td>
+    </tr>
+    <tr>
+      <td>20</td>
+      <td>-1.0000</td>
+      <td>0</td>
+      <td>patriot post | patriot | digest | solid conservative | memes | mankind | start conversation | using links | cartoons | conversation using</td>
+    </tr>
+  </tbody>
+</table></details><details><summary>S3</summary><table border="1" class="dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th>编号</th>
+      <th>一致性</th>
+      <th>媒体词数</th>
+      <th>前十关键词</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>1</td>
+      <td>0.2377</td>
+      <td>0</td>
+      <td>police | officers | city | officer | gun | black | shooting | violence | arrested | enforcement</td>
+    </tr>
+    <tr>
+      <td>2</td>
+      <td>0.8419</td>
+      <td>0</td>
+      <td>mother jones | jones | mother | policy terms | use receive | dig deep | jones partners | messages mother | jones daily | receive messages</td>
+    </tr>
+    <tr>
+      <td>3</td>
+      <td>0.7967</td>
+      <td>0</td>
+      <td>gateway pundit | gateway | pundit | story continues | fails | science | continues | science illiteracy | illiteracy | join gateway</td>
+    </tr>
+    <tr>
+      <td>4</td>
+      <td>0.8980</td>
+      <td>0</td>
+      <td>202 628 | 628 | 1998 2021 | 2021 nexstar | nexstar | nexstar media | media rights | 202 | 1998 | hill</td>
+    </tr>
+    <tr>
+      <td>5</td>
+      <td>0.3283</td>
+      <td>0</td>
+      <td>war afghanistan | newell | caroline county | caroline | sun | judge | discovered | graham | afghanistan | sexual</td>
+    </tr>
+    <tr>
+      <td>6</td>
+      <td>0.2328</td>
+      <td>0</td>
+      <td>tax | percent | income | economic | economy | jobs | taxes | rate | pay | million</td>
+    </tr>
+    <tr>
+      <td>7</td>
+      <td>0.2716</td>
+      <td>0</td>
+      <td>party | democratic | voters | republican | democrats | clinton | republicans | vote | election | campaign</td>
+    </tr>
+    <tr>
+      <td>8</td>
+      <td>0.1498</td>
+      <td>0</td>
+      <td>like | people | world | just | right | don | way | know | think | things</td>
+    </tr>
+    <tr>
+      <td>9</td>
+      <td>0.9644</td>
+      <td>0</td>
+      <td>mrc | media research | research center | liberty flourish | flourish mrc | truth liberty | code contributions | contributions mrc | center create | mrc research</td>
+    </tr>
+    <tr>
+      <td>10</td>
+      <td>-0.5755</td>
+      <td>0</td>
+      <td>wing watch | right wing | project people | archive posts | people american | american way | year end | browse archive | wing | browse</td>
+    </tr>
+    <tr>
+      <td>11</td>
+      <td>0.9448</td>
+      <td>0</td>
+      <td>met gala | murdaugh | gala | 2021 met | comedic | kravitz | zoë kravitz | laundrie | petito | zoë</td>
+    </tr>
+    <tr>
+      <td>12</td>
+      <td>0.9395</td>
+      <td>0</td>
+      <td>reload page | reload | browser redirecting | stand checking | redirecting | checking browser | cookies reload | enable cookies | du | att</td>
+    </tr>
+    <tr>
+      <td>13</td>
+      <td>0.1968</td>
+      <td>0</td>
+      <td>trump | president | russia | russian | white house | investigation | administration | house | security | intelligence</td>
+    </tr>
+    <tr>
+      <td>14</td>
+      <td>0.7872</td>
+      <td>0</td>
+      <td>account log | log change | commenting using | log | change commenting | using account | commenting | notify new | notify | account</td>
+    </tr>
+    <tr>
+      <td>15</td>
+      <td>0.8570</td>
+      <td>0</td>
+      <td>dems | mr | manage newsletters | lecture america | americans livelihood | attack minorities | biden forced | minorities dems | america unity | vaccine attack</td>
+    </tr>
+    <tr>
+      <td>16</td>
+      <td>0.9536</td>
+      <td>0</td>
+      <td>daily caller | caller | caller 1775 | 1775 eye | eye street | suite 1150 | 290 washington | 1150 290 | 1150 | 1775</td>
+    </tr>
+    <tr>
+      <td>17</td>
+      <td>0.6176</td>
+      <td>0</td>
+      <td>cookie | policy cookie | user agreement | cookie statement | privacy | site | user | nast | condé | condé nast</td>
+    </tr>
+    <tr>
+      <td>18</td>
+      <td>0.7840</td>
+      <td>0</td>
+      <td>quarterback | buccaneers quarterback | buccaneers | watt | trainer | dog | tampa bay | tampa | friday morning | season</td>
+    </tr>
+    <tr>
+      <td>19</td>
+      <td>0.2496</td>
+      <td>0</td>
+      <td>court | supreme court | supreme | law | state | legal | justice | rights | federal | laws</td>
+    </tr>
+    <tr>
+      <td>20</td>
+      <td>0.4145</td>
+      <td>0</td>
+      <td>letters numbers | comment enter | enter | posting | enter valid | image | comment | address | letters | valid</td>
+    </tr>
+  </tbody>
+</table></details><details><summary>S4</summary><table border="1" class="dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th>编号</th>
+      <th>一致性</th>
+      <th>媒体词数</th>
+      <th>前十关键词</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>1</td>
+      <td>0.2377</td>
+      <td>0</td>
+      <td>police | officers | city | gun | black | officer | violence | shooting | arrested | enforcement</td>
+    </tr>
+    <tr>
+      <td>2</td>
+      <td>0.8419</td>
+      <td>0</td>
+      <td>mother jones | jones | mother | policy terms | use receive | jones partners | dig deep | messages mother | jones daily | receive messages</td>
+    </tr>
+    <tr>
+      <td>3</td>
+      <td>0.7967</td>
+      <td>0</td>
+      <td>gateway pundit | gateway | pundit | story continues | fails | science | continues | pundit sign | science illiteracy | fails readers</td>
+    </tr>
+    <tr>
+      <td>4</td>
+      <td>0.8980</td>
+      <td>0</td>
+      <td>202 628 | 628 | 1998 2021 | 2021 nexstar | nexstar | nexstar media | media rights | 202 | 1998 | hill</td>
+    </tr>
+    <tr>
+      <td>5</td>
+      <td>0.3283</td>
+      <td>0</td>
+      <td>war afghanistan | caroline county | newell | caroline | sun | judge | discovered | graham | afghanistan | sexual</td>
+    </tr>
+    <tr>
+      <td>6</td>
+      <td>0.2250</td>
+      <td>0</td>
+      <td>tax | percent | income | economic | economy | taxes | jobs | rate | pay | health</td>
+    </tr>
+    <tr>
+      <td>7</td>
+      <td>0.2875</td>
+      <td>0</td>
+      <td>republican | party | democratic | voters | democrats | republicans | vote | election | gop | campaign</td>
+    </tr>
+    <tr>
+      <td>8</td>
+      <td>0.1498</td>
+      <td>0</td>
+      <td>like | people | world | just | don | right | way | know | think | things</td>
+    </tr>
+    <tr>
+      <td>9</td>
+      <td>0.9644</td>
+      <td>0</td>
+      <td>mrc | media research | research center | organization operating | culture america | create media | flourish mrc | media culture | education organization | truth liberty</td>
+    </tr>
+    <tr>
+      <td>10</td>
+      <td>-0.5755</td>
+      <td>0</td>
+      <td>wing watch | right wing | project people | archive posts | people american | american way | year end | browse archive | wing | browse</td>
+    </tr>
+    <tr>
+      <td>11</td>
+      <td>0.9448</td>
+      <td>0</td>
+      <td>met gala | murdaugh | gala | 2021 met | kravitz | zoë kravitz | comedic | laundrie | petito | zoë</td>
+    </tr>
+    <tr>
+      <td>12</td>
+      <td>0.9395</td>
+      <td>0</td>
+      <td>reload page | reload | browser redirecting | redirecting | cookies reload | stand checking | checking browser | enable cookies | du | att</td>
+    </tr>
+    <tr>
+      <td>13</td>
+      <td>0.7872</td>
+      <td>0</td>
+      <td>account log | commenting using | log change | log | change commenting | using account | commenting | notify new | notify | account</td>
+    </tr>
+    <tr>
+      <td>14</td>
+      <td>0.2073</td>
+      <td>0</td>
+      <td>president | russia | russian | investigation | white house | security | administration | house | intelligence | fbi</td>
+    </tr>
+    <tr>
+      <td>15</td>
+      <td>0.2083</td>
+      <td>0</td>
+      <td>court | supreme court | supreme | law | justice | legal | abortion | rights | state | federal</td>
+    </tr>
+    <tr>
+      <td>16</td>
+      <td>0.7840</td>
+      <td>0</td>
+      <td>quarterback | buccaneers quarterback | buccaneers | watt | trainer | dog | tampa bay | tampa | friday morning | season</td>
+    </tr>
+    <tr>
+      <td>17</td>
+      <td>0.6176</td>
+      <td>0</td>
+      <td>cookie | policy cookie | cookie statement | user agreement | privacy | site | user | condé nast | nast | condé</td>
+    </tr>
+    <tr>
+      <td>18</td>
+      <td>0.9536</td>
+      <td>0</td>
+      <td>daily caller | caller | 1775 eye | 1150 290 | caller 1775 | eye street | 290 washington | suite 1150 | 1150 | 1775</td>
+    </tr>
+    <tr>
+      <td>19</td>
+      <td>0.8570</td>
+      <td>0</td>
+      <td>dems | mr | manage newsletters | overreach threatens | forced covid | dems totalitarian | attack minorities | 11 lecture | use 11 | unity forced</td>
+    </tr>
+    <tr>
+      <td>20</td>
+      <td>0.4145</td>
+      <td>0</td>
+      <td>letters numbers | comment enter | enter | posting | enter valid | image | comment | address | letters | valid</td>
+    </tr>
+  </tbody>
+</table></details><details><summary>clean/F1</summary><table border="1" class="dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th>编号</th>
+      <th>一致性</th>
+      <th>媒体词数</th>
+      <th>前十关键词</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>1</td>
+      <td>0.1903</td>
+      <td>0</td>
+      <td>don | know | just | think | like | ve | really | people | want | going</td>
+    </tr>
+    <tr>
+      <td>2</td>
+      <td>0.2896</td>
+      <td>0</td>
+      <td>tax | income | taxes | economy | economic | cuts | jobs | rate | growth | workers</td>
+    </tr>
+    <tr>
+      <td>3</td>
+      <td>0.2809</td>
+      <td>0</td>
+      <td>percent | poll | survey | points | voters | percentage | conducted | independents | polls | americans</td>
+    </tr>
+    <tr>
+      <td>4</td>
+      <td>0.3517</td>
+      <td>0</td>
+      <td>investigation | fbi | trump | russian | russia | mueller | comey | intelligence | counsel | attorney</td>
+    </tr>
+    <tr>
+      <td>5</td>
+      <td>0.2050</td>
+      <td>0</td>
+      <td>police | officers | officer | city | arrested | said | black | protesters | county | protests</td>
+    </tr>
+    <tr>
+      <td>6</td>
+      <td>0.2811</td>
+      <td>0</td>
+      <td>court | supreme | judge | justice | law | ruling | case | federal | legal | amendment</td>
+    </tr>
+    <tr>
+      <td>7</td>
+      <td>0.2621</td>
+      <td>0</td>
+      <td>military | iran | war | syria | foreign | nuclear | iraq | security | obama | united</td>
+    </tr>
+    <tr>
+      <td>8</td>
+      <td>0.2536</td>
+      <td>0</td>
+      <td>senate | republicans | house | democrats | republican | gop | sen | mcconnell | leader | congress</td>
+    </tr>
+    <tr>
+      <td>9</td>
+      <td>0.2108</td>
+      <td>0</td>
+      <td>trump | biden | president | donald | joe | coronavirus | covid | said | 2020 | twitter</td>
+    </tr>
+    <tr>
+      <td>10</td>
+      <td>0.1126</td>
+      <td>1</td>
+      <td>company | facebook | information | million | website | media | news | organization | google | companies</td>
+    </tr>
+    <tr>
+      <td>11</td>
+      <td>0.3234</td>
+      <td>0</td>
+      <td>health | insurance | care | obamacare | coverage | affordable | plan | medicaid | medical | costs</td>
+    </tr>
+    <tr>
+      <td>12</td>
+      <td>0.3314</td>
+      <td>0</td>
+      <td>clinton | sanders | hillary | bernie | democratic | campaign | presidential | candidate | warren | primary</td>
+    </tr>
+    <tr>
+      <td>13</td>
+      <td>0.2445</td>
+      <td>0</td>
+      <td>women | abortion | sex | marriage | gay | woman | sexual | children | abortions | life</td>
+    </tr>
+    <tr>
+      <td>14</td>
+      <td>0.1593</td>
+      <td>0</td>
+      <td>black | history | america | american | political | white | society | social | liberal | movement</td>
+    </tr>
+    <tr>
+      <td>15</td>
+      <td>0.3642</td>
+      <td>0</td>
+      <td>climate | energy | warming | global | change | emissions | gas | carbon | environmental | science</td>
+    </tr>
+    <tr>
+      <td>16</td>
+      <td>0.2446</td>
+      <td>0</td>
+      <td>immigration | border | immigrants | immigrant | illegal | ice | enforcement | deportation | amnesty | customs</td>
+    </tr>
+    <tr>
+      <td>17</td>
+      <td>0.3523</td>
+      <td>0</td>
+      <td>gun | guns | school | shooting | firearms | control | nra | amendment | rifle | weapons</td>
+    </tr>
+    <tr>
+      <td>18</td>
+      <td>0.1601</td>
+      <td>0</td>
+      <td>romney | republican | mitt | obama | gop | cruz | campaign | candidate | presidential | bush</td>
+    </tr>
+    <tr>
+      <td>19</td>
+      <td>0.0740</td>
+      <td>1</td>
+      <td>advertisement | continues | story | reported | pic | com | democrat | twitter | news | today</td>
+    </tr>
+    <tr>
+      <td>20</td>
+      <td>0.3085</td>
+      <td>0</td>
+      <td>election | voting | voter | vote | ballots | state | votes | elections | fraud | ballot</td>
+    </tr>
+  </tbody>
+</table></details><details><summary>clean/F2</summary><table border="1" class="dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th>编号</th>
+      <th>一致性</th>
+      <th>媒体词数</th>
+      <th>前十关键词</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>1</td>
+      <td>0.1893</td>
+      <td>0</td>
+      <td>don | know | just | think | like | ve | really | people | want | things</td>
+    </tr>
+    <tr>
+      <td>2</td>
+      <td>0.2881</td>
+      <td>0</td>
+      <td>tax | income | taxes | economy | percent | economic | rate | jobs | cuts | growth</td>
+    </tr>
+    <tr>
+      <td>3</td>
+      <td>0.2756</td>
+      <td>0</td>
+      <td>voters | percent | election | vote | poll | voting | voter | elections | polls | democrats</td>
+    </tr>
+    <tr>
+      <td>4</td>
+      <td>0.3517</td>
+      <td>0</td>
+      <td>investigation | fbi | russian | mueller | russia | trump | comey | intelligence | attorney | counsel</td>
+    </tr>
+    <tr>
+      <td>5</td>
+      <td>0.2317</td>
+      <td>0</td>
+      <td>women | abortion | sex | woman | sexual | marriage | gay | children | child | life</td>
+    </tr>
+    <tr>
+      <td>6</td>
+      <td>0.2659</td>
+      <td>0</td>
+      <td>court | supreme | law | judge | justice | ruling | legal | federal | case | state</td>
+    </tr>
+    <tr>
+      <td>7</td>
+      <td>0.2621</td>
+      <td>0</td>
+      <td>military | iran | war | syria | foreign | nuclear | iraq | security | obama | united</td>
+    </tr>
+    <tr>
+      <td>8</td>
+      <td>0.2421</td>
+      <td>0</td>
+      <td>senate | republicans | house | democrats | republican | gop | sen | mcconnell | leader | rep</td>
+    </tr>
+    <tr>
+      <td>9</td>
+      <td>0.2100</td>
+      <td>0</td>
+      <td>trump | biden | president | donald | joe | 2020 | coronavirus | said | covid | white</td>
+    </tr>
+    <tr>
+      <td>10</td>
+      <td>0.1988</td>
+      <td>0</td>
+      <td>money | million | donors | company | contributions | pac | donations | campaign | 000 | organization</td>
+    </tr>
+    <tr>
+      <td>11</td>
+      <td>0.3234</td>
+      <td>0</td>
+      <td>health | insurance | care | obamacare | coverage | affordable | plan | medicaid | medical | costs</td>
+    </tr>
+    <tr>
+      <td>12</td>
+      <td>0.3314</td>
+      <td>0</td>
+      <td>clinton | sanders | hillary | bernie | democratic | campaign | presidential | candidate | warren | primary</td>
+    </tr>
+    <tr>
+      <td>13</td>
+      <td>0.1689</td>
+      <td>0</td>
+      <td>history | black | america | political | american | society | white | movement | liberal | americans</td>
+    </tr>
+    <tr>
+      <td>14</td>
+      <td>0.2050</td>
+      <td>0</td>
+      <td>police | officers | officer | city | arrested | black | said | protesters | county | protests</td>
+    </tr>
+    <tr>
+      <td>15</td>
+      <td>0.3642</td>
+      <td>0</td>
+      <td>climate | energy | global | change | warming | emissions | carbon | gas | environmental | science</td>
+    </tr>
+    <tr>
+      <td>16</td>
+      <td>0.2446</td>
+      <td>0</td>
+      <td>immigration | border | immigrants | immigrant | illegal | ice | enforcement | deportation | amnesty | customs</td>
+    </tr>
+    <tr>
+      <td>17</td>
+      <td>0.3523</td>
+      <td>0</td>
+      <td>gun | guns | shooting | firearms | control | school | nra | amendment | rifle | weapons</td>
+    </tr>
+    <tr>
+      <td>18</td>
+      <td>0.1486</td>
+      <td>0</td>
+      <td>romney | obama | mitt | republican | gop | cruz | bush | campaign | presidential | paul</td>
+    </tr>
+    <tr>
+      <td>19</td>
+      <td>0.1364</td>
+      <td>2</td>
+      <td>media | news | facebook | twitter | google | online | fox | content | internet | website</td>
+    </tr>
+    <tr>
+      <td>20</td>
+      <td>0.0746</td>
+      <td>0</td>
+      <td>advertisement | continues | story | reported | pic | com | democrat | twitter | mr | 2017</td>
+    </tr>
+  </tbody>
+</table></details><details><summary>clean/F3</summary><table border="1" class="dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th>编号</th>
+      <th>一致性</th>
+      <th>媒体词数</th>
+      <th>前十关键词</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>1</td>
+      <td>0.1893</td>
+      <td>0</td>
+      <td>don | know | just | like | think | ve | really | people | want | things</td>
+    </tr>
+    <tr>
+      <td>2</td>
+      <td>0.2881</td>
+      <td>0</td>
+      <td>tax | income | taxes | economy | economic | rate | percent | jobs | cuts | growth</td>
+    </tr>
+    <tr>
+      <td>3</td>
+      <td>0.2694</td>
+      <td>0</td>
+      <td>percent | romney | poll | voters | republican | polls | obama | mitt | mitt romney | survey</td>
+    </tr>
+    <tr>
+      <td>4</td>
+      <td>0.3517</td>
+      <td>0</td>
+      <td>investigation | fbi | mueller | russian | russia | comey | attorney | counsel | trump | intelligence</td>
+    </tr>
+    <tr>
+      <td>5</td>
+      <td>0.3085</td>
+      <td>0</td>
+      <td>voter | election | voting | vote | ballots | state | fraud | votes | elections | ballot</td>
+    </tr>
+    <tr>
+      <td>6</td>
+      <td>0.3173</td>
+      <td>0</td>
+      <td>court | supreme court | supreme | judge | justice | ruling | law | case | federal | legal</td>
+    </tr>
+    <tr>
+      <td>7</td>
+      <td>0.2621</td>
+      <td>0</td>
+      <td>military | iran | war | foreign | syria | nuclear | obama | security | iraq | united</td>
+    </tr>
+    <tr>
+      <td>8</td>
+      <td>0.2665</td>
+      <td>0</td>
+      <td>senate | republicans | house | republican | democrats | gop | mcconnell | sen | leader | party</td>
+    </tr>
+    <tr>
+      <td>9</td>
+      <td>0.4594</td>
+      <td>0</td>
+      <td>covid | covid 19 | coronavirus | 19 | pandemic | virus | health | fauci | disease | vaccine</td>
+    </tr>
+    <tr>
+      <td>10</td>
+      <td>0.5001</td>
+      <td>0</td>
+      <td>health | insurance | care | obamacare | health care | health insurance | coverage | affordable | care act | affordable care</td>
+    </tr>
+    <tr>
+      <td>11</td>
+      <td>0.2506</td>
+      <td>0</td>
+      <td>advertisement story | story continues | advertisement | continues | story | reported | pic twitter | pic | twitter com | com</td>
+    </tr>
+    <tr>
+      <td>12</td>
+      <td>0.1082</td>
+      <td>1</td>
+      <td>company | facebook | million | information | media | website | companies | google | money | news</td>
+    </tr>
+    <tr>
+      <td>13</td>
+      <td>0.4208</td>
+      <td>0</td>
+      <td>clinton | sanders | hillary | hillary clinton | bernie | democratic | bernie sanders | campaign | presidential | candidate</td>
+    </tr>
+    <tr>
+      <td>14</td>
+      <td>0.1847</td>
+      <td>0</td>
+      <td>abortion | women | abortions | sex | parenthood | woman | planned parenthood | gay | marriage | life</td>
+    </tr>
+    <tr>
+      <td>15</td>
+      <td>0.1460</td>
+      <td>0</td>
+      <td>black | history | america | american | white | political | society | social | movement | people</td>
+    </tr>
+    <tr>
+      <td>16</td>
+      <td>0.4162</td>
+      <td>0</td>
+      <td>climate | climate change | warming | change | energy | global | emissions | global warming | carbon | gas</td>
+    </tr>
+    <tr>
+      <td>17</td>
+      <td>0.2446</td>
+      <td>0</td>
+      <td>immigration | border | immigrants | ice | illegal | enforcement | immigrant | deportation | customs | amnesty</td>
+    </tr>
+    <tr>
+      <td>18</td>
+      <td>0.3017</td>
+      <td>0</td>
+      <td>trump | president | donald | donald trump | biden | president trump | white house | white | joe | president donald</td>
+    </tr>
+    <tr>
+      <td>19</td>
+      <td>0.1929</td>
+      <td>0</td>
+      <td>police | officers | officer | said | city | arrested | black | county | man | protesters</td>
+    </tr>
+    <tr>
+      <td>20</td>
+      <td>0.3875</td>
+      <td>0</td>
+      <td>gun | guns | gun control | shooting | second amendment | school | control | firearms | nra | amendment</td>
+    </tr>
+  </tbody>
+</table></details><details><summary>clean/F4</summary><table border="1" class="dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th>编号</th>
+      <th>一致性</th>
+      <th>媒体词数</th>
+      <th>前十关键词</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>1</td>
+      <td>0.1893</td>
+      <td>0</td>
+      <td>don | know | just | think | like | ve | really | people | want | things</td>
+    </tr>
+    <tr>
+      <td>2</td>
+      <td>0.2896</td>
+      <td>0</td>
+      <td>tax | income | taxes | economy | economic | cuts | jobs | rate | growth | workers</td>
+    </tr>
+    <tr>
+      <td>3</td>
+      <td>0.3222</td>
+      <td>0</td>
+      <td>percent | poll | survey | points | voters | percentage | conducted | percentage points | independents | polls</td>
+    </tr>
+    <tr>
+      <td>4</td>
+      <td>0.3517</td>
+      <td>0</td>
+      <td>investigation | fbi | trump | mueller | russian | russia | comey | counsel | attorney | intelligence</td>
+    </tr>
+    <tr>
+      <td>5</td>
+      <td>0.3085</td>
+      <td>0</td>
+      <td>election | voter | voting | vote | state | ballots | fraud | votes | elections | ballot</td>
+    </tr>
+    <tr>
+      <td>6</td>
+      <td>0.3173</td>
+      <td>0</td>
+      <td>court | supreme court | supreme | judge | justice | ruling | law | case | federal | legal</td>
+    </tr>
+    <tr>
+      <td>7</td>
+      <td>0.2621</td>
+      <td>0</td>
+      <td>military | iran | war | foreign | syria | nuclear | security | iraq | obama | united</td>
+    </tr>
+    <tr>
+      <td>8</td>
+      <td>0.2607</td>
+      <td>0</td>
+      <td>senate | republicans | house | democrats | republican | gop | mcconnell | leader | sen | senators</td>
+    </tr>
+    <tr>
+      <td>9</td>
+      <td>0.3254</td>
+      <td>0</td>
+      <td>trump | biden | president | donald | donald trump | joe | joe biden | president trump | coronavirus | covid</td>
+    </tr>
+    <tr>
+      <td>10</td>
+      <td>0.5001</td>
+      <td>0</td>
+      <td>health | insurance | care | health care | obamacare | health insurance | coverage | affordable | care act | affordable care</td>
+    </tr>
+    <tr>
+      <td>11</td>
+      <td>0.2506</td>
+      <td>0</td>
+      <td>story continues | advertisement story | advertisement | continues | story | reported | pic twitter | pic | twitter com | com</td>
+    </tr>
+    <tr>
+      <td>12</td>
+      <td>0.1334</td>
+      <td>1</td>
+      <td>company | facebook | information | media | million | website | news | google | companies | online</td>
+    </tr>
+    <tr>
+      <td>13</td>
+      <td>0.4208</td>
+      <td>0</td>
+      <td>clinton | sanders | hillary | hillary clinton | bernie | democratic | bernie sanders | campaign | presidential | candidate</td>
+    </tr>
+    <tr>
+      <td>14</td>
+      <td>0.2154</td>
+      <td>0</td>
+      <td>abortion | women | sex | gay | marriage | abortions | woman | parenthood | sexual | religious</td>
+    </tr>
+    <tr>
+      <td>15</td>
+      <td>0.1541</td>
+      <td>0</td>
+      <td>black | history | america | american | white | political | society | social | movement | racist</td>
+    </tr>
+    <tr>
+      <td>16</td>
+      <td>0.4162</td>
+      <td>0</td>
+      <td>climate | climate change | warming | change | global | energy | emissions | global warming | carbon | gas</td>
+    </tr>
+    <tr>
+      <td>17</td>
+      <td>0.1674</td>
+      <td>0</td>
+      <td>romney | obama | mitt | republican | mitt romney | gop | campaign | cruz | bush | presidential</td>
+    </tr>
+    <tr>
+      <td>18</td>
+      <td>0.2446</td>
+      <td>0</td>
+      <td>immigration | border | immigrants | ice | illegal | immigrant | enforcement | deportation | customs | amnesty</td>
+    </tr>
+    <tr>
+      <td>19</td>
+      <td>0.1929</td>
+      <td>0</td>
+      <td>police | officers | officer | said | city | arrested | black | county | protesters | man</td>
+    </tr>
+    <tr>
+      <td>20</td>
+      <td>0.3875</td>
+      <td>0</td>
+      <td>gun | guns | gun control | second amendment | shooting | control | school | firearms | amendment | nra</td>
+    </tr>
+  </tbody>
+</table></details><details><summary>clean/F5</summary><table border="1" class="dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th>编号</th>
+      <th>一致性</th>
+      <th>媒体词数</th>
+      <th>前十关键词</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>1</td>
+      <td>0.1893</td>
+      <td>0</td>
+      <td>don | know | just | think | like | ve | really | people | want | things</td>
+    </tr>
+    <tr>
+      <td>2</td>
+      <td>0.2897</td>
+      <td>0</td>
+      <td>tax | income | taxes | economy | economic | cuts | jobs | rate | growth | pay</td>
+    </tr>
+    <tr>
+      <td>3</td>
+      <td>0.4208</td>
+      <td>0</td>
+      <td>clinton | sanders | hillary | hillary clinton | bernie | democratic | bernie sanders | campaign | presidential | candidate</td>
+    </tr>
+    <tr>
+      <td>4</td>
+      <td>0.3517</td>
+      <td>0</td>
+      <td>investigation | fbi | mueller | trump | russian | russia | comey | attorney | counsel | intelligence</td>
+    </tr>
+    <tr>
+      <td>5</td>
+      <td>0.2985</td>
+      <td>0</td>
+      <td>election | voter | voting | vote | state | ballots | elections | votes | fraud | voters</td>
+    </tr>
+    <tr>
+      <td>6</td>
+      <td>0.3173</td>
+      <td>0</td>
+      <td>court | supreme court | supreme | judge | justice | ruling | law | case | federal | legal</td>
+    </tr>
+    <tr>
+      <td>7</td>
+      <td>0.2621</td>
+      <td>0</td>
+      <td>military | iran | war | foreign | syria | nuclear | security | iraq | united | obama</td>
+    </tr>
+    <tr>
+      <td>8</td>
+      <td>0.2607</td>
+      <td>0</td>
+      <td>senate | republicans | house | democrats | republican | mcconnell | gop | leader | sen | senators</td>
+    </tr>
+    <tr>
+      <td>9</td>
+      <td>0.5001</td>
+      <td>0</td>
+      <td>health | insurance | care | health care | obamacare | health insurance | affordable | coverage | care act | affordable care</td>
+    </tr>
+    <tr>
+      <td>10</td>
+      <td>0.2506</td>
+      <td>0</td>
+      <td>story continues | advertisement story | advertisement | continues | story | reported | pic twitter | pic | twitter com | com</td>
+    </tr>
+    <tr>
+      <td>11</td>
+      <td>0.3426</td>
+      <td>0</td>
+      <td>trump | biden | president | donald | donald trump | joe | joe biden | president trump | white house | president donald</td>
+    </tr>
+    <tr>
+      <td>12</td>
+      <td>0.1240</td>
+      <td>1</td>
+      <td>company | facebook | media | news | information | website | million | google | online | email</td>
+    </tr>
+    <tr>
+      <td>13</td>
+      <td>0.3222</td>
+      <td>0</td>
+      <td>percent | poll | survey | points | voters | percentage | conducted | percentage points | independents | polls</td>
+    </tr>
+    <tr>
+      <td>14</td>
+      <td>0.2154</td>
+      <td>0</td>
+      <td>abortion | women | sex | gay | marriage | woman | sexual | abortions | parenthood | religious</td>
+    </tr>
+    <tr>
+      <td>15</td>
+      <td>0.1593</td>
+      <td>0</td>
+      <td>black | history | america | american | political | white | society | social | movement | liberal</td>
+    </tr>
+    <tr>
+      <td>16</td>
+      <td>0.4162</td>
+      <td>0</td>
+      <td>climate | climate change | warming | change | global | energy | global warming | emissions | carbon | gas</td>
+    </tr>
+    <tr>
+      <td>17</td>
+      <td>0.1664</td>
+      <td>0</td>
+      <td>romney | obama | mitt | republican | mitt romney | gop | cruz | bush | campaign | party</td>
+    </tr>
+    <tr>
+      <td>18</td>
+      <td>0.2446</td>
+      <td>0</td>
+      <td>immigration | border | immigrants | illegal | ice | immigrant | enforcement | deportation | amnesty | customs</td>
+    </tr>
+    <tr>
+      <td>19</td>
+      <td>0.1929</td>
+      <td>0</td>
+      <td>police | officers | officer | said | city | arrested | black | county | protesters | man</td>
+    </tr>
+    <tr>
+      <td>20</td>
+      <td>0.3875</td>
+      <td>0</td>
+      <td>gun | guns | gun control | second amendment | shooting | control | amendment | firearms | school | nra</td>
+    </tr>
+  </tbody>
+</table></details><details><summary>clean/F6</summary><table border="1" class="dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th>编号</th>
+      <th>一致性</th>
+      <th>媒体词数</th>
+      <th>前十关键词</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>1</td>
+      <td>0.1893</td>
+      <td>0</td>
+      <td>don | know | just | think | like | ve | really | people | want | things</td>
+    </tr>
+    <tr>
+      <td>2</td>
+      <td>0.2644</td>
+      <td>0</td>
+      <td>tax | income | taxes | economy | percent | economic | rate | jobs | cuts | pay</td>
+    </tr>
+    <tr>
+      <td>3</td>
+      <td>0.4208</td>
+      <td>0</td>
+      <td>clinton | sanders | hillary | hillary clinton | bernie | democratic | bernie sanders | campaign | presidential | candidate</td>
+    </tr>
+    <tr>
+      <td>4</td>
+      <td>0.3517</td>
+      <td>0</td>
+      <td>investigation | fbi | mueller | russian | trump | russia | attorney | counsel | comey | intelligence</td>
+    </tr>
+    <tr>
+      <td>5</td>
+      <td>0.3173</td>
+      <td>0</td>
+      <td>court | supreme court | supreme | law | judge | justice | federal | legal | ruling | case</td>
+    </tr>
+    <tr>
+      <td>6</td>
+      <td>0.2398</td>
+      <td>0</td>
+      <td>police | officers | city | officer | arrested | said | enforcement | black | law enforcement | protesters</td>
+    </tr>
+    <tr>
+      <td>7</td>
+      <td>0.2767</td>
+      <td>0</td>
+      <td>military | war | iran | foreign | united | united states | security | syria | nuclear | iraq</td>
+    </tr>
+    <tr>
+      <td>8</td>
+      <td>0.2473</td>
+      <td>0</td>
+      <td>senate | republicans | house | democrats | republican | mcconnell | leader | gop | sen | committee</td>
+    </tr>
+    <tr>
+      <td>9</td>
+      <td>0.3551</td>
+      <td>0</td>
+      <td>trump | biden | president | donald | donald trump | joe | joe biden | president trump | president donald | 2020</td>
+    </tr>
+    <tr>
+      <td>10</td>
+      <td>0.2506</td>
+      <td>0</td>
+      <td>advertisement | story continues | advertisement story | continues | story | reported | pic twitter | pic | twitter com | com</td>
+    </tr>
+    <tr>
+      <td>11</td>
+      <td>0.5001</td>
+      <td>0</td>
+      <td>health | insurance | care | health care | obamacare | health insurance | affordable | coverage | care act | affordable care</td>
+    </tr>
+    <tr>
+      <td>12</td>
+      <td>0.1553</td>
+      <td>2</td>
+      <td>news | media | facebook | company | twitter | website | online | fox | google | social media</td>
+    </tr>
+    <tr>
+      <td>13</td>
+      <td>0.2756</td>
+      <td>0</td>
+      <td>voters | percent | election | vote | poll | voting | voter | elections | democrats | polls</td>
+    </tr>
+    <tr>
+      <td>14</td>
+      <td>0.2154</td>
+      <td>0</td>
+      <td>women | abortion | sex | marriage | gay | woman | life | sexual | abortions | parenthood</td>
+    </tr>
+    <tr>
+      <td>15</td>
+      <td>0.1744</td>
+      <td>0</td>
+      <td>history | black | america | political | american | society | liberal | movement | social | americans</td>
+    </tr>
+    <tr>
+      <td>16</td>
+      <td>0.3965</td>
+      <td>0</td>
+      <td>climate | climate change | warming | change | global | global warming | energy | science | carbon | environmental</td>
+    </tr>
+    <tr>
+      <td>17</td>
+      <td>0.2473</td>
+      <td>0</td>
+      <td>obama | president | barack | barack obama | president obama | white house | white | romney | house | mr</td>
+    </tr>
+    <tr>
+      <td>18</td>
+      <td>0.2716</td>
+      <td>0</td>
+      <td>students | school | student | schools | university | education | campus | teachers | high school | parents</td>
+    </tr>
+    <tr>
+      <td>19</td>
+      <td>0.1018</td>
+      <td>0</td>
+      <td>cruz | republican | romney | gop | candidate | party | campaign | paul | rubio | ted</td>
+    </tr>
+    <tr>
+      <td>20</td>
+      <td>0.3503</td>
+      <td>0</td>
+      <td>gun | guns | gun control | shooting | control | amendment | rifle | weapons | laws | violence</td>
+    </tr>
+  </tbody>
+</table></details><details><summary>clean/S1</summary><table border="1" class="dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th>编号</th>
+      <th>一致性</th>
+      <th>媒体词数</th>
+      <th>前十关键词</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>1</td>
+      <td>0.1893</td>
+      <td>0</td>
+      <td>don | know | just | like | think | ve | really | people | want | things</td>
+    </tr>
+    <tr>
+      <td>2</td>
+      <td>0.2881</td>
+      <td>0</td>
+      <td>tax | income | taxes | economy | economic | rate | percent | jobs | cuts | growth</td>
+    </tr>
+    <tr>
+      <td>3</td>
+      <td>0.2694</td>
+      <td>0</td>
+      <td>percent | romney | poll | voters | republican | polls | obama | mitt | mitt romney | survey</td>
+    </tr>
+    <tr>
+      <td>4</td>
+      <td>0.3517</td>
+      <td>0</td>
+      <td>investigation | fbi | mueller | russian | russia | comey | attorney | counsel | trump | intelligence</td>
+    </tr>
+    <tr>
+      <td>5</td>
+      <td>0.3085</td>
+      <td>0</td>
+      <td>voter | election | voting | vote | ballots | state | fraud | votes | elections | ballot</td>
+    </tr>
+    <tr>
+      <td>6</td>
+      <td>0.3173</td>
+      <td>0</td>
+      <td>court | supreme court | supreme | judge | justice | ruling | law | case | federal | legal</td>
+    </tr>
+    <tr>
+      <td>7</td>
+      <td>0.2621</td>
+      <td>0</td>
+      <td>military | iran | war | foreign | syria | nuclear | obama | security | iraq | united</td>
+    </tr>
+    <tr>
+      <td>8</td>
+      <td>0.2665</td>
+      <td>0</td>
+      <td>senate | republicans | house | republican | democrats | gop | mcconnell | sen | leader | party</td>
+    </tr>
+    <tr>
+      <td>9</td>
+      <td>0.4594</td>
+      <td>0</td>
+      <td>covid | covid 19 | coronavirus | 19 | pandemic | virus | health | fauci | disease | vaccine</td>
+    </tr>
+    <tr>
+      <td>10</td>
+      <td>0.5001</td>
+      <td>0</td>
+      <td>health | insurance | care | obamacare | health care | health insurance | coverage | affordable | care act | affordable care</td>
+    </tr>
+    <tr>
+      <td>11</td>
+      <td>0.2506</td>
+      <td>0</td>
+      <td>advertisement story | story continues | advertisement | continues | story | reported | pic twitter | pic | twitter com | com</td>
+    </tr>
+    <tr>
+      <td>12</td>
+      <td>0.1082</td>
+      <td>1</td>
+      <td>company | facebook | million | information | media | website | companies | google | money | news</td>
+    </tr>
+    <tr>
+      <td>13</td>
+      <td>0.4208</td>
+      <td>0</td>
+      <td>clinton | sanders | hillary | hillary clinton | bernie | democratic | bernie sanders | campaign | presidential | candidate</td>
+    </tr>
+    <tr>
+      <td>14</td>
+      <td>0.1847</td>
+      <td>0</td>
+      <td>abortion | women | abortions | sex | parenthood | woman | planned parenthood | gay | marriage | life</td>
+    </tr>
+    <tr>
+      <td>15</td>
+      <td>0.1460</td>
+      <td>0</td>
+      <td>black | history | america | american | white | political | society | social | movement | people</td>
+    </tr>
+    <tr>
+      <td>16</td>
+      <td>0.4162</td>
+      <td>0</td>
+      <td>climate | climate change | warming | change | energy | global | emissions | global warming | carbon | gas</td>
+    </tr>
+    <tr>
+      <td>17</td>
+      <td>0.2446</td>
+      <td>0</td>
+      <td>immigration | border | immigrants | ice | illegal | enforcement | immigrant | deportation | customs | amnesty</td>
+    </tr>
+    <tr>
+      <td>18</td>
+      <td>0.3017</td>
+      <td>0</td>
+      <td>trump | president | donald | donald trump | biden | president trump | white house | white | joe | president donald</td>
+    </tr>
+    <tr>
+      <td>19</td>
+      <td>0.1929</td>
+      <td>0</td>
+      <td>police | officers | officer | said | city | arrested | black | county | man | protesters</td>
+    </tr>
+    <tr>
+      <td>20</td>
+      <td>0.3875</td>
+      <td>0</td>
+      <td>gun | guns | gun control | shooting | second amendment | school | control | firearms | nra | amendment</td>
+    </tr>
+  </tbody>
+</table></details><details><summary>clean/S2</summary><table border="1" class="dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th>编号</th>
+      <th>一致性</th>
+      <th>媒体词数</th>
+      <th>前十关键词</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>1</td>
+      <td>0.1903</td>
+      <td>0</td>
+      <td>know | don | just | think | like | ve | really | people | want | going</td>
+    </tr>
+    <tr>
+      <td>2</td>
+      <td>0.2881</td>
+      <td>0</td>
+      <td>tax | income | taxes | economy | percent | rate | cuts | economic | jobs | growth</td>
+    </tr>
+    <tr>
+      <td>3</td>
+      <td>0.2586</td>
+      <td>0</td>
+      <td>percent | voters | poll | romney | republican | election | polls | vote | party | republicans</td>
+    </tr>
+    <tr>
+      <td>4</td>
+      <td>0.3517</td>
+      <td>0</td>
+      <td>investigation | fbi | mueller | russian | russia | trump | comey | counsel | attorney | intelligence</td>
+    </tr>
+    <tr>
+      <td>5</td>
+      <td>0.2899</td>
+      <td>0</td>
+      <td>court | supreme court | supreme | judge | justice | law | ruling | state | federal | case</td>
+    </tr>
+    <tr>
+      <td>6</td>
+      <td>0.1692</td>
+      <td>0</td>
+      <td>war | world | political | history | power | government | society | free | party | america</td>
+    </tr>
+    <tr>
+      <td>7</td>
+      <td>0.2711</td>
+      <td>0</td>
+      <td>military | iran | obama | syria | war | foreign | nuclear | security | iraq | administration</td>
+    </tr>
+    <tr>
+      <td>8</td>
+      <td>0.2607</td>
+      <td>0</td>
+      <td>senate | republicans | house | republican | democrats | gop | mcconnell | sen | leader | senators</td>
+    </tr>
+    <tr>
+      <td>9</td>
+      <td>0.4594</td>
+      <td>0</td>
+      <td>covid | covid 19 | coronavirus | 19 | pandemic | virus | fauci | health | disease | vaccine</td>
+    </tr>
+    <tr>
+      <td>10</td>
+      <td>0.5001</td>
+      <td>0</td>
+      <td>health | insurance | care | obamacare | health care | health insurance | coverage | affordable | care act | affordable care</td>
+    </tr>
+    <tr>
+      <td>11</td>
+      <td>0.1176</td>
+      <td>0</td>
+      <td>company | million | money | companies | organization | information | donors | website | group | 000</td>
+    </tr>
+    <tr>
+      <td>12</td>
+      <td>0.4208</td>
+      <td>0</td>
+      <td>clinton | sanders | hillary | hillary clinton | bernie | democratic | bernie sanders | campaign | presidential | candidate</td>
+    </tr>
+    <tr>
+      <td>13</td>
+      <td>0.1812</td>
+      <td>0</td>
+      <td>abortion | women | marriage | gay | abortions | sex | religious | parenthood | planned parenthood | woman</td>
+    </tr>
+    <tr>
+      <td>14</td>
+      <td>0.3106</td>
+      <td>0</td>
+      <td>black | white | racist | racial | racism | african | black people | white people | race | people</td>
+    </tr>
+    <tr>
+      <td>15</td>
+      <td>0.4162</td>
+      <td>0</td>
+      <td>climate | climate change | warming | change | energy | global | emissions | global warming | carbon | gas</td>
+    </tr>
+    <tr>
+      <td>16</td>
+      <td>0.2446</td>
+      <td>0</td>
+      <td>immigration | border | immigrants | ice | illegal | immigrant | enforcement | deportation | customs | amnesty</td>
+    </tr>
+    <tr>
+      <td>17</td>
+      <td>0.3426</td>
+      <td>0</td>
+      <td>trump | biden | president | donald | donald trump | president trump | joe | joe biden | president donald | white house</td>
+    </tr>
+    <tr>
+      <td>18</td>
+      <td>0.2720</td>
+      <td>0</td>
+      <td>police | officers | officer | arrested | city | county | law enforcement | protesters | enforcement | man</td>
+    </tr>
+    <tr>
+      <td>19</td>
+      <td>0.4898</td>
+      <td>0</td>
+      <td>gun | guns | gun control | second amendment | shooting | firearms | control | nra | amendment | rifle</td>
+    </tr>
+    <tr>
+      <td>20</td>
+      <td>0.2716</td>
+      <td>0</td>
+      <td>students | school | student | schools | university | campus | teachers | education | high school | parents</td>
+    </tr>
+  </tbody>
+</table></details><details><summary>clean/S3</summary><table border="1" class="dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th>编号</th>
+      <th>一致性</th>
+      <th>媒体词数</th>
+      <th>前十关键词</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>1</td>
+      <td>0.1893</td>
+      <td>0</td>
+      <td>don | know | just | think | like | ve | really | people | want | things</td>
+    </tr>
+    <tr>
+      <td>2</td>
+      <td>0.3017</td>
+      <td>0</td>
+      <td>tax | income | taxes | economy | economic | cuts | rate | jobs | growth | budget</td>
+    </tr>
+    <tr>
+      <td>3</td>
+      <td>0.3036</td>
+      <td>0</td>
+      <td>percent | poll | survey | voters | points | percentage | conducted | democrats | percentage points | independents</td>
+    </tr>
+    <tr>
+      <td>4</td>
+      <td>0.4108</td>
+      <td>0</td>
+      <td>investigation | trump | fbi | mueller | russian | russia | comey | counsel | attorney | special counsel</td>
+    </tr>
+    <tr>
+      <td>5</td>
+      <td>0.3085</td>
+      <td>0</td>
+      <td>election | voter | voting | vote | ballots | state | fraud | votes | elections | ballot</td>
+    </tr>
+    <tr>
+      <td>6</td>
+      <td>0.3173</td>
+      <td>0</td>
+      <td>court | supreme court | supreme | judge | justice | ruling | case | law | federal | legal</td>
+    </tr>
+    <tr>
+      <td>7</td>
+      <td>0.2621</td>
+      <td>0</td>
+      <td>military | iran | war | syria | foreign | nuclear | security | obama | iraq | united</td>
+    </tr>
+    <tr>
+      <td>8</td>
+      <td>0.2607</td>
+      <td>0</td>
+      <td>senate | republicans | house | democrats | republican | gop | mcconnell | leader | sen | senators</td>
+    </tr>
+    <tr>
+      <td>9</td>
+      <td>0.3254</td>
+      <td>0</td>
+      <td>trump | biden | president | donald | donald trump | joe | joe biden | covid | coronavirus | president trump</td>
+    </tr>
+    <tr>
+      <td>10</td>
+      <td>0.5001</td>
+      <td>0</td>
+      <td>health | insurance | care | obamacare | health care | health insurance | coverage | affordable | care act | affordable care</td>
+    </tr>
+    <tr>
+      <td>11</td>
+      <td>0.1297</td>
+      <td>0</td>
+      <td>company | million | money | companies | information | organization | data | website | donors | 000</td>
+    </tr>
+    <tr>
+      <td>12</td>
+      <td>0.4208</td>
+      <td>0</td>
+      <td>clinton | sanders | hillary | hillary clinton | bernie | democratic | bernie sanders | campaign | presidential | candidate</td>
+    </tr>
+    <tr>
+      <td>13</td>
+      <td>0.2680</td>
+      <td>0</td>
+      <td>abortion | women | abortions | parenthood | planned parenthood | life | woman | planned | religious | pro</td>
+    </tr>
+    <tr>
+      <td>14</td>
+      <td>0.1726</td>
+      <td>0</td>
+      <td>history | america | american | black | political | society | movement | social | war | world</td>
+    </tr>
+    <tr>
+      <td>15</td>
+      <td>0.4162</td>
+      <td>0</td>
+      <td>climate | climate change | warming | change | global | energy | emissions | global warming | carbon | gas</td>
+    </tr>
+    <tr>
+      <td>16</td>
+      <td>0.2446</td>
+      <td>0</td>
+      <td>immigration | border | immigrants | ice | illegal | enforcement | immigrant | deportation | customs | amnesty</td>
+    </tr>
+    <tr>
+      <td>17</td>
+      <td>0.1601</td>
+      <td>0</td>
+      <td>romney | republican | mitt | obama | mitt romney | gop | campaign | cruz | candidate | presidential</td>
+    </tr>
+    <tr>
+      <td>18</td>
+      <td>0.2166</td>
+      <td>0</td>
+      <td>police | officers | officer | city | arrested | black | protesters | man | county | protests</td>
+    </tr>
+    <tr>
+      <td>19</td>
+      <td>0.4898</td>
+      <td>0</td>
+      <td>gun | guns | gun control | second amendment | shooting | firearms | control | nra | amendment | rifle</td>
+    </tr>
+    <tr>
+      <td>20</td>
+      <td>0.2716</td>
+      <td>0</td>
+      <td>students | school | student | schools | university | campus | education | teachers | high school | parents</td>
+    </tr>
+  </tbody>
+</table></details><details><summary>clean/S4</summary><table border="1" class="dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th>编号</th>
+      <th>一致性</th>
+      <th>媒体词数</th>
+      <th>前十关键词</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>1</td>
+      <td>0.1903</td>
+      <td>0</td>
+      <td>know | don | just | think | like | ve | people | really | going | want</td>
+    </tr>
+    <tr>
+      <td>2</td>
+      <td>0.3017</td>
+      <td>0</td>
+      <td>tax | income | taxes | economy | economic | cuts | rate | jobs | growth | budget</td>
+    </tr>
+    <tr>
+      <td>3</td>
+      <td>0.2758</td>
+      <td>0</td>
+      <td>campaign | candidate | presidential | democratic | candidates | party | primary | republican | voters | race</td>
+    </tr>
+    <tr>
+      <td>4</td>
+      <td>0.3388</td>
+      <td>0</td>
+      <td>investigation | fbi | mueller | russian | russia | comey | counsel | attorney | intelligence | president</td>
+    </tr>
+    <tr>
+      <td>5</td>
+      <td>0.2562</td>
+      <td>0</td>
+      <td>military | iran | war | syria | foreign | nuclear | security | united | iraq | president</td>
+    </tr>
+    <tr>
+      <td>6</td>
+      <td>0.3317</td>
+      <td>0</td>
+      <td>court | supreme court | supreme | judge | justice | ruling | case | law | federal | justices</td>
+    </tr>
+    <tr>
+      <td>7</td>
+      <td>0.1682</td>
+      <td>0</td>
+      <td>history | america | american | political | society | black | world | war | social | power</td>
+    </tr>
+    <tr>
+      <td>8</td>
+      <td>0.2421</td>
+      <td>0</td>
+      <td>senate | house | republicans | democrats | republican | gop | mcconnell | leader | sen | rep</td>
+    </tr>
+    <tr>
+      <td>9</td>
+      <td>0.5001</td>
+      <td>0</td>
+      <td>health | insurance | care | obamacare | health care | health insurance | coverage | affordable | care act | affordable care</td>
+    </tr>
+    <tr>
+      <td>10</td>
+      <td>0.4162</td>
+      <td>0</td>
+      <td>climate | climate change | warming | change | energy | global | emissions | global warming | carbon | gas</td>
+    </tr>
+    <tr>
+      <td>11</td>
+      <td>0.3244</td>
+      <td>0</td>
+      <td>gay | marriage | sex | religious | gay marriage | sex marriage | christian | rights | couples | church</td>
+    </tr>
+    <tr>
+      <td>12</td>
+      <td>0.4594</td>
+      <td>0</td>
+      <td>covid | coronavirus | covid 19 | 19 | pandemic | virus | fauci | health | disease | vaccine</td>
+    </tr>
+    <tr>
+      <td>13</td>
+      <td>0.3222</td>
+      <td>0</td>
+      <td>percent | poll | survey | voters | points | percentage | conducted | polls | percentage points | independents</td>
+    </tr>
+    <tr>
+      <td>14</td>
+      <td>0.4898</td>
+      <td>0</td>
+      <td>gun | guns | gun control | second amendment | shooting | firearms | control | nra | amendment | rifle</td>
+    </tr>
+    <tr>
+      <td>15</td>
+      <td>0.2446</td>
+      <td>0</td>
+      <td>immigration | border | immigrants | ice | illegal | immigrant | enforcement | deportation | customs | amnesty</td>
+    </tr>
+    <tr>
+      <td>16</td>
+      <td>0.2400</td>
+      <td>0</td>
+      <td>police | officers | officer | black | city | arrested | protesters | man | protests | law enforcement</td>
+    </tr>
+    <tr>
+      <td>17</td>
+      <td>0.1139</td>
+      <td>0</td>
+      <td>company | million | money | companies | information | organization | website | data | media | google</td>
+    </tr>
+    <tr>
+      <td>18</td>
+      <td>0.3069</td>
+      <td>0</td>
+      <td>students | school | student | schools | university | campus | education | teachers | high school | college</td>
+    </tr>
+    <tr>
+      <td>19</td>
+      <td>0.3085</td>
+      <td>0</td>
+      <td>election | voter | voting | ballots | vote | fraud | state | votes | elections | ballot</td>
+    </tr>
+    <tr>
+      <td>20</td>
+      <td>0.3808</td>
+      <td>0</td>
+      <td>abortion | women | abortions | parenthood | planned parenthood | planned | life | woman | pregnancy | pro life</td>
+    </tr>
+  </tbody>
+</table></details><h2>方法、数据来源与复现</h2><pre>脚本目录为主题发现下的 E1 文本特征选择实验。以下操作均从该目录开始。
+在脚本目录依次执行 python sample.py、python run.py，按结论中的入选参数执行测试命令，最后 python report.py。环境见 requirements.txt。依赖项目仓库 scripts/inspect_course.py 和 data/course/raw/reddit_ideology_v1/all_articles 两份 JSON。数据来源 Reddit Ideology Database v1，DOI 10.17632/2tdr9sjd83.1，CC BY 4.0。
+
+sample.py 直接读取原始版 226010 条，保留 100–5000 个空白分词的全文，合并空白、小写后取 SHA-256，跨社区相同正文保留首次出现（先 Liberal，后 Conservative，有归属偏差）。过滤去重后共 219851 篇。以 UTC 年和社区为层，蓄水池每层最多 200，取两边较小值向下取整到 20 的倍数。2008–2010 未入样，不代表没有新闻。2011–2021 每年每社区训练 140、验证 30、测试 30。随机种子 42。split.csv 为原始数组零起点索引及指纹，sample.joblib 为本地样本。此划分独立于 E0，后续比较应沿用相同指纹分组。
+
+run.py 固定 K=20，TF-IDF 上限 50000，max_df=0.85，对数词频，L2 归一化。二元词组在去停用词后生成。仅训练集拟合。每组 joblib 含向量器（词表、IDF）与 NMF。npy 为验证集或测试集主题权重，按 H 的行 L2 范数补偿 W 后逐篇归一化。各组主题编号不可直接对齐。
+
+每主题前十词的 45 对按文档共现计算 NPMI，零共现记 -1，等权平均。区间为固定模型下按文章重抽 500 次的 95% 百分位区间，未包含重训波动。多样性为 200 个位置中不同特征的比例。覆盖率为有正主题权重的文章比例。媒体候选指前十词至少三项命中媒体表，含 news、press 等宽泛词，删除这些词会机械降低计数。拟合秒含向量化和 NMF，峰值为各进程拟合结束前的工作集峰值，含加载开销。关键词解读为模型辅助定性检查，未进行独立人工盲评。
+补充复现步骤
+原始轮完成后执行 python clean.py，再进入 clean 目录运行 python run.py 和 python run.py S2 2 5 2 1，返回上级运行 python report.py。clean/templates.joblib 为训练集重复片段。报告中的来源数依据下列主题编号复核，按 F1–F6、S1–S4 顺序列出，清理后各组均未见明确品牌主导。
+F1 2/5/7/13/19/20
+F2 2/5/7/13/20
+F3 2/3/4/10/11/16/17/20
+F4 2/3/4/9/10/19
+F5 2/3/4/9/15/16
+F6 2/3/4/12/16/20
+S1 同 F4
+S2 2/3/4/9/10/18/20
+S3 2/3/4/9/10/16
+S4 2/3/4/9/10/17
+</pre><p>本轮仅用于筛选。后续 E2 应核对 E0 正文索引及分组，训练规模变化后重新验证频次阈值。K=20 仅用于控制变量，最终主题数由 E3 决定。</p>
