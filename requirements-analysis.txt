@@ -1,0 +1,3 @@
+-r requirements.txt
+# Keep plotting compatible with NumPy 1.x and the existing PyArrow 14 environment.
+matplotlib==3.10.8

@@ -1,0 +1,4 @@
+reference,comparison,reference_terms,comparison_terms,shared_terms,jaccard
+time_matched,time_matched_seed2026,40,40,27,0.5094339622641509
+source_control_reference,time_domain_matched,40,40,9,0.1267605633802817
+time_matched,time_matched_strict,40,40,38,0.9047619047619048

@@ -1,0 +1,24 @@
+{
+  "schema_version": 1,
+  "status": "exploratory_pending_analysis_confirmation",
+  "primary_cohort": "time_matched",
+  "stopword_profile": "S3",
+  "prior_strength": 1000.0,
+  "prior_strength_sensitivity": [100.0, 1000.0, 10000.0],
+  "minimum_combined_document_frequency": 5,
+  "minimum_document_rate": 0.0,
+  "preference_threshold": 2.0,
+  "strong_threshold": 3.0,
+  "export_terms_per_direction": 50,
+  "export_neutral_terms": 10,
+  "sampling_seed": 42,
+  "month_cap_per_community": 20,
+  "domain_cap_per_month_community": 5,
+  "pending_decisions": [
+    "Analysis owner must confirm pooled empirical prior and its strength; 1000 is a trial value, not a published project decision.",
+    "Confirm S3 for V3; S2 and S4 sensitivity results are supplied.",
+    "Confirm sampling unit, selected date range and shared-month scope; primary is a time-matched sample, not a full-corpus estimate.",
+    "Confirm whether a minimum document rate is needed; trial run uses only combined document frequency >= 5.",
+    "Time/topic filtering requires matching aggregates or a calculation service; a fixed JSON does not implement dynamic recalculation."
+  ]
+}

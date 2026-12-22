@@ -1,0 +1,82 @@
+{
+  "schema_version": 1,
+  "artifacts": [
+    {
+      "path": "diagnostics.json",
+      "bytes": 1037,
+      "sha256": "771d334c1f215f4101f1a7a1ad394f9c69682f4b6d3107d7850f779fe7fccfb9"
+    },
+    {
+      "path": "full_unique_in_group.json",
+      "bytes": 59448,
+      "sha256": "815dbad380fbf0492e8e128fcd21d5bbc046cf90df554fcd662e29e03b434f9d"
+    },
+    {
+      "path": "metadata.json",
+      "bytes": 6215,
+      "sha256": "5f18d635f3d22c3812d3c279cb62d32289526895edd5d78c65f180aa1cee70ff"
+    },
+    {
+      "path": "monthly_denominators.csv",
+      "bytes": 69701,
+      "sha256": "442a744d0f04e4edeec077e1e302ace2e38cac2294dd24dae086e51d08df1e29"
+    },
+    {
+      "path": "quality_checks.json",
+      "bytes": 483,
+      "sha256": "6a88de6aab0e8538a166e54761266e833e8b1b91c40fdc1dc69879c3c64c499f"
+    },
+    {
+      "path": "sensitivity.csv",
+      "bytes": 796,
+      "sha256": "6c550e6f2fcf0a0743850d51bd449aa97fb43c9c5b62e793199e542ba7ead5b6"
+    },
+    {
+      "path": "source_control_reference.json",
+      "bytes": 58186,
+      "sha256": "2a839130ff0007deff87516dce70c3dbda32d40001d91bf20fcb4fb0916b3955"
+    },
+    {
+      "path": "stress_sensitivity.csv",
+      "bytes": 213,
+      "sha256": "eef4642d159753a397dae7f268be91242c09181c0fdfd50c1f2e2eee6399af1d"
+    },
+    {
+      "path": "term_comparison.csv",
+      "bytes": 19508,
+      "sha256": "fc5411d3dedc08e7a17c6386bca281591dbd683c8818e7a53d9350c96806aa21"
+    },
+    {
+      "path": "term_comparison.json",
+      "bytes": 58186,
+      "sha256": "76e2e39d0e46c9bb1a3a769af9a85b86c1b1325984660953aa6c9ac823ce3c89"
+    },
+    {
+      "path": "term_diagnostics.csv",
+      "bytes": 17434,
+      "sha256": "7d507402d43ac42a8e469ad791af525c276e4b81c8b33295e3fc5a602e9ebee3"
+    },
+    {
+      "path": "time_domain_matched.json",
+      "bytes": 58197,
+      "sha256": "36f1f6fd146e92da6e60911e740c8ecc0f8ea922e03d45e893b3eff3a7493295"
+    },
+    {
+      "path": "time_matched.json",
+      "bytes": 58186,
+      "sha256": "76e2e39d0e46c9bb1a3a769af9a85b86c1b1325984660953aa6c9ac823ce3c89"
+    },
+    {
+      "path": "time_matched_seed2026.json",
+      "bytes": 58214,
+      "sha256": "6c62818649efb64affff810c5a71330d238ae6e4d2f1ee6fe40fc850729a3351"
+    },
+    {
+      "path": "time_matched_strict.json",
+      "bytes": 56250,
+      "sha256": "3fbcb40f8ab74aa7352d0bb4c3a4feff03decec079c76930effc1018b90466c7"
+    }
+  ],
+  "kind": "v3_lexical_frontend_aggregates",
+  "status": "exploratory_pending_analysis_confirmation"
+}
