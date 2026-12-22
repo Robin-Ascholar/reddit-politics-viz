@@ -1,0 +1,12 @@
+{
+  "primary_agenda_metric": "delta_pp = 100*(share_after-share_before), with body-hash cluster bootstrap CI",
+  "secondary_metric": "rel_pct = 100*(share_after/share_before-1), only shown when min(n_before,n_after)>=100 and share_before>=2pp; otherwise null",
+  "rel_min_baseline_n": 100,
+  "rel_min_baseline_share_pp": 2.0,
+  "ranking_rule": "rank and summarize by |delta_pp|, never by relative %",
+  "log_ratio": "appendix only, not default",
+  "activity_metric": "raw share counts n and relative count change only if n_before>=100; event-day count never enters equal-window relative rate",
+  "JSD_metric": "A1 continuous weights J_equal primary; A2 hit-count JSD is not comparable",
+  "decision": "M1 delta_pp + J_equal primary; M2 relative rate guarded companion; M0 only for activity volume",
+  "frozen_before_formal_events": true
+}

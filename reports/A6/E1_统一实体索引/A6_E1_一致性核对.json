@@ -1,0 +1,42 @@
+{
+  "rows": 220832,
+  "unique_share_id": 220832,
+  "unique_body_hash": 219851,
+  "non_test_rows": 220162,
+  "test_rows": 670,
+  "group_counts": {
+    "C": 199030,
+    "L": 21802
+  },
+  "split_counts": {
+    "outside": 216346,
+    "train": 3144,
+    "valid": 672,
+    "test": 670
+  },
+  "body_id_coverage": 1.0,
+  "max_abs_weight_diff_vs_A4_cache": 2.980215452197399e-08,
+  "max_abs_retained_diff_vs_A4_cache": 2.9802185053107166e-08,
+  "topics_string_mismatch_vs_A4_cache": 0,
+  "sentiment_mismatch_vs_A4_cache": 0,
+  "sentiment_missing": 670,
+  "sentiment_missing_equals_test": true,
+  "missing_sentiment_reason_counts": {
+    "test_isolated": 670
+  },
+  "sentiment_counts": {
+    "positive": 82267,
+    "neutral": 72596,
+    "negative": 65299,
+    "NaN": 670
+  },
+  "n_topics_max": 3,
+  "n_topics_mean": 1.3567961165048543,
+  "n_topics_distribution": {
+    "0": 24279,
+    "1": 109461,
+    "2": 71113,
+    "3": 15979
+  },
+  "body_rows_with_zero_retained": 645
+}

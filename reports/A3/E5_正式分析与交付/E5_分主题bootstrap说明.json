@@ -1,0 +1,7 @@
+{
+  "B": 500,
+  "seeds": "20261221+topic number",
+  "prior_fraction": 0.005,
+  "topics": "13 frozen A1 M6 labels, multilabel bodies counted in each belonging topic but not summed",
+  "seconds": 151.5
+}

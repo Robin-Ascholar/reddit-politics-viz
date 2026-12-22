@@ -1,0 +1,93 @@
+{
+  "a6_version": "A6-v1.0",
+  "a1_record_index": {
+    "rows": 220832,
+    "unique_share_id_g_colon_idx": 220832,
+    "unique_article_id": 219851,
+    "unique_body_hash": 219851,
+    "split_counts": {
+      "outside": 216346,
+      "train": 3144,
+      "valid": 672,
+      "test": 670
+    },
+    "group_counts": {
+      "C": 199030,
+      "L": 21802
+    },
+    "non_test_shares": 220162,
+    "test_shares": 670,
+    "non_test_unique_bodies": 219191
+  },
+  "a2_sentiment": {
+    "rows": 220832,
+    "docId_order_equal_A1_record_index": true,
+    "hash_equal_A1": true,
+    "missing_sentiment": 670,
+    "missing_equals_A1_test": true,
+    "missing_reason_values": {
+      "test_isolated": 670
+    },
+    "sentiment_counts": {
+      "positive": 82267,
+      "neutral": 72596,
+      "negative": 65299,
+      "NaN": 670
+    },
+    "link_rows": 220832,
+    "link_docId_equal_V4": true,
+    "link_sentiment_equal_V4": true,
+    "model": [
+      "VADER-lexicon-3.3.2"
+    ],
+    "input_scheme": [
+      "word_mean_0.25"
+    ]
+  },
+  "a3_body_scope": {
+    "bodies_primary_rows": 220783,
+    "unique_body_id": 219851,
+    "unique_hashes": 219851,
+    "split_counts": {
+      "outside": 216298,
+      "train": 3144,
+      "valid": 671,
+      "test": 670
+    },
+    "bodies_non_test_rows": 220113,
+    "non_test_share_rows_minus_body_group_rows": 49,
+    "note": "A3 bodies_primary 是去重后的 正文×社区 行；非test 的49条组内重复分享被折叠。"
+  },
+  "a4_time_scope": {
+    "metadata_non_test_shares": 220162,
+    "metadata_non_test_bodies": 219191,
+    "metadata_test_isolated_shares": 670,
+    "metadata_content_time_valid": false,
+    "metadata_main_period": "2011Q2-2021Q2",
+    "metadata_event_primary": [
+      "2016-11-08",
+      "2017-01-20",
+      "2018-11-06",
+      "2020-05-25",
+      "2020-11-03",
+      "2021-01-06"
+    ]
+  },
+  "a5_supplementary_scope": {
+    "mode_id": "supplementary_cross_community_participation_v1",
+    "source_id": "supplementary_binghamton_2024_election",
+    "source_role": "supplementary_reference",
+    "official_course_dataset": false,
+    "period_utc": [
+      "2024-07-01T02:17:35+00:00",
+      "2024-11-08T03:29:39+00:00"
+    ],
+    "evidence_rows": 110,
+    "evidence_unique_msg_key": 110,
+    "evidence_accounts": 12,
+    "evidence_communities": 19,
+    "pair_rows": 253,
+    "pair_support_ok": 96
+  },
+  "asset_inventory_missing": []
+}

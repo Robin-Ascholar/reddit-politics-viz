@@ -1,0 +1,5 @@
+﻿grain,main_periods,both_ge_30,both_ge_50,both_ge_100,both_ge_150,both_ge_200,min_nC,min_nL,median_nC,median_nL
+quarter,41,41,41,41,41,40,370,198,3786,442
+month,123,123,123,91,56,40,113,54,1224,137
+week,535,309,154,13,0,0,15,5,281,33
+day,3725,3,0,0,0,0,0,0,40,5

@@ -1,0 +1,7 @@
+﻿relation_type,direction,supported_now,verdict,decision_reason,scope
+direct_reply,directed,False,UNSUPPORTED_STOP,现有两份数据均无可用 parent_id/原生评论 ID；Arctic 仅 494 条记录出现且父节点不闭合。,仅可在将来补采后另立实验，不可由参与/同帖推断
+cross_community_reference,directed,False,UNSUPPORTED_STOP,没有可核验引用字段；课程数据的 URL 是分享链接而非对另一社区的引用。,不进入 V5
+cross_community_participation,undirected,True,PRIMARY,有 author/community/time/正文四类字段；去重后可建立账号—社区二部图，边可回连证据。,supplementary_reference 2024；不进入 course_primary；非直接回复
+same_thread_co_presence,undirected,exploratory_only,EXPLORATORY_ONLY_NOT_RUN,只有对话路径代理、无原生 thread/parent ID；重复路径、非随机采样、巨型帖会形成大团。,不进入正式 E2–E6 主网络；E5 列为未运行探索项
+course_content_co_sharing,undirected_content_overlap,content_only_not_A5_V5_interaction,CONTENT_ONLY_EXCLUDED_FROM_V5,课程语料只能证明两个来源社区分享相同新闻/来源，不能证明任何人物关系。,不属于 A5 互动层；仅作为来源隔离说明
+user_sequence_transition,directed_behavioral_sequence,excluded,EXCLUDED,观测序列不等于回复或注意流；窗口外活动不可见。,不进入 V5

@@ -1,0 +1,23 @@
+{
+  "activity_quarter_sums_dev": {
+    "C": 198690,
+    "L": 21472
+  },
+  "topic_quarter_share_sum_min_max": [
+    0.9999999963785705,
+    1.0000000024797724
+  ],
+  "topic_quarter_rows": 1404,
+  "topic_month_rows": 4082,
+  "event_window_count_diff_vs_E0_max_abs": 0,
+  "tier_counts": {
+    "C": 90,
+    "A": 50,
+    "B": 42
+  },
+  "rel_guard_violations": 0,
+  "point_outside_ci": 0,
+  "test_rows_in_formal_tables": 0,
+  "content_time_valid": false,
+  "all_checks_passed": true
+}

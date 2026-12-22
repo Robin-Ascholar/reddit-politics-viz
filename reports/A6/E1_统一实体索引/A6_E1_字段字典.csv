@@ -1,0 +1,50 @@
+﻿field,dtype,meaning,role,nullable
+share_id,str,分享唯一键 g:idx（与上游docId同值）,主键,False
+g,str,社区分组 C=Conservative / L=Liberal,分组,False
+community_label,str,g 的英文全称,展示,False
+idx,int64,该分享在社区原始JSON数组中的下标,回连原始来源,False
+article_id,int64,A1 唯一正文/文章 id（0..219850），对应权重/标签表,回连A1权重标签,False
+body_hash,str,规整后正文 SHA-256 指纹；跨分享去重键,回连A3正文,False
+body_id,int64,A3 t1_counts 矩阵行号/正文索引；同一hash跨社区同一body_id,回连A3词项证据,False
+created_utc,int64,Reddit分享UTC秒,V1时间,False
+date_utc,str,分享UTC日历日 YYYY-MM-DD,V1/V6时间,False
+quarter,str,分享UTC季度 YYYYQn,V2时序,False
+year,int64,分享UTC年份,辅助,False
+source,str,新闻来源站点（上游字符串，未做站点归并）,来源过滤/敏感性,False
+url,str,原始新闻URL，可能失效,原文链接，不保证可访问,False
+raw_words,int64,A1记录索引原词数,原文属性,False
+token_count,int64,"A3 T1a正文token数 [a-z]{2,}（含停用词/网页词）",词项分母参考,False
+share_count_body,int64,同一正文hash在全部分享中出现的次数（含test）,揭示正文复用,False
+split,str,A1冻结划分 train/valid/test/outside,测试隔离,False
+is_test,bool,split==test；证据/默认筛选必须排除,隔离标志,False
+default_visible,bool,默认前端/证据查询可见=非test,默认查询,False
+topics,str,A1 M6离散标签，空格分隔T01..T13，可空,多标签筛选,False
+primary_topic,str,A1 primary（0基编号+1对应Txx）；无标签为空,主主题,False
+n_topics,int16,M6标签个数0..3,多标签,False
+T01,float64,A1 E4 frozen_v1 聚合主题权重 T01（未重新归一化）,连续权重,False
+T02,float64,A1 E4 frozen_v1 聚合主题权重 T02（未重新归一化）,连续权重,False
+T03,float64,A1 E4 frozen_v1 聚合主题权重 T03（未重新归一化）,连续权重,False
+T04,float64,A1 E4 frozen_v1 聚合主题权重 T04（未重新归一化）,连续权重,False
+T05,float64,A1 E4 frozen_v1 聚合主题权重 T05（未重新归一化）,连续权重,False
+T06,float64,A1 E4 frozen_v1 聚合主题权重 T06（未重新归一化）,连续权重,False
+T07,float64,A1 E4 frozen_v1 聚合主题权重 T07（未重新归一化）,连续权重,False
+T08,float64,A1 E4 frozen_v1 聚合主题权重 T08（未重新归一化）,连续权重,False
+T09,float64,A1 E4 frozen_v1 聚合主题权重 T09（未重新归一化）,连续权重,False
+T10,float64,A1 E4 frozen_v1 聚合主题权重 T10（未重新归一化）,连续权重,False
+T11,float64,A1 E4 frozen_v1 聚合主题权重 T11（未重新归一化）,连续权重,False
+T12,float64,A1 E4 frozen_v1 聚合主题权重 T12（未重新归一化）,连续权重,False
+T13,float64,A1 E4 frozen_v1 聚合主题权重 T13（未重新归一化）,连续权重,False
+retained_weight,float64,A1冻结保留分量权重和（未保留项不进份额分母）,主题份额分母,False
+sum_topic_weight,float64,13个展示主题权重之和（供核对；一般<=retained_weight）,辅助,False
+sentiment,str,A2 VADER标签 positive/neutral/negative；test为空,V4筛选,True
+sentiment_score,float64,A2 VADER词均值分；test为空,V4解释,True
+sentiment_method,str,VADER-lexicon-3.3.2,版本,False
+sentiment_input,str,word_mean_0.25 输入聚合规则,版本,False
+sentiment_reason,str,非test为空；test为test_isolated,缺失原因,True
+source_id,str,course_reddit_ideology_v1,来源,False
+source_role,str,course_primary,来源隔离,False
+record_type,str,article_share = 一条Reddit新闻分享，不是唯一文章也不是评论,计数单位,False
+platform,str,Reddit,来源,False
+text_kind,str,news_article_body（本索引不含全文）,证据用摘录,False
+topic_version,str,A1冻结主题版本,版本,False
+sentiment_version,str,A2冻结情感版本,版本,False

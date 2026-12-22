@@ -1,0 +1,34 @@
+{
+  "source_common_definition": "sources with >=20 unique bodies in each community over non-test; source-balanced variant uses sources present in all four group-phase cells and equal total weight per source within group-phase",
+  "top_source": {
+    "C": "breitbart",
+    "L": "nytimes"
+  },
+  "common_source_count": 96,
+  "variants_body": [
+    "natural",
+    "body_earliest",
+    "window_dedup",
+    "share_count"
+  ],
+  "variants_source": [
+    "natural",
+    "common_only",
+    "source_balanced",
+    "leave_top_source"
+  ],
+  "window_sensitivity": [
+    7,
+    14,
+    28,
+    56
+  ],
+  "anchor_sensitivity_days": [
+    -1,
+    0,
+    1
+  ],
+  "seed_main": 20261221,
+  "seed_alt_offset": 77001,
+  "note": "Weighted variants change the target population and effective sample size; non-reversal or attenuation is reported, not hidden. No causal inference."
+}

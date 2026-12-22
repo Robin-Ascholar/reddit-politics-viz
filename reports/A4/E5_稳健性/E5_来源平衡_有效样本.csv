@@ -1,0 +1,29 @@
+﻿event_id,label,family,variant,g,phase,n_shares,n_valid_sentiment,n_sources,kish_effective_n
+2016-11-08,2016 美国总统选举日,source,source_balanced,C,before,246,246,35,84.4763003
+2016-11-08,2016 美国总统选举日,source,source_balanced,C,after,346,346,35,125.261759
+2016-11-08,2016 美国总统选举日,source,source_balanced,L,before,151,151,35,59.6990485
+2016-11-08,2016 美国总统选举日,source,source_balanced,L,after,167,167,35,80.7252012
+2017-01-20,2017 美国总统就职,source,source_balanced,C,before,248,248,29,81.5559927
+2017-01-20,2017 美国总统就职,source,source_balanced,C,after,267,267,29,90.6228046
+2017-01-20,2017 美国总统就职,source,source_balanced,L,before,109,109,29,56.9375305
+2017-01-20,2017 美国总统就职,source,source_balanced,L,after,210,210,29,87.5684976
+2018-11-06,2018 美国中期选举,source,source_balanced,C,before,278,278,17,85.8728575
+2018-11-06,2018 美国中期选举,source,source_balanced,C,after,346,346,17,63.9220445
+2018-11-06,2018 美国中期选举,source,source_balanced,L,before,59,59,17,34.1213104
+2018-11-06,2018 美国中期选举,source,source_balanced,L,after,60,60,17,32.7287435
+2020-05-25,George Floyd 死亡,source,source_balanced,C,before,363,363,27,80.1887321
+2020-05-25,George Floyd 死亡,source,source_balanced,C,after,536,536,27,136.58516
+2020-05-25,George Floyd 死亡,source,source_balanced,L,before,79,79,27,47.6679641
+2020-05-25,George Floyd 死亡,source,source_balanced,L,after,84,84,27,50.3199299
+2020-11-03,2020 美国总统选举日,source,source_balanced,C,before,665,665,19,261.07132
+2020-11-03,2020 美国总统选举日,source,source_balanced,C,after,759,759,19,179.34794
+2020-11-03,2020 美国总统选举日,source,source_balanced,L,before,55,55,19,32.248139
+2020-11-03,2020 美国总统选举日,source,source_balanced,L,after,54,54,19,34.656
+2021-01-06,2021-01-06 美国国会大厦骚乱,source,source_balanced,C,before,670,670,26,209.971341
+2021-01-06,2021-01-06 美国国会大厦骚乱,source,source_balanced,C,after,841,841,26,218.440544
+2021-01-06,2021-01-06 美国国会大厦骚乱,source,source_balanced,L,before,80,80,26,48.5678
+2021-01-06,2021-01-06 美国国会大厦骚乱,source,source_balanced,L,after,204,204,26,66.1541215
+2020-03-13,美国新冠国家紧急状态,source,source_balanced,C,before,232,232,16,53.771419
+2020-03-13,美国新冠国家紧急状态,source,source_balanced,C,after,314,314,16,53.3844502
+2020-03-13,美国新冠国家紧急状态,source,source_balanced,L,before,33,33,16,22.5882353
+2020-03-13,美国新冠国家紧急状态,source,source_balanced,L,after,61,61,16,33.2656113

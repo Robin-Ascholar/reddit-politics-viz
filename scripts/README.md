@@ -15,3 +15,7 @@ python scripts/inspect_supplementary.py
 `inspect_course.py` 逐条扫描课程语料，输出独立统计和课程数据检查报告。`inspect_supplementary.py` 需 pyarrow，检查近期参考语料并导出严格时间子集。两者不会把来源合并。
 
 `scripts/download_release_data.py` 从已上传的 GitHub Releases 恢复精确数据快照；`scripts/package_data_release.py` 仅用于将本地已校验数据打包发布，包内保留原文件路径，课程与补充来源分别打包。
+
+## 恢复 A3 完整词表
+
+在仓库根目录运行 `python scripts/download_a3.py`，将 E3 自助法和 E5 分主题 bootstrap、总体、源平衡四份超过 5 MiB 的 CSV 恢复到 `reports/A3/` 原目录。脚本优先读取本地 Git 历史，缺少对应提交时从 GitHub 下载，逐份校验 SHA-256，保留已有文件。

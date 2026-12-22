@@ -1,0 +1,19 @@
+{
+  "checks": {
+    "export_rows_equal_bootstrap_eligible": true,
+    "unique_terms": true,
+    "main_subset_consistent": true,
+    "direction_matches_delta": true,
+    "token_counts_match_matrix": true,
+    "doc_counts_match_matrix": true,
+    "no_web_chrome_term": true,
+    "evidence_rows": 240,
+    "evidence_each_has_two_per_group": true,
+    "evidence_snippet_contains_term": true,
+    "evidence_count_positive": true,
+    "no_test_evidence": true,
+    "C_bodies_gt_0_and_L_bodies_gt_0": true,
+    "source_balanced_export_present": true
+  },
+  "all_passed": true
+}

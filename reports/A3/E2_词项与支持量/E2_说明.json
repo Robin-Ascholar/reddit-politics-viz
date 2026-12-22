@@ -1,0 +1,11 @@
+{
+  "T0": "executed: T1 + generic stop words appended; rejected (top list dominated by closed-class words)",
+  "T1": "raw generic-stopword-removed representation; retained for audit trail, not final",
+  "T1a": "FROZEN final: T1 plus 31 audited website-chrome/HTML tokens hidden from candidate list; all tokens remain in denominators; raw T1 top lists preserved",
+  "T2": "not executed: WordNet data not installed; optional lemmatization not required for frozen T1a",
+  "T3": "not executed: optional bigram extension not adopted; unigrams keep V3 evidence exact-string compatible",
+  "support_primary": [
+    20,
+    0.0005
+  ]
+}

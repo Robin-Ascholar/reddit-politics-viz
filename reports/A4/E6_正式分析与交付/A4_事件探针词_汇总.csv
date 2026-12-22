@@ -1,0 +1,8 @@
+﻿event_id,label,role,n_probes,n_eligible_before,n_eligible_after,n_eligible_both,n_direction_changed,mean_abs_delta_change,n_delta_change_positive_C,n_delta_change_negative_L,interpretation
+2016-11-08,2016 美国总统选举日,primary,34,11,14,10,2,0.314560639,5,5,exploratory fixed-probe direction only; no per-event top-term ranking
+2017-01-20,2017 美国总统就职,primary,34,11,16,10,2,0.671888466,10,0,exploratory fixed-probe direction only; no per-event top-term ranking
+2018-11-06,2018 美国中期选举,primary,34,6,4,4,1,0.633151216,0,4,exploratory fixed-probe direction only; no per-event top-term ranking
+2020-05-25,George Floyd 死亡,primary,34,8,9,6,0,0.207769399,4,2,exploratory fixed-probe direction only; no per-event top-term ranking
+2020-11-03,2020 美国总统选举日,primary,34,8,5,5,2,0.302190404,4,1,exploratory fixed-probe direction only; no per-event top-term ranking
+2021-01-06,2021-01-06 美国国会大厦骚乱,primary,34,7,13,7,4,0.308892999,5,2,exploratory fixed-probe direction only; no per-event top-term ranking
+2020-03-13,美国新冠国家紧急状态,background,34,6,8,2,2,0.668810931,2,0,exploratory fixed-probe direction only; no per-event top-term ranking
