@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import ReactECharts from 'echarts-for-react';
-import { Empty, Segmented, Spin } from 'antd';
+import { Alert, Empty, Segmented, Spin } from 'antd';
 import type { EChartsOption } from 'echarts';
 import { useFilterStore } from '../store/useFilterStore';
 import {
@@ -37,11 +37,36 @@ const FILTER_OPTIONS: Array<{ label: string; value: PreferenceFilter }> = [
   { label: '强偏好（|z|≥3）', value: 'strong' },
 ];
 
+// 数据源：真实数据（默认）/ 模拟数据
+type DataSource = 'real' | 'mock';
+const DATA_PATHS: Record<DataSource, { data: string; meta: string | null }> = {
+  real: { data: 'data/term_comparison.json', meta: 'data/term_comparison_meta.json' },
+  mock: { data: 'data/mock/term_comparison.json', meta: null },
+};
+
+// 只声明界面用到的元信息字段
+interface TermMeta {
+  status: string;
+  primary_cohort: string;
+  exported_terms: number;
+  config: {
+    stopword_profile: string;
+    prior_strength: number;
+  };
+  cohorts: {
+    time_matched: {
+      document_totals: { liberal: number; conservative: number };
+      token_totals: { liberal: number; conservative: number };
+    };
+  };
+}
+
 export default function TermComparison() {
   const { filters, setFilters, clearFilter } = useFilterStore();
 
-  // 分析端交付的差异词数据（独立于全局 store，正式文件到位后直接替换该 JSON）
+  const [source, setSource] = useState<DataSource>('real');
   const [records, setRecords] = useState<TermComparisonRecord[]>([]);
+  const [meta, setMeta] = useState<TermMeta | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [mode, setMode] = useState<PreferenceFilter>('distinct');
@@ -49,14 +74,23 @@ export default function TermComparison() {
   useEffect(() => {
     let cancelled = false;
     setLoading(true);
-    fetch(import.meta.env.BASE_URL + 'data/mock/term_comparison.json')
-      .then((res) => {
-        if (!res.ok) throw new Error('term_comparison.json ' + res.status);
-        return res.json();
+    setMeta(null);
+    const paths = DATA_PATHS[source];
+    const base = import.meta.env.BASE_URL;
+
+    const metaPromise = paths.meta
+      ? fetch(base + paths.meta).then((r) => (r.ok ? r.json() : null))
+      : Promise.resolve(null);
+
+    Promise.all([fetch(base + paths.data), metaPromise])
+      .then(([res, metaData]) => {
+        if (!res.ok) throw new Error(paths.data + ' ' + res.status);
+        return res.json().then((data) => ({ data, metaData }));
       })
-      .then((data: unknown) => {
+      .then(({ data, metaData }) => {
         if (!cancelled) {
           setRecords(data as TermComparisonRecord[]);
+          setMeta((metaData as TermMeta | null) ?? null);
           setError(null);
         }
       })
@@ -66,16 +100,45 @@ export default function TermComparison() {
       .finally(() => {
         if (!cancelled) setLoading(false);
       });
+
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [source]);
 
   // 视图内偏好筛选 + 按 |z| 降序（纯函数）
   const displayRows = useMemo(
     () => selectTerms(records, mode),
     [records, mode],
   );
+
+  // 真实数据的试算状态与统计范围提示
+  const scopeAlert = useMemo(() => {
+    if (source !== 'real' || !meta) return null;
+    const dt = meta.cohorts.time_matched.document_totals;
+    return (
+      <Alert
+        type="warning"
+        showIcon
+        style={{ marginTop: 10 }}
+        message={
+          '试算数据，参数待分析负责人确认 · 时间配平队列（' +
+          meta.primary_cohort +
+          '），两组各 ' +
+          dt.liberal +
+          ' / ' +
+          dt.conservative +
+          ' 篇样本 · 停用词 ' +
+          meta.config.stopword_profile +
+          '，先验总强度 ' +
+          meta.config.prior_strength +
+          ' · 静态文件不随时间/主题筛选重算，共交付 ' +
+          meta.exported_terms +
+          ' 个候选'
+        }
+      />
+    );
+  }, [source, meta]);
 
   // 点击条形：设置/取消全局 keyword，联动其他视图
   const handleClick = (params: { name?: string }) => {
@@ -191,14 +254,26 @@ export default function TermComparison() {
 
   return (
     <div>
-      {/* 筛选按钮始终保留，空结果时也能切回其他档位 */}
       <div
         style={{
           display: 'flex',
-          justifyContent: 'flex-end',
+          justifyContent: 'space-between',
+          flexWrap: 'wrap',
+          gap: 8,
           marginBottom: 8,
         }}
       >
+        {/* 数据源切换：真实数据（默认）/ 模拟数据 */}
+        <Segmented
+          size="small"
+          value={source}
+          onChange={(val) => setSource(val as DataSource)}
+          options={[
+            { label: '真实数据', value: 'real' },
+            { label: '模拟数据', value: 'mock' },
+          ]}
+        />
+        {/* 偏好档位按钮始终保留，空结果时也能切回 */}
         <Segmented
           size="small"
           value={mode}
@@ -223,6 +298,7 @@ export default function TermComparison() {
           opts={{ renderer: V3_CONFIG.renderer }}
         />
       )}
+      {scopeAlert}
     </div>
   );
 }
