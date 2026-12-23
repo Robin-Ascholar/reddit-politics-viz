@@ -1,4 +1,4 @@
-"""Export the V4 sentiment and V5 co-activity handoffs as static frontend JSON.
+"""Export the V3, V4 and V5 handoffs as static frontend JSON.
 
 Run from the repository root:
 
@@ -8,16 +8,21 @@ Outputs (served by Vite from ``public/``):
 
 * ``src/frontend/public/data/sentiment_distribution.json``
 * ``src/frontend/public/data/community_interaction.json``
+* ``src/frontend/public/data/term_comparison_natural.json``
+* ``src/frontend/public/data/term_comparison_r3.json``
 
-The exporter only reformats frozen A2/A5 aggregate tables. It does not
-recompute either analysis and never mixes the supplementary A5 layer into the
+The V3 files expose A3's two formal scopes as separate, static populations.
+The exporter only reformats frozen A2/A3/A5 aggregate tables. It does not
+recompute any analysis and never mixes the supplementary A5 layer into the
 course-news layer.
 """
 
 from __future__ import annotations
 
 import csv
+import hashlib
 import json
+import math
 from pathlib import Path
 from typing import Any
 
@@ -26,6 +31,11 @@ ROOT = Path(__file__).resolve().parents[1]
 PUBLIC_DATA = ROOT / "src" / "frontend" / "public" / "data"
 A2_DIR = ROOT.parent / "数据分析" / "情感分析"
 A5_DIR = ROOT / "reports" / "A5" / "E6_正式分析与交付"
+A3_NATURAL = ROOT / "reports" / "A3" / "E3_稳定性" / "E3_自助法_主榜.csv"
+A3_NATURAL_META = ROOT / "reports" / "A3" / "E3_稳定性" / "E3_自助法_摘要.json"
+A3_SCOPE_META = ROOT / "reports" / "A3" / "E5_正式分析与交付" / "scope_meta.csv"
+A3_R3 = ROOT / "reports" / "A3" / "E5_正式分析与交付" / "E5_源平衡_bootstrap_主榜.csv"
+A3_R3_META = ROOT / "reports" / "A3" / "E5_正式分析与交付" / "E5_源平衡_bootstrap_摘要.json"
 
 
 def read_csv(path: Path) -> list[dict[str, str]]:
@@ -39,6 +49,277 @@ def write_json(path: Path, data: Any) -> None:
         handle.write(
             json.dumps(data, ensure_ascii=False, indent=2, allow_nan=False) + "\n"
         )
+
+
+# ---------------------------------------------------------------------------
+# V3: A3 formal natural-composition and source-balanced R3 rankings
+# ---------------------------------------------------------------------------
+
+GROUP_FROM_SIDE = {"C": "conservative", "L": "liberal"}
+ORIENTATION = {
+    "positive": "liberal",
+    "negative": "conservative",
+    "sourceDeltaPositive": "conservative",
+    "note": (
+        "A3 delta/z_boot are positive for C. The export negates delta and "
+        "z_boot; it also negates and swaps the A3 interval bounds so that "
+        "ciLow <= delta <= ciHigh on the frontend's liberal-positive axis."
+    ),
+}
+
+
+def sha256_file(path: Path) -> str:
+    digest = hashlib.sha256()
+    with path.open("rb") as handle:
+        for chunk in iter(lambda: handle.read(1 << 20), b""):
+            digest.update(chunk)
+    return digest.hexdigest()
+
+
+def parse_bool(value: str, field: str) -> bool:
+    if value not in {"True", "False"}:
+        raise ValueError(f"Unexpected boolean {field}={value!r}")
+    return value == "True"
+
+
+def natural_denominators() -> dict[str, int]:
+    rows = read_csv(A3_SCOPE_META)
+    scope = next(row for row in rows if row["scope"] == "overall_dev_natural")
+    # C is conservative and L is liberal in the A3 tables.
+    return {
+        "conservative": int(scope["C_bodies"]),
+        "liberal": int(scope["L_bodies"]),
+    }
+
+
+def r3_weight_denominators(meta: dict[str, Any]) -> dict[str, float]:
+    # These are sums of the fixed analysis weights, not raw body counts.
+    # Both totals are mathematically integers; round away float summation noise.
+    return {
+        "conservative": round(float(meta["C_weight_sum"])),
+        "liberal": round(float(meta["L_weight_sum"])),
+    }
+
+
+def build_term_comparison(
+    *,
+    source: Path,
+    source_label: str,
+    summary: dict[str, Any],
+    scope: str,
+    label: str,
+    weighted: bool,
+    expected_rows: int,
+    expected_wlo_main: int,
+    denominators: dict[str, float],
+) -> dict[str, Any]:
+    """Map one frozen A3 main board to the frontend's liberal-positive axis.
+
+    The two scopes remain independent: natural-scope counts are integer token
+    occurrences, whereas R3's count/docCount/rate are fixed-weight estimates
+    and must never be presented as raw counts.
+    """
+
+    rows = read_csv(source)
+    records: list[dict[str, Any]] = []
+    count_keys = (
+        ("conservative", "y_C_weighted", "n_C_weighted_presence", "prev_C"),
+        ("liberal", "y_L_weighted", "n_L_weighted_presence", "prev_L"),
+    ) if weighted else (
+        ("conservative", "y_C", "n_C", "prev_C"),
+        ("liberal", "y_L", "n_L", "prev_L"),
+    )
+
+    for row in rows:
+        term = row["term"]
+        if not term or term.strip() != term:
+            raise ValueError(f"A3 {scope}: invalid/blank term {term!r}")
+        direction = GROUP_FROM_SIDE.get(row["side"])
+        if direction is None:
+            raise ValueError(f"A3 {scope}: unexpected side {row['side']!r} for {term!r}")
+
+        delta_raw = float(row["delta"])
+        z_raw = float(row["z_boot"])
+        ci_low_raw = float(row["delta_ci_low"])
+        ci_high_raw = float(row["delta_ci_high"])
+        q_bh = float(row["q_boot_BH"])
+        wlo_main = parse_bool(row["wlo_main"], "wlo_main")
+        numbers = (delta_raw, z_raw, ci_low_raw, ci_high_raw, q_bh)
+        if not all(math.isfinite(value) for value in numbers):
+            raise ValueError(f"A3 {scope}: non-finite statistic for {term!r}")
+        if not ci_low_raw <= delta_raw <= ci_high_raw:
+            raise ValueError(f"A3 {scope}: source CI does not contain delta for {term!r}")
+        if not ((delta_raw > 0) == (z_raw > 0) == (direction == "conservative")):
+            raise ValueError(f"A3 {scope}: side/sign mismatch for {term!r}")
+        ci_excludes_zero = ci_low_raw > 0 or ci_high_raw < 0
+        if wlo_main != (q_bh < 0.05 and ci_excludes_zero):
+            raise ValueError(f"A3 {scope}: wlo_main definition mismatch for {term!r}")
+
+        # Frontend direction: positive = liberal. A3 uses delta = C - L.
+        delta = -delta_raw
+        z_score = -z_raw
+        ci_low = -ci_high_raw
+        ci_high = -ci_low_raw
+        if not ci_low <= delta <= ci_high:
+            raise ValueError(f"A3 {scope}: oriented CI does not contain delta for {term!r}")
+
+        record: dict[str, Any] = {
+            "term": term,
+            "wloMain": wlo_main,
+            "qBh": q_bh,
+            "zScore": z_score,
+            "delta": delta,
+            "ciLow": ci_low,
+            "ciHigh": ci_high,
+            "direction": direction,
+            "weighted": weighted,
+        }
+
+        for group, count_key, doc_key, rate_key in count_keys:
+            count = float(row[count_key]) if weighted else int(row[count_key])
+            doc_count = float(row[doc_key]) if weighted else int(row[doc_key])
+            rate = float(row[rate_key])
+            if count < 0 or doc_count < 0 or not 0 <= rate <= 1:
+                raise ValueError(f"A3 {scope}: invalid count/rate for {term!r}/{group}")
+            if not math.isclose(
+                rate,
+                doc_count / denominators[group],
+                # The frozen tables store prevalence to about ten significant
+                # digits; compare against the unrounded count/denominator.
+                rel_tol=1e-7,
+                abs_tol=1e-12,
+            ):
+                raise ValueError(f"A3 {scope}: prevalence does not match counts for {term!r}/{group}")
+            record[group] = {
+                "count": count,
+                "docCount": doc_count,
+                "rate": rate,
+            }
+        records.append(record)
+
+    if len(records) != expected_rows:
+        raise ValueError(f"A3 {scope}: expected {expected_rows} rows, got {len(records)}")
+    if len({record["term"] for record in records}) != len(records):
+        raise ValueError(f"A3 {scope}: duplicate terms")
+    wlo_count = sum(record["wloMain"] for record in records)
+    if wlo_count != expected_wlo_main:
+        raise ValueError(f"A3 {scope}: expected {expected_wlo_main} wlo_main rows, got {wlo_count}")
+    if any(record["qBh"] >= 0.05 for record in records):
+        raise ValueError(f"A3 {scope}: main board contains qBh >= 0.05")
+
+    weighted_note = (
+        "Weighted R3 counts: count/docCount/rate are fixed source-standardization weighted "
+        "estimates; count may be fractional and is not a raw occurrence count."
+        if weighted
+        else "Unweighted natural counts: count/docCount/rate are raw token/document counts/rates."
+    )
+    field_map = {
+        "qBh": "q_boot_BH",
+        "wloMain": "wlo_main",
+        "zScore": "-z_boot",
+        "delta": "-delta",
+        "ciLow": "-delta_ci_high",
+        "ciHigh": "-delta_ci_low",
+        "conservative.count": count_keys[0][1],
+        "conservative.docCount": count_keys[0][2],
+        "conservative.rate": count_keys[0][3],
+        "liberal.count": count_keys[1][1],
+        "liberal.docCount": count_keys[1][2],
+        "liberal.rate": count_keys[1][3],
+    }
+    metadata = {
+        "schema": "reddit-politics-viz.a3-term-comparison.v1",
+        "scope": scope,
+        "label": label,
+        "source": source_label,
+        "sourceSha256": sha256_file(source),
+        "rowCount": len(records),
+        "wloMainCount": wlo_count,
+        "weighted": weighted,
+        "weightedCountsNote": weighted_note,
+        "staticPopulation": True,
+        "refilterPolicy": (
+            "Fixed overall population. Do not recompute scores, intervals or "
+            "significance after date/topic/keyword filters; intersections are "
+            "not precomputed."
+        ),
+        "orientation": ORIENTATION,
+        "ci": {
+            "level": 0.95,
+            "method": "percentile body-fingerprint cluster bootstrap",
+            "replicates": int(summary["B"]),
+            "seed": int(summary["seed"]),
+            "excludesModelAndTokenizerError": True,
+        },
+        "multipleTesting": {
+            "field": "qBh",
+            "method": "Benjamini-Hochberg",
+            "eligibleTested": int(summary["eligible_tested"]),
+        },
+        "wloMainDefinition": "qBh < 0.05 and the 95% delta CI excludes zero",
+        "countMeaning": {
+            "count": "weighted token occurrences" if weighted else "raw token occurrences",
+            "docCount": (
+                "weighted number of documents containing the term"
+                if weighted
+                else "number of documents containing the term"
+            ),
+            "rate": (
+                "weighted document prevalence, 0-1"
+                if weighted
+                else "raw document prevalence, 0-1"
+            ),
+        },
+        "denominators": {
+            group: {
+                "docTotal": denominators[group],
+                **({"weighted": True} if weighted else {}),
+            }
+            for group in ("conservative", "liberal")
+        },
+        "fieldMap": field_map,
+        "limitations": [
+            (
+                "Fixed source-balanced R3 sensitivity estimand over common sources; "
+                "not raw counts, not a causal adjustment, and lower effective sample size."
+                if weighted
+                else "Natural community/media composition; descriptive ecological contrast, not a causal attitude claim."
+            ),
+            "Main-board rows only (wloMain=true); low-support or non-significant eligible terms are not included.",
+            "Static overall export; do not reuse these statistics as filtered subpopulation estimates.",
+        ],
+    }
+    return {"meta": metadata, "records": records}
+
+
+def build_term_comparison_natural() -> dict[str, Any]:
+    summary = json.loads(A3_NATURAL_META.read_text(encoding="utf-8"))
+    return build_term_comparison(
+        source=A3_NATURAL,
+        source_label="reports/A3/E3_稳定性/E3_自助法_主榜.csv",
+        summary=summary,
+        scope="overall_dev_natural",
+        label="自然构成",
+        weighted=False,
+        expected_rows=8433,
+        expected_wlo_main=8433,
+        denominators=natural_denominators(),
+    )
+
+
+def build_term_comparison_r3() -> dict[str, Any]:
+    summary = json.loads(A3_R3_META.read_text(encoding="utf-8"))
+    return build_term_comparison(
+        source=A3_R3,
+        source_label="reports/A3/E5_正式分析与交付/E5_源平衡_bootstrap_主榜.csv",
+        summary=summary,
+        scope="R3_source_balanced_common_sources",
+        label="来源平衡 R3",
+        weighted=True,
+        expected_rows=1478,
+        expected_wlo_main=1478,
+        denominators=r3_weight_denominators(summary),
+    )
 
 
 # ---------------------------------------------------------------------------
@@ -230,13 +511,37 @@ def build_community_interaction() -> dict[str, Any]:
 
 
 def main() -> None:
+    natural = build_term_comparison_natural()
+    r3 = build_term_comparison_r3()
     sentiment = build_sentiment_distribution()
     community = build_community_interaction()
+    natural_path = PUBLIC_DATA / "term_comparison_natural.json"
+    r3_path = PUBLIC_DATA / "term_comparison_r3.json"
     sentiment_path = PUBLIC_DATA / "sentiment_distribution.json"
     community_path = PUBLIC_DATA / "community_interaction.json"
+    write_json(natural_path, natural)
+    write_json(r3_path, r3)
     write_json(sentiment_path, sentiment)
     write_json(community_path, community)
 
+    print("V3 natural ->", natural_path.relative_to(ROOT))
+    print(
+        "  rows=%d wloMain=%d weighted=%s"
+        % (
+            len(natural["records"]),
+            natural["meta"]["wloMainCount"],
+            natural["meta"]["weighted"],
+        )
+    )
+    print("V3 R3 ->", r3_path.relative_to(ROOT))
+    print(
+        "  rows=%d wloMain=%d weighted=%s"
+        % (
+            len(r3["records"]),
+            r3["meta"]["wloMainCount"],
+            r3["meta"]["weighted"],
+        )
+    )
     print("V4 ->", sentiment_path.relative_to(ROOT))
     for group in ("liberal", "conservative"):
         item = sentiment[group]

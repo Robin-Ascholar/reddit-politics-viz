@@ -16,9 +16,18 @@ python scripts/inspect_supplementary.py
 
 `scripts/download_release_data.py` 从已上传的 GitHub Releases 恢复精确数据快照；`scripts/package_data_release.py` 仅用于将本地已校验数据打包发布，包内保留原文件路径，课程与补充来源分别打包。
 
-## 导出 V4 / V5 定向前端 JSON
+## 导出 V3 / V4 / V5 定向前端 JSON
 
-在仓库根目录运行 `python -X utf8 scripts/export_targeted_frontend_data.py`。脚本只读取已冻结的 A2 正式分布和 A5 正式网络表，生成 `src/frontend/public/data/sentiment_distribution.json` 与 `src/frontend/public/data/community_interaction.json`，并校验组别/计数分母、无向规范对、Jaccard 公式、支持状态和排序。字段与口径见 `reports/A6/V4_V5_定向补充交付.md`。
+在仓库根目录运行 `python -X utf8 scripts/export_targeted_frontend_data.py`。脚本只读取已冻结的 A2/A3/A5 正式表，生成四份静态 JSON：
+
+- V3 自然构成：`src/frontend/public/data/term_comparison_natural.json`，来自 `reports/A3/E3_稳定性/E3_自助法_主榜.csv`；
+- V3 来源平衡 R3：`src/frontend/public/data/term_comparison_r3.json`，来自 `reports/A3/E5_正式分析与交付/E5_源平衡_bootstrap_主榜.csv`；
+- V4 情感分布：`src/frontend/public/data/sentiment_distribution.json`，来自 A2 正式分布；
+- V5 社区互动：`src/frontend/public/data/community_interaction.json`，来自 A5 正式网络表。
+
+两份 V3 文件顶层都是 `{meta, records}`，口径分开，不改写旧试算版 `term_comparison.json`。导出时统一为前端方向：`zScore` 与 `delta` 取 A3 原值相反数，`ciLow/ciHigh` 同时取反并交换上下界，因此正=自由派、负=保守派；`qBh` 仍为 `q_boot_BH`，`wloMain` 仍为 A3 主检验标记。记录中的 `conservative`/`liberal` 各有 `count`、`docCount`、`rate`。自然口径是原始非负整数 token 次数、正文数和正文出现率；R3 的 `count/docCount/rate` 是固定来源标准化权重下的加权估计，可能有小数，文件顶层及每条记录均以 `weighted: true` 标注。两份文件都表示静态总体，筛选后不得重算或复用作子样本统计量。
+
+字段与口径另见 `reports/A6/V3_A3正式版前端JSON交付.md`；V4/V5 的字段口径见 `reports/A6/V4_V5_定向补充交付.md`。导出校验会检查行数/唯一词、主检验标记、方向与 CI、自然/加权字段及文档出现率分母。
 
 ## 恢复 A3 完整词表
 
