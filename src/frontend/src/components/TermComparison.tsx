@@ -4,7 +4,10 @@ import { Alert, Empty, Segmented, Spin } from 'antd';
 import type { EChartsOption } from 'echarts';
 import { useFilterStore } from '../store/useFilterStore';
 import {
+  selectA3Terms,
   selectTerms,
+  type A3File,
+  type A3TermRecord,
   type PreferenceFilter,
   type TermComparisonRecord,
 } from './termStats';
@@ -23,7 +26,6 @@ const V3_CONFIG = {
   },
   chartHeight: 560,
   titleFontSize: 13,
-  rateDecimals: 2,
   renderer: 'canvas' as const,
   text: {
     title: '差异词加权 Log-Odds（z-score，右：自由派 · 左：保守派）',
@@ -31,68 +33,56 @@ const V3_CONFIG = {
   },
 };
 
+// 数据源：A3 正式（默认）/ 模拟；正式数据下分自然、R3 两个口径
+type Source = 'a3' | 'mock';
+type Scope = 'natural' | 'r3';
+
+const A3_PATHS: Record<Scope, string> = {
+  natural: 'data/term_comparison_natural.json',
+  r3: 'data/term_comparison_r3.json',
+};
+const MOCK_PATH = 'data/mock/term_comparison.json';
+
 const FILTER_OPTIONS: Array<{ label: string; value: PreferenceFilter }> = [
   { label: '全部', value: 'all' },
   { label: '明显偏好（|z|≥2）', value: 'distinct' },
   { label: '强偏好（|z|≥3）', value: 'strong' },
 ];
 
-// 数据源：真实数据（默认）/ 模拟数据
-type DataSource = 'real' | 'mock';
-const DATA_PATHS: Record<DataSource, { data: string; meta: string | null }> = {
-  real: { data: 'data/term_comparison.json', meta: 'data/term_comparison_meta.json' },
-  mock: { data: 'data/mock/term_comparison.json', meta: null },
-};
-
-// 只声明界面用到的元信息字段
-interface TermMeta {
-  status: string;
-  primary_cohort: string;
-  exported_terms: number;
-  config: {
-    stopword_profile: string;
-    prior_strength: number;
-  };
-  cohorts: {
-    time_matched: {
-      document_totals: { liberal: number; conservative: number };
-      token_totals: { liberal: number; conservative: number };
-    };
-  };
+// q 值下溢为 0 时的展示，避免误读成真实概率恰为 0
+function formatQ(q: number): string {
+  return q === 0 ? '0（源表下溢，<最小可表示值）' : q.toExponential(2);
 }
 
 export default function TermComparison() {
   const { filters, setFilters, clearFilter } = useFilterStore();
 
-  const [source, setSource] = useState<DataSource>('real');
-  const [records, setRecords] = useState<TermComparisonRecord[]>([]);
-  const [meta, setMeta] = useState<TermMeta | null>(null);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
+  const [source, setSource] = useState<Source>('a3');
+  const [scope, setScope] = useState<Scope>('natural');
   const [mode, setMode] = useState<PreferenceFilter>('distinct');
 
+  const [a3File, setA3File] = useState<A3File | null>(null);
+  const [mockRecords, setMockRecords] = useState<TermComparisonRecord[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+
+  // 切换数据源或口径时重新 fetch
   useEffect(() => {
     let cancelled = false;
     setLoading(true);
-    setMeta(null);
-    const paths = DATA_PATHS[source];
+    setError(null);
     const base = import.meta.env.BASE_URL;
+    const path = source === 'a3' ? A3_PATHS[scope] : MOCK_PATH;
 
-    const metaPromise = paths.meta
-      ? fetch(base + paths.meta).then((r) => (r.ok ? r.json() : null))
-      : Promise.resolve(null);
-
-    Promise.all([fetch(base + paths.data), metaPromise])
-      .then(([res, metaData]) => {
-        if (!res.ok) throw new Error(paths.data + ' ' + res.status);
-        return res.json().then((data) => ({ data, metaData }));
+    fetch(base + path)
+      .then((res) => {
+        if (!res.ok) throw new Error(path + ' ' + res.status);
+        return res.json();
       })
-      .then(({ data, metaData }) => {
-        if (!cancelled) {
-          setRecords(data as TermComparisonRecord[]);
-          setMeta((metaData as TermMeta | null) ?? null);
-          setError(null);
-        }
+      .then((data) => {
+        if (cancelled) return;
+        if (source === 'a3') setA3File(data as A3File);
+        else setMockRecords(data as TermComparisonRecord[]);
       })
       .catch((e: Error) => {
         if (!cancelled) setError(e.message);
@@ -104,57 +94,66 @@ export default function TermComparison() {
     return () => {
       cancelled = true;
     };
-  }, [source]);
+  }, [source, scope]);
 
-  // 视图内偏好筛选 + 按 |z| 降序（纯函数）
-  const displayRows = useMemo(
-    () => selectTerms(records, mode),
-    [records, mode],
+  // 正式版与模拟分别走对应纯函数，三档 mode 共用
+  const a3Rows = useMemo(
+    () => (a3File ? selectA3Terms(a3File.records, mode) : []),
+    [a3File, mode],
+  );
+  const mockRows = useMemo(
+    () => selectTerms(mockRecords, mode),
+    [mockRecords, mode],
   );
 
-  // 真实数据的试算状态与统计范围提示
-  const scopeAlert = useMemo(() => {
-    if (source !== 'real' || !meta) return null;
-    const dt = meta.cohorts.time_matched.document_totals;
-    return (
-      <Alert
-        type="warning"
-        showIcon
-        style={{ marginTop: 10 }}
-        message={
-          '试算数据，参数待分析负责人确认 · 时间配平队列（' +
-          meta.primary_cohort +
-          '），两组各 ' +
-          dt.liberal +
-          ' / ' +
-          dt.conservative +
-          ' 篇样本 · 停用词 ' +
-          meta.config.stopword_profile +
-          '，先验总强度 ' +
-          meta.config.prior_strength +
-          ' · 静态文件不随时间/主题筛选重算，共交付 ' +
-          meta.exported_terms +
-          ' 个候选'
-        }
-      />
-    );
-  }, [source, meta]);
+  const isA3 = source === 'a3';
+  const displayTerms = isA3
+    ? a3Rows.map((r) => r.term)
+    : mockRows.map((r) => r.term);
 
   // 点击条形：设置/取消全局 keyword，联动其他视图
   const handleClick = (params: { name?: string }) => {
     const word = params.name;
     if (!word) return;
-    if (filters.keyword === word) {
-      clearFilter('keyword');
-    } else {
-      setFilters({ keyword: word });
-    }
+    if (filters.keyword === word) clearFilter('keyword');
+    else setFilters({ keyword: word });
+  };
+
+  // ---------------- 正式版 Tooltip ----------------
+  const a3Tooltip = (r: A3TermRecord): string => {
+    const w = r.weighted;
+    const groupLine = (key: 'liberal' | 'conservative', label: string, color: string) => {
+      const g = r[key];
+      const nums = w ? g.count.toFixed(2) : g.count.toFixed(0);
+      const docs = w ? g.docCount.toFixed(2) : g.docCount.toFixed(0);
+      return `<span style="color:${color}">●</span> ${label}：${w ? '加权' : ''}次数 ${nums}，正文 ${docs} 篇，出现率 ${(g.rate * 100).toFixed(2)}%`;
+    };
+    return [
+      `<b>${r.term}</b>（${r.direction === 'liberal' ? '偏自由派' : '偏保守派'}，wloMain=${r.wloMain}）`,
+      `z=${r.zScore.toFixed(2)}，delta=${r.delta.toFixed(3)}（95%CI ${r.ciLow.toFixed(3)} ~ ${r.ciHigh.toFixed(3)}）`,
+      `q_BH=${formatQ(r.qBh)}`,
+      groupLine('liberal', '自由派', V3_CONFIG.color.liberal),
+      groupLine('conservative', '保守派', V3_CONFIG.color.conservative),
+      w ? 'R3 为来源加权量，非原始频次，不能与自然榜拼接' : '自然构成，原始计数',
+    ].join('<br/>');
+  };
+
+  // ---------------- 模拟版 Tooltip ----------------
+  const mockTooltip = (r: TermComparisonRecord): string => {
+    const groupLine = (key: 'liberal' | 'conservative', label: string, color: string) => {
+      const g = r[key];
+      return `<span style="color:${color}">●</span> ${label}：每万词 ${g.per10k.toFixed(2)}，文档出现率 ${(g.docRate * 100).toFixed(2)}%（${g.docFreq}/${g.docTotal} 篇，原始 ${g.rawCount} 次）`;
+    };
+    return [
+      `<b>${r.term}</b>（z-score ${r.zScore.toFixed(2)}，log-odds ${r.logOdds.toFixed(2)}）`,
+      groupLine('liberal', '自由派', V3_CONFIG.color.liberal),
+      groupLine('conservative', '保守派', V3_CONFIG.color.conservative),
+    ].join('<br/>');
   };
 
   const option = useMemo<EChartsOption>(() => {
-    const yData = displayRows.map((r) => r.term);
+    const yData = displayTerms;
 
-    // 选中词描边、其余在有选中时降低透明度
     const itemStyleFor = (color: string, word: string) => {
       const selected = filters.keyword === word;
       return {
@@ -165,92 +164,99 @@ export default function TermComparison() {
       };
     };
 
-    // 两个系列：自由派只放 z≥0（向右），保守派只放 z<0（向左）
-    const liberalData = displayRows.map((r) => ({
-      value: r.zScore >= 0 ? r.zScore : 0,
-      itemStyle: itemStyleFor(V3_CONFIG.color.liberal, r.term),
-    }));
-    const conservativeData = displayRows.map((r) => ({
-      value: r.zScore < 0 ? r.zScore : 0,
-      itemStyle: itemStyleFor(V3_CONFIG.color.conservative, r.term),
-    }));
+    // 取当前词的 zScore（两种记录都有该字段）
+    const zOf = (term: string): number => {
+      if (isA3) return a3Rows.find((r) => r.term === term)?.zScore ?? 0;
+      return mockRows.find((r) => r.term === term)?.zScore ?? 0;
+    };
+
+    const liberalData = yData.map((term) => {
+      const z = zOf(term);
+      return {
+        name: term,
+        value: z >= 0 ? z : 0,
+        itemStyle: itemStyleFor(V3_CONFIG.color.liberal, term),
+      };
+    });
+    const conservativeData = yData.map((term) => {
+      const z = zOf(term);
+      return {
+        name: term,
+        value: z < 0 ? z : 0,
+        itemStyle: itemStyleFor(V3_CONFIG.color.conservative, term),
+      };
+    });
 
     return {
       color: [V3_CONFIG.color.liberal, V3_CONFIG.color.conservative],
       title: {
         text: V3_CONFIG.text.title,
         left: 'center',
-        textStyle: {
-          fontSize: V3_CONFIG.titleFontSize,
-          fontWeight: 'normal',
-        },
+        textStyle: { fontSize: V3_CONFIG.titleFontSize, fontWeight: 'normal' },
       },
       legend: {
         top: 24,
-        data: [
-          V3_CONFIG.groupLabel.liberal,
-          V3_CONFIG.groupLabel.conservative,
-        ],
+        data: [V3_CONFIG.groupLabel.liberal, V3_CONFIG.groupLabel.conservative],
       },
       tooltip: {
         trigger: 'axis',
         axisPointer: { type: 'shadow' },
         formatter: (params: unknown) => {
-          const list = params as Array<{ name: string }>;
-          const word = list[0]?.name;
-          const row = displayRows.find((r) => r.term === word);
-          if (!row) return word;
-
-          const groupLine = (
-            key: 'liberal' | 'conservative',
-            label: string,
-            color: string,
-          ) => {
-            const g = row[key];
-            const rate = (g.docRate * 100).toFixed(V3_CONFIG.rateDecimals);
-            return `<span style="color:${color}">●</span> ${label}：每万词 ${g.per10k.toFixed(
-              2,
-            )}，文档出现率 ${rate}%（${g.docFreq}/${g.docTotal} 篇，原始 ${g.rawCount} 次）`;
-          };
-
-          return [
-            `<b>${row.term}</b>（z-score ${row.zScore.toFixed(2)}，log-odds ${row.logOdds.toFixed(
-              2,
-            )}）`,
-            groupLine(
-              'liberal',
-              V3_CONFIG.groupLabel.liberal,
-              V3_CONFIG.color.liberal,
-            ),
-            groupLine(
-              'conservative',
-              V3_CONFIG.groupLabel.conservative,
-              V3_CONFIG.color.conservative,
-            ),
-          ].join('<br/>');
+          const word = (params as Array<{ name: string }>)[0]?.name;
+          if (!word) return '';
+          if (isA3) {
+            const r = a3Rows.find((x) => x.term === word);
+            return r ? a3Tooltip(r) : '';
+          }
+          const r = mockRows.find((x) => x.term === word);
+          return r ? mockTooltip(r) : '';
         },
       },
       grid: { left: 8, right: 24, top: 64, bottom: 8, containLabel: true },
       xAxis: {
         type: 'value',
-        // 两侧都显示绝对值，不显示负号
         axisLabel: { formatter: (value: number) => Math.abs(value).toString() },
       },
       yAxis: { type: 'category', data: yData, inverse: true },
       series: [
-        {
-          name: V3_CONFIG.groupLabel.liberal,
-          type: 'bar',
-          data: liberalData,
-        },
-        {
-          name: V3_CONFIG.groupLabel.conservative,
-          type: 'bar',
-          data: conservativeData,
-        },
+        { name: V3_CONFIG.groupLabel.liberal, type: 'bar', data: liberalData },
+        { name: V3_CONFIG.groupLabel.conservative, type: 'bar', data: conservativeData },
       ],
     };
-  }, [displayRows, filters.keyword]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [displayTerms, filters.keyword, isA3, a3Rows, mockRows]);
+
+  // ---------------- 正式版口径提示 ----------------
+  const scopeAlert = useMemo(() => {
+    if (!isA3 || !a3File) return null;
+    const total = a3File.records.length;
+    if (scope === 'natural') {
+      return (
+        <Alert
+          type="info"
+          showIcon
+          style={{ marginTop: 10 }}
+          message={
+            'A3 正式·自然构成（overall_dev_natural），主榜 ' +
+            total +
+            ' 个词全部通过 wloMain 主检验（qBh<0.05 且 95%CI 不含 0）· 原始计数，两组文档分母 C 198,642 / L 21,471 · 静态总体不随筛选重算；|z| 两档仅为探索性排序'
+          }
+        />
+      );
+    }
+    return (
+      <Alert
+        type="info"
+        showIcon
+        style={{ marginTop: 10 }}
+        message={
+          'A3 正式·来源平衡 R3（96 个共同来源重加权），主榜 ' +
+          total +
+          ' 个词全部通过 wloMain · 数值为加权量、非原始频次，不能与自然榜拼接 · 静态总体不随筛选重算；|z| 两档仅为探索性排序'
+        }
+      />
+    );
+  }, [isA3, a3File, scope]);
 
   return (
     <div>
@@ -263,17 +269,30 @@ export default function TermComparison() {
           marginBottom: 8,
         }}
       >
-        {/* 数据源切换：真实数据（默认）/ 模拟数据 */}
-        <Segmented
-          size="small"
-          value={source}
-          onChange={(val) => setSource(val as DataSource)}
-          options={[
-            { label: '真实数据', value: 'real' },
-            { label: '模拟数据', value: 'mock' },
-          ]}
-        />
-        {/* 偏好档位按钮始终保留，空结果时也能切回 */}
+        {/* 数据源 + 正式口径切换 */}
+        <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+          <Segmented
+            size="small"
+            value={source}
+            onChange={(val) => setSource(val as Source)}
+            options={[
+              { label: '正式数据', value: 'a3' },
+              { label: '模拟数据', value: 'mock' },
+            ]}
+          />
+          {isA3 && (
+            <Segmented
+              size="small"
+              value={scope}
+              onChange={(val) => setScope(val as Scope)}
+              options={[
+                { label: '自然构成', value: 'natural' },
+                { label: '来源平衡 R3', value: 'r3' },
+              ]}
+            />
+          )}
+        </div>
+        {/* 三档探索筛选，按钮始终保留 */}
         <Segmented
           size="small"
           value={mode}
@@ -281,15 +300,13 @@ export default function TermComparison() {
           options={FILTER_OPTIONS}
         />
       </div>
+
       {loading ? (
         <Spin style={{ display: 'block', padding: '48px 0' }} />
       ) : error ? (
         <Empty description={`数据加载失败：${error}`} />
-      ) : displayRows.length === 0 ? (
-        <Empty
-          description={V3_CONFIG.text.empty}
-          style={{ padding: '40px 0' }}
-        />
+      ) : displayTerms.length === 0 ? (
+        <Empty description={V3_CONFIG.text.empty} style={{ padding: '40px 0' }} />
       ) : (
         <ReactECharts
           option={option}

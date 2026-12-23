@@ -4,7 +4,9 @@ import assert from 'node:assert/strict';
 import {
   classifyPreference,
   selectTerms,
+  selectA3Terms,
   type TermComparisonRecord,
+  type A3TermRecord,
 } from './termStats.ts';
 
 // 生成结构完整的记录；纯函数只依赖 zScore，其余字段填固定值
@@ -75,7 +77,70 @@ assert.deepEqual(
 assert.equal(records.length, 6);
 assert.equal(records[0].term, 'a');
 
-console.log('全部断言通过 ✓');
+console.log('试算版断言通过 ✓');
 console.log(
   `全部 ${all.length} 条，明显偏好 ${distinct.length} 条，强偏好 ${strong.length} 条`,
 );
+
+// ============================================================
+// A3 正式版 selectA3Terms：三档探索筛选、排序与加权标记
+// ============================================================
+function makeA3Record(term: string, z: number, weighted: boolean): A3TermRecord {
+  const g = { count: 10, docCount: 5, rate: 0.05 };
+  return {
+    term,
+    wloMain: true,
+    qBh: 0.01,
+    zScore: z,
+    delta: z / 10,
+    ciLow: z / 10 - 0.1,
+    ciHigh: z / 10 + 0.1,
+    direction: z >= 0 ? 'liberal' : 'conservative',
+    weighted,
+    liberal: { ...g },
+    conservative: { ...g },
+  };
+}
+
+const a3records = [
+  makeA3Record('a', 1, false),
+  makeA3Record('b', -2.5, false),
+  makeA3Record('c', 4, true),
+  makeA3Record('d', -3.5, true),
+  makeA3Record('e', 2.2, false),
+];
+
+const a3all = selectA3Terms(a3records, 'all');
+assert.equal(a3all.length, 5);
+assert.deepEqual(
+  a3all.map((r) => r.term),
+  ['c', 'd', 'b', 'e', 'a'],
+);
+
+// distinct：|z| ≥ 2
+assert.deepEqual(
+  selectA3Terms(a3records, 'distinct').map((r) => r.term),
+  ['c', 'd', 'b', 'e'],
+);
+
+// strong：|z| ≥ 3
+assert.deepEqual(
+  selectA3Terms(a3records, 'strong').map((r) => r.term),
+  ['c', 'd'],
+);
+
+// 加权标记保留：c、d 为 R3（weighted=true），其余自然口径
+const cRow = a3all.find((r) => r.term === 'c');
+const bRow = a3all.find((r) => r.term === 'b');
+assert.ok(cRow);
+assert.ok(bRow);
+assert.equal(cRow.weighted, true);
+assert.equal(cRow.wloMain, true);
+assert.equal(bRow.weighted, false);
+
+// 不修改原数组
+assert.equal(a3records.length, 5);
+assert.equal(a3records[0].term, 'a');
+
+console.log('全部断言通过 ✓');
+console.log('A3 正式版：自然/R3 三档筛选与排序正确，加权标记保留');
