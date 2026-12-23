@@ -1,0 +1,32 @@
+{
+  "liberal": {
+    "group": "liberal",
+    "counts": {
+      "positive": 9437,
+      "neutral": 6827,
+      "negative": 5208
+    },
+    "validTotal": 21472,
+    "missing": 0,
+    "percentages": {
+      "positive": 43.950260804769,
+      "neutral": 31.7948956780924,
+      "negative": 24.2548435171386
+    }
+  },
+  "conservative": {
+    "group": "conservative",
+    "counts": {
+      "positive": 72830,
+      "neutral": 65769,
+      "negative": 60091
+    },
+    "validTotal": 198690,
+    "missing": 0,
+    "percentages": {
+      "positive": 36.65509084503498,
+      "neutral": 33.1013136041069,
+      "negative": 30.24359555085812
+    }
+  }
+}
