@@ -1,6 +1,6 @@
-import { useMemo } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import ReactECharts from 'echarts-for-react';
-import { Empty, Space } from 'antd';
+import { Alert, Empty, Segmented, Space, Spin } from 'antd';
 import type { EChartsOption } from 'echarts';
 import { useFilterStore } from '../store/useFilterStore';
 import { useFilteredData } from '../hooks/useFilteredData';
@@ -10,6 +10,7 @@ import {
   type SentimentCommunity,
   type SentimentDocument,
   type SentimentLabel,
+  type SentimentStatResult,
 } from './sentimentStats';
 
 // ============================================================
@@ -43,6 +44,10 @@ const V4_CONFIG = {
 const SENTIMENTS: SentimentLabel[] = ['positive', 'neutral', 'negative'];
 const GROUPS = ['liberal', 'conservative'] as const;
 
+// 数据源：真实数据（默认）/ 模拟数据。真实数据为静态总体，独立 fetch。
+type DataSource = 'real' | 'mock';
+const REAL_DATA_PATH = 'data/sentiment_distribution.json';
+
 /**
  * 按净分绝对值计算对称坐标轴边界（保留零点）：取最大绝对值并留余量，
  * 向上取整到 1/2/5×10^n 的美观刻度；无有效数据回退 100，全为 0 返回 1。
@@ -63,10 +68,41 @@ function symmetricBound(values: Array<number | null>): number {
 export default function SentimentChart() {
   const { filters, setFilters } = useFilterStore();
 
-  // V4 忽略自身的 group、sentiment 条件，保留对照范围
+  // ---------------- 数据源切换与真实数据加载 ----------------
+  const [source, setSource] = useState<DataSource>('real');
+  const [realStats, setRealStats] = useState<SentimentStatResult | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (source !== 'real') return;
+    let cancelled = false;
+    setLoading(true);
+    setError(null);
+    const base = import.meta.env.BASE_URL;
+    fetch(base + REAL_DATA_PATH)
+      .then((res) => {
+        if (!res.ok) throw new Error(REAL_DATA_PATH + ' ' + res.status);
+        return res.json();
+      })
+      .then((data) => {
+        if (!cancelled) setRealStats(data as SentimentStatResult);
+      })
+      .catch((e: Error) => {
+        if (!cancelled) setError(e.message);
+      })
+      .finally(() => {
+        if (!cancelled) setLoading(false);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [source]);
+
+  // V4 忽略自身的 group、sentiment 条件，保留对照范围（mock 数据源使用）
   const { documents, communities } = useFilteredData(['group', 'sentiment']);
 
-  const stats = useMemo(
+  const mockStats = useMemo(
     () =>
       computeSentimentStats(
         documents as SentimentDocument[],
@@ -74,6 +110,11 @@ export default function SentimentChart() {
       ),
     [documents, communities],
   );
+
+  // 真实数据直接读取分析端结果（结构与 SentimentStatResult 完全一致）；
+  // 模拟数据由本地纯函数计算
+  const stats: SentimentStatResult =
+    source === 'real' && realStats ? realStats : mockStats;
 
   // 情感差异（净分、占比差），口径已与分析组确认
   const diff = useMemo(() => computeSentimentDifferences(stats), [stats]);
@@ -232,6 +273,31 @@ export default function SentimentChart() {
       ? '—'
       : `${v > 0 ? '+' : ''}${v.toFixed(V4_CONFIG.rateDecimals)}`;
 
+  // 真实数据口径提示：静态总体、test 已排除、词汇效价代理
+  const scopeAlert = useMemo(() => {
+    if (source !== 'real') return null;
+    return (
+      <Alert
+        type="info"
+        showIcon
+        style={{ marginTop: 12 }}
+        message={
+          'A2 正式 VADER 词汇效价结果（非 test，670 条测试已隔离，缺失标签=0）· 两组有效样本 ' +
+          stats.liberal.validTotal +
+          ' / ' +
+          stats.conservative.validTotal +
+          ' 条 · 为词汇效价代理、不推断分享者个人态度 · 静态总体不随时间/主题筛选重算'
+        }
+      />
+    );
+  }, [source, stats]);
+
+  if (source === 'real' && loading) {
+    return <Spin style={{ display: 'block', padding: '48px 0' }} />;
+  }
+  if (source === 'real' && error) {
+    return <Empty description={`数据加载失败：${error}`} />;
+  }
   if (!hasAnyValid) {
     return (
       <Empty
@@ -243,6 +309,18 @@ export default function SentimentChart() {
 
   return (
     <div>
+      <div style={{ display: 'flex', justifyContent: 'flex-end', marginBottom: 8 }}>
+        <Segmented
+          size="small"
+          value={source}
+          onChange={(val) => setSource(val as DataSource)}
+          options={[
+            { label: '真实数据', value: 'real' },
+            { label: '模拟数据', value: 'mock' },
+          ]}
+        />
+      </div>
+
       <ReactECharts
         option={option}
         style={{ width: '100%', height: V4_CONFIG.chartHeight }}
@@ -307,6 +385,8 @@ export default function SentimentChart() {
           </Space>
         </div>
       </div>
+
+      {scopeAlert}
     </div>
   );
 }
