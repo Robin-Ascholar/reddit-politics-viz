@@ -26,6 +26,8 @@ const V3_CONFIG = {
   },
   chartHeight: 560,
   titleFontSize: 13,
+  // 真实数据词数过千，默认窗口只展示前 30 个，靠 dataZoom 浏览其余
+  topN: 30,
   renderer: 'canvas' as const,
   text: {
     title: '差异词加权 Log-Odds（z-score，右：自由派 · 左：保守派）',
@@ -212,12 +214,34 @@ export default function TermComparison() {
           return r ? mockTooltip(r) : '';
         },
       },
-      grid: { left: 8, right: 24, top: 64, bottom: 8, containLabel: true },
+      grid: { left: 8, right: 44, top: 64, bottom: 8, containLabel: true },
       xAxis: {
         type: 'value',
         axisLabel: { formatter: (value: number) => Math.abs(value).toString() },
       },
       yAxis: { type: 'category', data: yData, inverse: true },
+      // 长词表：右侧滑块 + 滚轮/拖动，默认窗口仅前 topN 个，条形保持可读可点
+      dataZoom: [
+        {
+          type: 'slider',
+          yAxisIndex: 0,
+          right: 2,
+          width: 14,
+          startValue: 0,
+          endValue: Math.min(V3_CONFIG.topN - 1, yData.length - 1),
+          showDetail: false,
+          brushSelect: false,
+        },
+        {
+          type: 'inside',
+          yAxisIndex: 0,
+          startValue: 0,
+          endValue: Math.min(V3_CONFIG.topN - 1, yData.length - 1),
+          zoomOnMouseWheel: true,
+          moveOnMouseWheel: false,
+          moveOnMouseMove: true,
+        },
+      ],
       series: [
         { name: V3_CONFIG.groupLabel.liberal, type: 'bar', data: liberalData },
         { name: V3_CONFIG.groupLabel.conservative, type: 'bar', data: conservativeData },
