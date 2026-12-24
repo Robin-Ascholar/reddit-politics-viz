@@ -1,5 +1,9 @@
 import { useState } from "react";
 
+import TermComparison from "./TermComparison";
+import SentimentChart from "./SentimentChart";
+import CommunityMatrix from "./CommunityMatrix";
+
 import Chart from "echarts-for-react";
 import EventOverview from "./EventOverview";
 import TopicTrend from "./TopicTrend";
@@ -1356,17 +1360,222 @@ export default function Course() {
 
       </Card>
 
+            {/* ================================== */}
+      {/* V3 正式差异词分析 */}
+      {/* ================================== */}
+
+      <Card
+        title="政治社区差异词分析"
+        extra={
+          <Tag color="cyan">
+            V3
+          </Tag>
+        }
+        style={{
+          marginTop: 20,
+        }}
+      >
+        <div
+          style={{
+            marginBottom: 18,
+          }}
+        >
+          <Space wrap>
+            <Tag color="green">
+              A3 正式数据
+            </Tag>
+
+            <Text type="secondary">
+              比较两类政治社区分享的新闻正文用词差异
+            </Text>
+          </Space>
+        </div>
+
+        <TermComparison realOnly />
+
+        <div
+          style={{
+            background: "#f5f8fa",
+            padding: 16,
+            borderRadius: 8,
+            marginTop: 16,
+            color: "#64748b",
+            lineHeight: 1.9,
+            fontSize: 14,
+          }}
+        >
+          <div>
+            自然构成与来源平衡采用不同的统计口径，
+            可切换查看词项偏好的稳定性。
+          </div>
+
+          <div>
+            词项偏好反映语料中的相对使用差异，
+            不直接代表社区成员的个人政治立场。
+          </div>
+
+          <div>
+            显著性判断应结合多重检验校正结果，
+            统计量大小用于辅助比较。
+          </div>
+
+          <div>
+            当前差异词分析采用独立统计范围，
+            不随上方历史时间滑块变化。
+          </div>
+        </div>
+      </Card>
+
+
+      {/* ================================== */}
+      {/* V4 情感分析 */}
+      {/* ================================== */}
+
+      <Card
+        title="新闻文本情感分布"
+        extra={
+          <Tag color="cyan">
+            V4
+          </Tag>
+        }
+        style={{
+          marginTop: 20,
+        }}
+      >
+        <div
+          style={{
+            marginBottom: 18,
+          }}
+        >
+          <Space wrap>
+            <Tag color="green">
+              A2 正式数据
+            </Tag>
+
+            <Text type="secondary">
+              比较不同政治社区分享的新闻文本用词倾向
+            </Text>
+          </Space>
+        </div>
+
+        <SentimentChart realOnly />
+
+        <div
+          style={{
+            background: "#f5f8fa",
+            padding: 16,
+            borderRadius: 8,
+            marginTop: 16,
+            color: "#64748b",
+            lineHeight: 1.9,
+            fontSize: 14,
+          }}
+        >
+          <div>
+            情感统计反映新闻正文中的用词倾向，
+            不能直接解释为分享者或社区成员的情绪。
+          </div>
+
+          <div>
+            情感比例以具备有效情感标签的样本为统计基础，
+            缺失标签不计入中性类别。
+          </div>
+
+          <div>
+            当前视图采用独立统计范围，
+            不随上方历史时间滑块变化。
+          </div>
+
+          <div style={{ marginTop: 8 }}>
+            <a
+              href="./news-tone.html"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              查看新闻用词倾向独立分析 →
+            </a>
+          </div>
+        </div>
+      </Card>
+
+
+      {/* ================================== */}
+      {/* V5 社区共同活跃网络 */}
+      {/* ================================== */}
+
+      <Card
+        title="跨社区共同活跃关系"
+        extra={
+          <Tag color="cyan">
+            V5
+          </Tag>
+        }
+        style={{
+          marginTop: 20,
+        }}
+      >
+        <div
+          style={{
+            marginBottom: 18,
+          }}
+        >
+          <Space wrap>
+            <Tag color="purple">
+              A5 独立补充数据
+            </Tag>
+
+            <Text type="secondary">
+              使用矩阵与网络图观察社区之间的共同活跃关系
+            </Text>
+          </Space>
+        </div>
+
+        <CommunityMatrix realOnly />
+
+        <div
+          style={{
+            background: "#f5f8fa",
+            padding: 16,
+            borderRadius: 8,
+            marginTop: 16,
+            color: "#64748b",
+            lineHeight: 1.9,
+            fontSize: 14,
+          }}
+        >
+          <div>
+            网络节点表示社区，
+            无向连边表示社区之间存在共同活跃关系。
+          </div>
+
+          <div>
+            连边不表示回复、引用或信息传播方向，
+            也不能据此推断社区之间的因果关系。
+          </div>
+
+          <div>
+            本模块使用独立补充数据，
+            不与课程新闻语料合并统计。
+          </div>
+
+          <div>
+            网络与矩阵共享本模块的数据口径，
+            不受上方时间和事件筛选影响。
+          </div>
+        </div>
+      </Card>
+
 
       {/* ================================== */}
       {/* 真实差异词分析 */}
       {/* ================================== */}
 
       <Card
-        title="时间匹配样本词汇差异"
+        title="补充分析：时间匹配样本词汇差异"
 
         extra={
-          <Tag color="cyan">
-            V3
+          <Tag color="purple">
+            SUPPLEMENT
           </Tag>
         }
 

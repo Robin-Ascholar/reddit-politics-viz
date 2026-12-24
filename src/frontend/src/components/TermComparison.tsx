@@ -56,7 +56,11 @@ function formatQ(q: number): string {
   return q === 0 ? '0（源表下溢，<最小可表示值）' : q.toExponential(2);
 }
 
-export default function TermComparison() {
+export default function TermComparison({
+  realOnly = false,
+}: {
+  realOnly?: boolean;
+} = {}) {
   const { filters, setFilters, clearFilter } = useFilterStore();
 
   const [source, setSource] = useState<Source>('a3');
@@ -295,15 +299,17 @@ export default function TermComparison() {
       >
         {/* 数据源 + 正式口径切换 */}
         <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-          <Segmented
-            size="small"
-            value={source}
-            onChange={(val) => setSource(val as Source)}
-            options={[
-              { label: '正式数据', value: 'a3' },
-              { label: '模拟数据', value: 'mock' },
-            ]}
-          />
+                    {!realOnly && (
+            <Segmented
+              size="small"
+              value={source}
+              onChange={(val) => setSource(val as Source)}
+              options={[
+                { label: '正式数据', value: 'a3' },
+                { label: '模拟数据', value: 'mock' },
+              ]}
+            />
+          )}
           {isA3 && (
             <Segmented
               size="small"

@@ -65,7 +65,11 @@ function symmetricBound(values: Array<number | null>): number {
   return nice * base;
 }
 
-export default function SentimentChart() {
+export default function SentimentChart({
+  realOnly = false,
+}: {
+  realOnly?: boolean;
+} = {}) {
   const { filters, setFilters } = useFilterStore();
 
   // ---------------- 数据源切换与真实数据加载 ----------------
@@ -185,7 +189,7 @@ export default function SentimentChart() {
           const s = stats[groupKey];
           const lines = [
             `<b>${groupName}</b>`,
-            `有效样本：${s.validTotal} 条，缺失标签：${s.missing} 条`,
+            `有效样本：${s.validTotal.toLocaleString('zh-CN')} 条，缺失标签：${s.missing.toLocaleString('zh-CN')} 条`,
           ];
           for (const item of list) {
             const key = (Object.keys(V4_CONFIG.sentimentLabel) as SentimentLabel[])
@@ -274,52 +278,97 @@ export default function SentimentChart() {
       : `${v > 0 ? '+' : ''}${v.toFixed(V4_CONFIG.rateDecimals)}`;
 
   // 真实数据口径提示：静态总体、test 已排除、词汇效价代理
-  const scopeAlert = useMemo(() => {
-    if (source !== 'real') return null;
-    return (
-      <Alert
-        type="info"
-        showIcon
-        style={{ marginTop: 12 }}
-        message={
-          'A2 正式 VADER 词汇效价结果（非 test，670 条测试已隔离，缺失标签=0）· 两组有效样本 ' +
-          stats.liberal.validTotal +
-          ' / ' +
-          stats.conservative.validTotal +
-          ' 条 · 为词汇效价代理、不推断分享者个人态度 · 静态总体不随时间/主题筛选重算'
-        }
-      />
-    );
-  }, [source, stats]);
+     const scopeAlert = useMemo(() => {
+      if (source !== 'real') {
+        return null;
+      }
 
-  if (source === 'real' && loading) {
-    return <Spin style={{ display: 'block', padding: '48px 0' }} />;
-  }
-  if (source === 'real' && error) {
-    return <Empty description={`数据加载失败：${error}`} />;
-  }
-  if (!hasAnyValid) {
-    return (
-      <Empty
-        description={V4_CONFIG.empty}
-        style={{ padding: '32px 0' }}
-      />
-    );
-  }
+      const total =
+        stats.liberal.validTotal +
+        stats.conservative.validTotal;
 
+      const missing =
+        stats.liberal.missing +
+        stats.conservative.missing;
+
+      return (
+        <Alert
+          type="info"
+          showIcon
+          style={{
+            marginTop: 16,
+            borderRadius: 8,
+          }}
+          message={
+            <span>
+              A2 · VADER 词汇效价分析
+              {' ｜ '}
+              有效分享 {total.toLocaleString('zh-CN')} 条
+              {' ｜ '}
+              已隔离 670 条测试数据
+              {' ｜ '}
+              缺失标签 {missing.toLocaleString('zh-CN')} 条
+            </span>
+          }
+        />
+      );
+    }, [source, stats]);
+
+    // 数据加载状态
+    if (source === 'real' && loading) {
+      return (
+        <Spin
+          style={{
+            display: 'block',
+            padding: '48px 0',
+          }}
+        />
+      );
+    }
+
+    // 数据加载失败
+    if (source === 'real' && error) {
+      return (
+        <Empty
+          description={`数据加载失败：${error}`}
+        />
+      );
+    }
+
+    // 无有效样本
+    if (!hasAnyValid) {
+      return (
+        <Empty
+          description={V4_CONFIG.empty}
+          style={{
+            padding: '32px 0',
+          }}
+        />
+      );
+    }
   return (
     <div>
-      <div style={{ display: 'flex', justifyContent: 'flex-end', marginBottom: 8 }}>
-        <Segmented
-          size="small"
-          value={source}
-          onChange={(val) => setSource(val as DataSource)}
-          options={[
-            { label: '真实数据', value: 'real' },
-            { label: '模拟数据', value: 'mock' },
-          ]}
-        />
-      </div>
+            {!realOnly && (
+        <div
+          style={{
+            display: 'flex',
+            justifyContent: 'flex-end',
+            marginBottom: 8,
+          }}
+        >
+          <Segmented
+            size="small"
+            value={source}
+            onChange={(val) =>
+              setSource(val as DataSource)
+            }
+            options={[
+              { label: '真实数据', value: 'real' },
+              { label: '模拟数据', value: 'mock' },
+            ]}
+          />
+        </div>
+      )}
 
       <ReactECharts
         option={option}
@@ -341,14 +390,17 @@ export default function SentimentChart() {
               }}
             >
               <div style={{ fontWeight: 600, marginBottom: 4 }}>
-                {V4_CONFIG.groupLabel[group]}：有效评论 {s.validTotal} 条
+                {V4_CONFIG.groupLabel[group]}
+                {source === 'real' ? '社区：有效分享 ' : '：有效评论 '}
+                {s.validTotal.toLocaleString('zh-CN')} 条
                 {s.missing > 0 ? `，缺失标签 ${s.missing} 条` : ''}
               </div>
               <Space size={14} wrap>
                 {SENTIMENTS.map((sentiment) => (
                   <span key={sentiment}>
                     <span style={{ color: V4_CONFIG.color[sentiment] }}>●</span>{' '}
-                    {V4_CONFIG.sentimentLabel[sentiment]} {s.counts[sentiment]} 条（
+                    {V4_CONFIG.sentimentLabel[sentiment]}{' '}
+                    {s.counts[sentiment].toLocaleString('zh-CN')} 条（
                     {s.percentages[sentiment] === null
                       ? '—'
                       : s.percentages[sentiment]?.toFixed(V4_CONFIG.rateDecimals) + '%'}
