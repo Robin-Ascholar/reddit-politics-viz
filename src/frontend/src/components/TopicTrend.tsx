@@ -1,3 +1,4 @@
+import { EvidenceButton } from "./EvidencePanel";
 import { useState, useEffect } from "react";
 
 import Chart from "echarts-for-react";
@@ -359,6 +360,7 @@ export function TopicViews({ data, months }: Props & { data: Topics }) {
               />
 
 
+              <EvidenceButton label="查看该主题全期高分摘录" query={{kind:"topic_highweight_example",topic:data.names[index].slice(0,3)}}/>
               <p>
                   {last.q} 保守派减自由派 {gap(last,index) > 0 ? "+" : ""}
                   {gap(last,index).toFixed(2)} 个百分点

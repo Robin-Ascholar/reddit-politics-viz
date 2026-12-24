@@ -1,3 +1,5 @@
+import { useContext } from 'react';
+import { EvidenceContext } from './EvidencePanel';
 import { useEffect, useMemo, useState } from 'react';
 import ReactECharts from 'echarts-for-react';
 import { Alert, Empty, Segmented, Spin } from 'antd';
@@ -118,9 +120,14 @@ export default function TermComparison({
     : mockRows.map((r) => r.term);
 
   // 点击条形：设置/取消全局 keyword，联动其他视图
+  const showEvidence = useContext(EvidenceContext);
   const handleClick = (params: { name?: string }) => {
     const word = params.name;
     if (!word) return;
+    if (realOnly && isA3) {
+      showEvidence({kind:'term_occurrence_example',term:word});
+      return;
+    }
     if (filters.keyword === word) clearFilter('keyword');
     else setFilters({ keyword: word });
   };
@@ -338,12 +345,13 @@ export default function TermComparison({
       ) : displayTerms.length === 0 ? (
         <Empty description={V3_CONFIG.text.empty} style={{ padding: '40px 0' }} />
       ) : (
+        <>{realOnly && isA3 && <p>点击词条柱形查看 A6 预选摘录。仅覆盖 115 个词项，摘录数量与正文命中数口径不同。</p>}
         <ReactECharts
           option={option}
           style={{ width: '100%', height: V3_CONFIG.chartHeight }}
           onEvents={{ click: handleClick }}
           opts={{ renderer: V3_CONFIG.renderer }}
-        />
+        /></>
       )}
       {scopeAlert}
     </div>

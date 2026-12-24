@@ -1,3 +1,4 @@
+import { EvidenceButton } from "./EvidencePanel";
 import { useState } from "react";
 import { Button, Card, Segmented, Select, Space, Table, Tag } from "antd";
 import Chart from "echarts-for-react";
@@ -311,6 +312,9 @@ export default function EventOverview({
         >
           导出事件 CSV
         </Button>
+        <EvidenceButton label="窗口内事件摘录" query={{kind:"event_window_example",event:current.id,start:w.pre.window_start_utc,end:w.post.window_end_utc}}/>
+        <EvidenceButton label="查前窗分享" query={{index:true,start:w.pre.window_start_utc,end:current.id}}/>
+        <EvidenceButton label="查后窗分享" query={{index:true,start:current.id,end:w.post.window_end_utc}}/>
         <Tag color={status(w).includes("不足") ? "red" : "blue"}>
           前 / 后　{status(w)}
         </Tag>

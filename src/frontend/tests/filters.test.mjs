@@ -31,6 +31,9 @@ after(() => server.close());
 // 加载前端模块
 // ========================================
 
+const a6 = await server.ssrLoadModule("/src/services/a6.ts");
+const examples = JSON.parse(await readFile("public/data/a6_evidence.json","utf8")).records;
+const manifest6 = JSON.parse(await readFile("public/data/a6_share_index_manifest.json","utf8"));
 const eventApi = await server.ssrLoadModule("/src/services/a4Events.ts");
 const eventFile = JSON.parse(await readFile("public/data/a4_event_stats.json","utf8"));
 const formalEvents = eventApi.parseEvents(eventFile);
@@ -987,4 +990,51 @@ test("EVENT：拦截重复窗口、缺失窗口及测试集混入", () => {
   assert.throws(()=>eventApi.parseEvents({...eventFile,windows:windows.slice(1)}));
   assert.throws(()=>eventApi.parseEvents({...eventFile,windows:[windows[1],...windows.slice(1)]}));
   assert.throws(()=>eventApi.parseEvents({...eventFile,meta:{...meta,test_isolation:{test_rows_included:1}}}));
+});
+
+test("V6：主题高分示例仅取指定主题，每组各三条",()=>{
+  for (const g of ["L","C"]) {
+    assert.equal(examples.filter(r=>a6.matches(r,{g,kind:"topic_highweight_example",topic:"T01"})).length,3);
+  }
+});
+test("V6：词项精确匹配，未预选不补模拟文本",()=>{
+  const find=term=>examples.filter(r=>a6.matches(r,{term,kind:"term_occurrence_example"}));
+  assert.equal(find("AGREE").length,4);
+  assert.equal(find("agre").length,0);
+});
+test("V6：事件摘录使用半开区间，背景事件不借用主事件摘录",()=>{
+  const q={event:"2020-11-03",start:"2020-10-27",end:"2020-11-10"};
+  assert.equal(examples.filter(r=>a6.matches(r,q)).length,11);
+  assert.equal(examples.filter(r=>a6.matches(r,{event:"2020-03-13"})).length,0);
+});
+test("V6：按 UTC 日期和社区筛选索引分片",()=>{
+  const q={start:"2020-11-03",end:"2020-11-10",g:"L"};
+  assert.deepEqual(manifest6.shards.filter(s=>a6.relevant(s,q)).map(s=>s.shard_key),["2020Q4_L"]);
+});
+test("V6：gzip 和已解压的分片均可读取",async()=>{
+  const bytes=await readFile("public/data/a6_index/2008Q1_C.json.gz");
+  const f=await a6.decode(bytes);
+  assert.equal(f.records[0].share_id,"C:1");
+  assert.deepEqual(await a6.decode(new TextEncoder().encode(JSON.stringify(f))),f);
+});
+test("V6：索引按完整标签命中，拒绝测试集和不可见行",()=>{
+  const r={topics:"T02 T10",default_visible:true,is_test:false};
+  const q={index:true,topic:"T10"};
+  assert.ok(a6.matches(r,q));
+  assert.ok(!a6.matches(r,{...q,topic:"T1"}));
+  assert.ok(!a6.matches({...r,is_test:true},q));
+  assert.ok(!a6.matches({...r,default_visible:false},q));
+});
+test("V6：2020 选举七天后窗分享数与 A4 一致",async()=>{
+  for (const [g,n] of [["L",21],["C",947]]) {
+    const f=await a6.decode(await readFile("public/data/a6_index/2020Q4_"+g+".json.gz"));
+    const q={index:true,g,start:"2020-11-03",end:"2020-11-10"};
+    assert.equal(f.records.filter(r=>a6.matches(r,q)).length,n);
+  }
+});
+test("V6：导出保留证据标识，外链限制为 HTTP 和 HTTPS",()=>{
+  assert.equal(a6.csvRow(examples[0]).length,a6.headers.length);
+  assert.ok(a6.csvRow(examples[0]).includes(examples[0].evidence_id));
+  assert.equal(a6.webUrl("javascript:void(0)"),undefined);
+  assert.ok(a6.webUrl("https://example.org"));
 });

@@ -1,3 +1,5 @@
+import { EvidenceContext, EvidenceButton, EvidencePanel, EvidenceCard } from "./EvidencePanel";
+import type { Query } from "../services/a6";
 import { useEffect, useState } from "react";
 
 import {
@@ -243,6 +245,7 @@ function CourseDashboard({
   const rangeLabel =
     months[0] + " 至 " + months.at(-1);
 
+  const [evidence, openEvidence] = useState<Query | null>(null);
   const [eventId, setEventId] = useState("2016-11-08");
   const [events, setEvents] = useState<EventData>();
   const [eventError, setEventError] = useState("");
@@ -357,6 +360,7 @@ function CourseDashboard({
 
   // ========================================
   return (
+    <EvidenceContext.Provider value={openEvidence}>
     <main
       style={{
         maxWidth: 1440,
@@ -622,6 +626,8 @@ function CourseDashboard({
           >
             导出趋势 CSV
           </Button>
+          <EvidenceButton label="查询所选月份分享" query={{index:true,start:months[0]+"-01",
+            end:timeline[end+1] ? timeline[end+1]+"-01" : "2021-09-01"}}/>
         </Space>
 
         <div style={{ marginBottom: 12 }}>
@@ -1207,6 +1213,7 @@ function CourseDashboard({
 
 
       {/* ================================== */}
+      <EvidenceCard />
       {/* 真实差异词分析 */}
       {/* ================================== */}
 
@@ -1495,5 +1502,7 @@ function CourseDashboard({
       </div>
 
     </main>
+    {evidence && <EvidencePanel initial={evidence} close={()=>openEvidence(null)} exportCSV={exportCSV}/>}
+    </EvidenceContext.Provider>
   );
 }
