@@ -1,3 +1,4 @@
+import {lazy,Suspense} from "react";
 import { useState } from "react";
 import { createRoot } from "react-dom/client";
 
@@ -769,7 +770,10 @@ const currentView =
 
 // 真实课程数据页面
 
-if (currentView !== "mock") {
+if (currentView === "explorer") {
+  const Explorer = lazy(() => import("./components/explorer/Explorer"));
+  root.render(<Suspense fallback="Loading..."><Explorer /></Suspense>);
+} else if (currentView !== "mock") {
 
   root.render(
     <ConfigProvider theme={theme}>
