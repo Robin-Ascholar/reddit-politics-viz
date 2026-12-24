@@ -6,7 +6,7 @@
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
-    "test": "node --test tests/filters.test.mjs"
+    "test": "node --test tests/filters.test.mjs tests/course.test.mjs tests/formal.test.mjs"
   },
   "dependencies": {
     "antd": "^5.24.0",

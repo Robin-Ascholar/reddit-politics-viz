@@ -1,6 +1,8 @@
+import { useContext, useRef } from 'react';
+import { EvidenceContext } from './EvidencePanel';
 import { useEffect, useMemo, useState } from 'react';
 import ReactECharts from 'echarts-for-react';
-import { Alert, Empty, Segmented, Spin } from 'antd';
+import { Alert, Empty, Input, Segmented, Spin } from 'antd';
 import type { EChartsOption } from 'echarts';
 import { useFilterStore } from '../store/useFilterStore';
 import {
@@ -56,7 +58,11 @@ function formatQ(q: number): string {
   return q === 0 ? '0（源表下溢，<最小可表示值）' : q.toExponential(2);
 }
 
-export default function TermComparison() {
+export default function TermComparison({
+  realOnly = false,
+}: {
+  realOnly?: boolean;
+} = {}) {
   const { filters, setFilters, clearFilter } = useFilterStore();
 
   const [source, setSource] = useState<Source>('a3');
@@ -113,10 +119,18 @@ export default function TermComparison() {
     ? a3Rows.map((r) => r.term)
     : mockRows.map((r) => r.term);
 
-  // 点击条形：设置/取消全局 keyword，联动其他视图
+  const chartRef = useRef<ReactECharts>(null);
+  const down = useRef<[number,number] | null>(null);
+  const evidenceMode = realOnly && isA3;
+  // 正式页面按类目轴定位整行。模拟页保留原有柱形联动。
+  const showEvidence = useContext(EvidenceContext);
   const handleClick = (params: { name?: string }) => {
     const word = params.name;
     if (!word) return;
+    if (realOnly && isA3) {
+      showEvidence({kind:'term_occurrence_example',term:word});
+      return;
+    }
     if (filters.keyword === word) clearFilter('keyword');
     else setFilters({ keyword: word });
   };
@@ -295,15 +309,17 @@ export default function TermComparison() {
       >
         {/* 数据源 + 正式口径切换 */}
         <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-          <Segmented
-            size="small"
-            value={source}
-            onChange={(val) => setSource(val as Source)}
-            options={[
-              { label: '正式数据', value: 'a3' },
-              { label: '模拟数据', value: 'mock' },
-            ]}
-          />
+                    {!realOnly && (
+            <Segmented
+              size="small"
+              value={source}
+              onChange={(val) => setSource(val as Source)}
+              options={[
+                { label: '正式数据', value: 'a3' },
+                { label: '模拟数据', value: 'mock' },
+              ]}
+            />
+          )}
           {isA3 && (
             <Segmented
               size="small"
@@ -332,12 +348,55 @@ export default function TermComparison() {
       ) : displayTerms.length === 0 ? (
         <Empty description={V3_CONFIG.text.empty} style={{ padding: '40px 0' }} />
       ) : (
-        <ReactECharts
-          option={option}
-          style={{ width: '100%', height: V3_CONFIG.chartHeight }}
-          onEvents={{ click: handleClick }}
-          opts={{ renderer: V3_CONFIG.renderer }}
-        />
+        <>
+          {evidenceMode && (
+            <div style={{ display: 'flex', alignItems: 'center', gap: 12, flexWrap: 'wrap', marginBottom: 12 }}>
+              <span>点击词名或图中任意一行查看摘录。A6 仅预选 115 个词项，摘录数与正文命中数不同。</span>
+              <Input.Search
+                aria-label="查词项证据"
+                style={{ width: 300, maxWidth: '100%' }}
+                placeholder="输入词项，如 thirds"
+                enterButton="查证据"
+                allowClear
+                onSearch={value => {
+                  const name = value.trim().toLowerCase();
+                  if (name) handleClick({ name });
+                }}
+              />
+            </div>
+          )}
+          <div
+            style={{ cursor: evidenceMode ? 'pointer' : undefined }}
+            onPointerDownCapture={e => {
+              down.current = e.button === 0 ? [e.clientX, e.clientY] : null;
+            }}
+            onPointerCancel={() => { down.current = null; }}
+            onClickCapture={e => {
+              const start = down.current;
+              down.current = null;
+              if (!evidenceMode || !start || !chartRef.current) return;
+              if (Math.hypot(e.clientX - start[0], e.clientY - start[1]) > 5) return;
+              const chart = chartRef.current.getEchartsInstance();
+              const rect = chart.getDom().getBoundingClientRect();
+              const x = (e.clientX - rect.left) * chart.getWidth() / rect.width;
+              const y = (e.clientY - rect.top) * chart.getHeight() / rect.height;
+              // 排除标题、图例、右侧缩放条和底部轴刻度，保留左侧词名区域。
+              if (x < 0 || x > chart.getWidth() - 44 ||
+                  !chart.containPixel({ gridIndex: 0 }, [chart.getWidth() / 2, y])) return;
+              const i = chart.convertFromPixel({ yAxisIndex: 0 }, y);
+              const name = displayTerms[Math.round(i)];
+              if (name) handleClick({ name });
+            }}
+          >
+            <ReactECharts
+              ref={chartRef}
+              option={option}
+              style={{ width: '100%', height: V3_CONFIG.chartHeight }}
+              onEvents={evidenceMode ? {} : { click: handleClick }}
+              opts={{ renderer: V3_CONFIG.renderer }}
+            />
+          </div>
+        </>
       )}
       {scopeAlert}
     </div>

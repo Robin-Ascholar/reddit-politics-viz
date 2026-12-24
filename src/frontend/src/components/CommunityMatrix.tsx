@@ -95,7 +95,11 @@ type ViewMode = 'matrix' | 'network';
 type DataSource = 'real' | 'mock';
 const REAL_DATA_PATH = 'data/community_interaction.json';
 
-export default function CommunityMatrix() {
+export default function CommunityMatrix({
+  realOnly = false,
+}: {
+  realOnly?: boolean;
+} = {}) {
   const { filters, setFilters, clearFilter } = useFilterStore();
 
   // 本地 UI 状态：数据源、矩阵/网络切换、排名是否展开
@@ -626,15 +630,19 @@ export default function CommunityMatrix() {
           marginBottom: 8,
         }}
       >
-        <Segmented
-          size="small"
-          value={source}
-          onChange={(val) => setSource(val as DataSource)}
-          options={[
-            { label: '真实数据', value: 'real' },
-            { label: '模拟数据', value: 'mock' },
-          ]}
-        />
+        {!realOnly && (
+          <Segmented
+            size="small"
+            value={source}
+            onChange={(val) =>
+              setSource(val as DataSource)
+            }
+            options={[
+              { label: '真实数据', value: 'real' },
+              { label: '模拟数据', value: 'mock' },
+            ]}
+          />
+        )}
         <Segmented
           size="small"
           value={viewMode}
