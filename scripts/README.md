@@ -32,3 +32,25 @@ python scripts/inspect_supplementary.py
 ## 恢复 A3 完整词表
 
 在仓库根目录运行 `python scripts/download_a3.py`，将 E3 自助法和 E5 分主题 bootstrap、总体、源平衡四份超过 5 MiB 的 CSV 恢复到 `reports/A3/` 原目录。脚本优先读取本地 Git 历史，缺少对应提交时从 GitHub 下载，逐份校验 SHA-256，保留已有文件。
+
+## 导出 V1 / V2 / V6 的 A4 非 test 与 A6 静态 JSON
+
+在仓库根目录运行：
+
+```powershell
+python -X utf8 scripts/export_a4_a6_frontend_data.py
+```
+
+脚本只读冻结的 A4 正式表、A6 代表性证据表和工作区完整索引，按 A6 v1.0 契约生成可直接 fetch 的静态文件：
+
+- `src/frontend/public/data/a4_activity.json`：A4 活动量，10,418 条；
+- `src/frontend/public/data/a4_topic_series.json`：A4 主题时序，5,486 条，保留 `share=null` 的零分母与低主题命中原始值；
+- `src/frontend/public/data/a4_event_stats.json`：13 个事件、56 条窗口汇总、182 条 28 天事件主题变化；
+- `src/frontend/public/data/a6_evidence.json`：1,222 条 A6 代表性证据，全部非 test，保留 31 个源字段与字段字典；
+- `src/frontend/public/data/a6_share_index_manifest.json` 与 `src/frontend/public/data/a6_index/*.json.gz`：完整非 test 索引（220,162 行 × 49 列）的 104 个 `quarter × g` gzip 分片及字节数/SHA-256 清单。
+
+分片生成额外需要本地完整 `A6_分享实体索引.csv.gz`，默认位于工作区的 `数据分析/证据提取与数据导出/E1_统一实体索引/`，也可用环境变量 `A6_INDEX_CSV_GZ` 指定。脚本绝不发布 670 条 test 行，不重算统计量，不并入 A5。字段、状态、直接 fetch/解压示例与 test 静态边界见 `reports/A6/V1_V2_V6_A4_A6前端JSON交付.md`。校验：
+
+```powershell
+python -X utf8 -m unittest tests.test_a4_a6_frontend_export -v
+```

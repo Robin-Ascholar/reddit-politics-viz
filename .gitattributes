@@ -5,6 +5,7 @@
 *.csv text eol=lf
 *.yml text eol=lf
 *.yaml text eol=lf
+*.gz binary
 Makefile text eol=lf
 # Preserve the delivered annotation bytes, including UTF-8 BOM and CRLF.
 主题发现人工标注交付包/*.csv -text
