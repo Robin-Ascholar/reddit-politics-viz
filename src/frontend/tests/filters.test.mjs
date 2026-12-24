@@ -31,6 +31,13 @@ after(() => server.close());
 // 加载前端模块
 // ========================================
 
+const a4Topics = await server.ssrLoadModule("/src/services/a4Topics.ts");
+const rawTopics = JSON.parse(await readFile("public/data/a4_topic_series.json", "utf8"));
+const formalTopics = a4Topics.parseTopics(rawTopics);
+const baseline = JSON.parse(await readFile("src/topics-e6.json", "utf8"));
+const baselineQuarters = months => baseline.rows.filter(row =>
+  row.nL >= 30 && row.nC >= 30 && row.start >= months[0] && row.end <= months.at(-1));
+
 const v2 = await server.ssrLoadModule(
   "/src/components/TopicTrend.tsx",
 );
@@ -464,10 +471,10 @@ test("互动证据方向与导出", () => {
 
 
 // ========================================
-// V2 真实季度主题数据
+// E6 历史基准（含测试集，仅用于回归）
 // ========================================
 
-const full = v2.quarters([
+const full = baselineQuarters([
   "2008-02",
   "2021-08",
 ]);
@@ -478,7 +485,7 @@ const full = v2.quarters([
 // ========================================
 
 test(
-  "V2 季度范围与样本量",
+  "E6 冻结基准：季度范围与样本量",
   () => {
     assert.equal(
       full.length,
@@ -511,12 +518,12 @@ test(
 // ========================================
 
 test(
-  "V2 完整季度边界",
+  "E6 冻结基准：完整季度边界",
   () => {
     // 4 月至 8 月完整包含第二季度
 
     assert.deepEqual(
-      v2.quarters([
+      baselineQuarters([
         "2021-04",
         "2021-08",
       ]).map(
@@ -528,7 +535,7 @@ test(
     // 5 月至 8 月不包含完整季度
 
     assert.deepEqual(
-      v2.quarters([
+      baselineQuarters([
         "2021-05",
         "2021-08",
       ]),
@@ -538,7 +545,7 @@ test(
     // 空时间范围
 
     assert.deepEqual(
-      v2.quarters([]),
+      baselineQuarters([]),
       [],
     );
   },
@@ -550,7 +557,7 @@ test(
 // ========================================
 
 test(
-  "V2 主题映射",
+  "E6 冻结基准：主题映射",
   () => {
     // 共五个一级类别
 
@@ -582,7 +589,7 @@ test(
 // ========================================
 
 test(
-  "V2 一级主题份额",
+  "E6 冻结基准：一级主题份额",
   () => {
     const row = full.at(-1);
 
@@ -621,7 +628,7 @@ test(
 // ========================================
 
 test(
-  "V2 JSD 边界",
+  "E6 冻结基准：JSD 边界",
   () => {
     // 完全相同的概率分布
 
@@ -652,7 +659,7 @@ test(
 // ========================================
 
 test(
-  "V2 JSD 峰值",
+  "E6 冻结基准：JSD 峰值",
   () => {
     const values = full.map(
       (r) => v2.jsd(r),
@@ -870,4 +877,56 @@ test("V1：月度占比与零分母处理正确", () => {
     ),
     [null],
   );
+});
+test("V2 A4：主分析期保留 41 个完整季度", () => {
+  const rows = formalTopics.rows;
+  assert.equal(rows.length, 41);
+  assert.equal(rows[0].q, "2011Q2");
+  assert.equal(rows.at(-1).q, "2021Q2");
+  assert.equal(rows[2].q, "2011Q4");
+  assert.equal(rows[2].nL, 198);
+  assert.equal(rows[2].cells.L[0].status, "event_ok");
+});
+
+test("V2 A4：月份筛选必须覆盖季度内全部三个月", () => {
+  const select = months => a4Topics.quarters(formalTopics, months).map(r => r.q);
+  assert.deepEqual(select([]), []);
+  assert.deepEqual(select(["2021-04","2021-06"]), []);
+  assert.deepEqual(select(["2021-04","2021-05","2021-06","2021-07"]), ["2021Q2"]);
+  assert.deepEqual(select(["2011-01","2011-02","2011-03"]), []);
+  assert.deepEqual(select(Array.from({length:12}, (_,i) =>
+    new Date(Date.UTC(2020,8+i,1)).toISOString().slice(0,7))), ["2020Q4","2021Q1","2021Q2"]);
+});
+
+test("V2 A4：两组 13 主题份额和一级分类守恒", () => {
+  for (const r of formalTopics.rows) for (const g of ["L","C"]) {
+    assert.equal(r[g].length, 13);
+    const total = v2.ids.flat().reduce((s,id) => s + r[g][id-1], 0);
+    assert.ok(Math.abs(total-1) < 1e-6);
+  }
+  assert.equal(formalTopics.rows[0].C[0], 0.181192849);
+});
+
+test("V2 A4：低支持与缺失区间有单独提示", () => {
+  const cells = formalTopics.rows.flatMap(r => [...r.cells.L,...r.cells.C]);
+  const weak = cells.filter(a4Topics.low);
+  assert.equal(weak.length, 238);
+  assert.match(a4Topics.detail(weak[0]), /低支持/);
+  assert.match(a4Topics.detail({...weak[0], share:null, ci_low:null, ci_high:null}), /暂无数据.*区间不可用/);
+  assert.match(a4Topics.detail(formalTopics.rows[0].cells.C[0]), /16.02%.*20.24%/);
+});
+
+test("V2 A4：JSD 峰值独立于含测试集的 E6", () => {
+  const scores = formalTopics.rows.map(v2.jsd);
+  const peak = Math.max(...scores);
+  assert.equal(formalTopics.rows[scores.indexOf(peak)].q, "2021Q2");
+  assert.ok(Math.abs(peak - 0.045947745782280905) < 1e-9);
+});
+
+test("V2 A4：拒绝混入测试集、缺项和重复记录", () => {
+  const {meta,records} = rawTopics;
+  assert.throws(() => a4Topics.parseTopics({meta:{...meta, test_isolation:{test_rows_included:1}},records}));
+  const cell = records.find(c => c.period === "2011Q2");
+  assert.throws(() => a4Topics.parseTopics({meta,records:records.filter(c => c !== cell)}));
+  assert.throws(() => a4Topics.parseTopics({meta,records:[...records, cell]}));
 });

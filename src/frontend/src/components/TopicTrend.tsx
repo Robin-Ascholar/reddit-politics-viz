@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 
 import Chart from "echarts-for-react";
 
@@ -10,14 +10,14 @@ import {
   Tag,
 } from "antd";
 
-import data from "../topics-e6.json";
+import { detail, loadTopics, low, quarters, type Row, type Topics } from "../services/a4Topics";
 
 
 // ========================================
 // 基础类型
 // ========================================
 
-type Row = typeof data.rows[number];
+
 
 type Props = {
   months: string[];
@@ -47,7 +47,7 @@ const cats = [
 ];
 
 
-// E6 冻结版一级主题映射
+// 一级主题映射
 // 导出供自动化测试使用
 
 export const ids = [
@@ -69,32 +69,6 @@ const tabs = [
 
 const pct = (value: number) =>
   value.toFixed(2) + "%";
-
-
-// ========================================
-// 完整季度筛选
-// ========================================
-
-export function quarters(
-  months: string[],
-) {
-  if (months.length === 0) {
-    return [];
-  }
-
-  const start = months[0];
-
-  const end =
-    months[months.length - 1];
-
-  return data.rows.filter(
-    row =>
-      row.nL >= 30 &&
-      row.nC >= 30 &&
-      row.start >= start &&
-      row.end <= end,
-  );
-}
 
 
 // ========================================
@@ -129,9 +103,29 @@ export function jsd(
 // V2 主组件
 // ========================================
 
-export default function TopicTrend({
-  months,
-}: Props) {
+export default function TopicTrend({ months }: Props) {
+  const [data, setData] = useState<Topics>();
+  const [error, setError] = useState("");
+  const [attempt, retry] = useState(0);
+  useEffect(() => {
+    const controller = new AbortController();
+    loadTopics(controller.signal).then(result => {
+      if (!controller.signal.aborted) setData(result);
+    }).catch(e => {
+      if (!controller.signal.aborted) setError(String(e));
+    });
+    return () => controller.abort();
+  }, [attempt]);
+  if (!data) return (
+    <Card title="季度主题演化" style={{ marginTop: 20 }} loading={!error}>
+      <span role="alert">{error} </span>
+      <button onClick={() => { setError(""); retry(n => n + 1); }}>重新加载</button>
+    </Card>
+  );
+  return <TopicViews data={data} months={months} />;
+}
+
+export function TopicViews({ data, months }: Props & { data: Topics }) {
   const [tab, setTab] =
     useState(tabs[0]);
 
@@ -143,7 +137,10 @@ export default function TopicTrend({
   // 时间范围与季度筛选
   // ========================================
 
-  const rows = quarters(months);
+  const rows = quarters(data, months);
+  const limited = rows.filter(r => Math.min(r.nL, r.nC) < 200);
+  const weak = (r: Row, j: number) => groups.some(g => low(r.cells[g][j]));
+  const weakCount = rows.filter(r => weak(r, index)).length;
 
   const last = rows.at(-1);
 
@@ -304,7 +301,7 @@ export default function TopicTrend({
       {!last ? (
         <Empty
           description={
-            "请扩大时间范围，当前没有合格的完整季度"
+            "请在 2011Q2 至 2021Q2 内选择至少一个完整季度"
           }
 
           style={{
@@ -328,7 +325,12 @@ export default function TopicTrend({
 
             {" · "}
 
-            {rows.length} 个合格季度
+            {rows.length} 个完整季度 · A4 非测试集
+            {limited.map(r => (
+              <Tag color="gold" key={r.q} style={{ marginLeft: 8 }}>
+                {r.q} 自由派 {r.nL} 条，保守派 {r.nC} 条，至少一组未达 200 条
+              </Tag>
+            ))}
           </p>
 
 
@@ -358,21 +360,13 @@ export default function TopicTrend({
 
 
               <p>
-                {last.q}
+                  {last.q} 保守派减自由派 {gap(last,index) > 0 ? "+" : ""}
+                  {gap(last,index).toFixed(2)} 个百分点
+                  {weak(last,index) && "（低支持，仅供参考）"}
+                </p>
+                {weakCount > 0 && <Tag color="gold">{weakCount} 个季度至少一组主题命中不足 30 条，{one ? "低支持柱以浅色显示" : "低支持点以菱形标记"}</Tag>}
 
-                {" 保守派减自由派 "}
-
-                {gap(last, index) > 0
-                  ? "+"
-                  : ""}
-
-                {gap(last, index).toFixed(2)}
-
-                {" 个百分点"}
-              </p>
-
-
-              <Chart
+                <Chart
                 notMerge
 
                 style={{
@@ -386,7 +380,16 @@ export default function TopicTrend({
 
                   yAxis,
 
-                  tooltip,
+                  tooltip: {
+                      trigger: "axis", confine: true, renderMode: "richText",
+                      formatter: (items: {dataIndex: number}[]) => {
+                        if (!items.length) return "";
+                        const r = rows[items[0].dataIndex];
+                        return [r.q + " · " + data.names[index],
+                          ...groups.map((g,i) => labels[i] + " " + detail(r.cells[g][index]))
+                        ].join("\n");
+                      },
+                    },
 
                   legend: {
                     top: 0,
@@ -416,19 +419,18 @@ export default function TopicTrend({
 
                       barMaxWidth: 65,
 
-                      showSymbol:
-                        rows.length <= 16,
-
-                      lineStyle: {
-                        width: 2.2,
-                      },
-
-                      data: rows.map(
-                        row =>
-                          row[group][index] *
-                          100,
-                      ),
-                    }),
+                      showSymbol: true,
+                        lineStyle: { width: 2.2 },
+                        data: rows.map(row => {
+                          const c = row.cells[group][index];
+                          return {
+                            value: low(c) && c.share === 0 ? null : row[group][index] * 100,
+                            symbol: low(c) ? "diamond" : "circle",
+                            symbolSize: low(c) ? 9 : rows.length <= 16 ? 5 : 3,
+                            itemStyle: { opacity: one && low(c) ? 0.55 : 1 },
+                          };
+                        }),
+                      }),
                   ),
                 }}
               />
@@ -549,7 +551,7 @@ export default function TopicTrend({
                 保守派减自由派，单位为百分点。
                 红色表示保守派较高，
                 蓝色表示自由派较高。
-                点击色块查看单主题。
+                带点色块表示至少一组主题命中不足 30 条。点击色块查看单主题。
               </p>
 
 
@@ -669,34 +671,23 @@ export default function TopicTrend({
                           " · " +
                           data.names[y],
 
-                        "自由派 " +
-                          pct(
-                            rows[x].L[y] * 100,
-                          ) +
-                          " / 保守派 " +
-                          pct(
-                            rows[x].C[y] * 100,
-                          ),
-
-                        "差值 " +
-                          v.toFixed(2) +
-                          " 个百分点",
-
-                        "自由派样本量 " +
-                          rows[x].nL +
-                          " 条",
-
-                        "保守派样本量 " +
-                          rows[x].nC +
-                          " 条",
-                      ].join("\n"),
+                        "自由派 " + detail(rows[x].cells.L[y]),
+                          "保守派 " + detail(rows[x].cells.C[y]),
+                          "差值 " + v.toFixed(2) + " 个百分点" +
+                            (weak(rows[x], y) ? "（低支持）" : ""),
+                        ].join("\n"),
                   },
 
                   series: [
                     {
                       type: "heatmap",
 
-                      data: cells,
+                      data: cells.map(value => ({
+                          value,
+                          label: weak(rows[value[0]],value[1])
+                            ? { show: true, formatter: "·", color: "#243853", fontSize: 18 }
+                            : { show: false },
+                        })),
 
                       itemStyle: {
                         borderWidth: 1,
@@ -832,14 +823,14 @@ export default function TopicTrend({
         }}
       >
         <div>
-          E6 冻结版 ·
+          A4 非测试集 · 按 Reddit 分享时间（UTC）分季。
           主题份额按同组保留主题的总权重计算。
         </div>
 
         <div>
-          仅展示所选时间范围完整覆盖、
-          且两组各至少30条分享的季度。
-          样本口径与 V1 不同。
+          主分析期为 2011Q2 至 2021Q2，仅展示所选月份完整覆盖的季度。
+          低支持主题保留原始权重用于结构和 JSD 计算，单项差异仅供参考。
+          悬停单主题或热力图查看各组原始置信区间。
         </div>
 
         {tab === tabs[3] && (
