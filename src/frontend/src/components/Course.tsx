@@ -1,4 +1,14 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
+
+import {
+  loadActivity,
+  buildMonths,
+  aggregateActivity,
+  activitySummary,
+  activityValues,
+  activityStatus,
+  type ActivityMonth,
+} from "../services/a4Activity";
 
 import TermComparison from "./TermComparison";
 import SentimentChart from "./SentimentChart";
@@ -114,7 +124,7 @@ function exportCSV(
   );
 }
 
-const last = data.months.length - 1;
+
 
 const round = (value: number) =>
   Number(value.toFixed(2));
@@ -129,52 +139,106 @@ const markers = Object.entries(eventNames)
       )?.date.slice(0, 7) ?? "",
   }));
 
-function aggregate(
-  start: number,
-  end: number,
-  annual: boolean,
-) {
-  const result: {
-    key: string;
-    from: string;
-    to: string;
-    n: number;
-    liberal: number;
-    conservative: number;
-  }[] = [];
-
-  for (let i = start; i <= end; i++) {
-    const month = data.months[i];
-
-    const key = annual
-      ? month.slice(0, 4)
-      : month;
-
-    if (result.at(-1)?.key !== key) {
-      result.push({
-        key,
-        from: month,
-        to: month,
-        n: 0,
-        liberal: 0,
-        conservative: 0,
-      });
-    }
-
-    const row = result[result.length - 1];
-
-    row.to = month;
-    row.n++;
-
-    for (const group of groups) {
-      row[group] += data[group][i];
-    }
-  }
-
-  return result;
-}
+// ========================================
+// A4 正式数据加载
+// ========================================
 
 export default function Course() {
+  const [activity, setActivity] =
+    useState<ActivityMonth[] | null>(null);
+
+  const [error, setError] =
+    useState<string | null>(null);
+
+  const [retry, setRetry] = useState(0);
+
+  useEffect(() => {
+    let active = true;
+
+    setError(null);
+
+    loadActivity()
+      .then(file => {
+        if (!active) return;
+
+        const rows = buildMonths(file.records);
+
+        if (!rows.length) {
+          throw new Error("A4 月度数据为空");
+        }
+
+        setActivity(rows);
+      })
+      .catch(reason => {
+        if (!active) return;
+
+        setError(
+          reason instanceof Error
+            ? reason.message
+            : String(reason),
+        );
+      });
+
+    return () => {
+      active = false;
+    };
+  }, [retry]);
+
+  if (error) {
+    return (
+      <Card
+        title="正式数据加载失败"
+        style={{ margin: 24 }}
+      >
+        <div style={{ marginBottom: 16 }}>
+          {error}
+        </div>
+
+        <Button
+          type="primary"
+          onClick={() => {
+            setError(null);
+            setRetry(value => value + 1);
+          }}
+        >
+          重新加载
+        </Button>
+      </Card>
+    );
+  }
+
+  if (!activity) {
+    return (
+      <Card
+        loading
+        style={{ margin: 24 }}
+      >
+        正在加载正式分析数据
+      </Card>
+    );
+  }
+
+  return (
+    <CourseDashboard activity={activity} />
+  );
+}
+
+
+// ========================================
+// 真实数据仪表盘
+// ========================================
+
+function CourseDashboard({
+  activity,
+}: {
+  activity: ActivityMonth[];
+}) {
+
+  const timeline =
+    activity.map(row => row.month);
+
+  const last = timeline.length - 1;
+
   const [[start, end], setRange] =
     useState<[number, number]>([0, last]);
 
@@ -184,13 +248,14 @@ export default function Course() {
   const [metric, setMetric] =
     useState("count");
 
-  const periods = aggregate(
+  const periods = aggregateActivity(
+    activity,
     start,
     end,
     annual,
   );
 
-  const months = data.months.slice(
+  const months = timeline.slice(
     start,
     end + 1,
   );
@@ -216,18 +281,16 @@ export default function Course() {
   // ========================================
 
 
-  const liberalTotal = periods.reduce(
-    (total, row) => total + row.liberal,
-    0,
-  );
+  const summary = activitySummary(periods);
 
-  const conservativeTotal = periods.reduce(
-    (total, row) => total + row.conservative,
-    0,
-  );
+  const liberalTotal =
+    summary.liberal ?? "—";
+
+  const conservativeTotal =
+    summary.conservative ?? "—";
 
   const total =
-    liberalTotal + conservativeTotal;
+    summary.total ?? "—";
 
   const rows = data.events.filter(
     (item) =>
@@ -246,19 +309,19 @@ export default function Course() {
 
   const statistics = [
     {
-      title: "所选区间记录总量",
+      title: "所选区间分享总量",
       value: total,
       unit: "条",
       color: "#086959",
     },
     {
-      title: "自由派社区记录",
+      title: "自由派社区分享",
       value: liberalTotal,
       unit: "条",
       color: "#1677ff",
     },
     {
-      title: "保守派社区记录",
+      title: "保守派社区分享",
       value: conservativeTotal,
       unit: "条",
       color: "#cf3339",
@@ -280,24 +343,11 @@ export default function Course() {
   function trendValues(
     group: typeof groups[number],
   ) {
-    const maximum = Math.max(
-      ...periods.map(row => row[group]),
+    return activityValues(
+      periods,
+      group,
+      trendMode,
     );
-
-    return periods.map(row => {
-      if (trendMode === "count") {
-        return row[group];
-      }
-
-      const divisor =
-        trendMode === "normalized"
-          ? maximum
-          : row.liberal + row.conservative;
-
-      return divisor > 0
-        ? round(row[group] * 100 / divisor)
-        : null;
-    });
   }
 
   const values = groups.map(trendValues);
@@ -312,7 +362,7 @@ export default function Course() {
       item => item.id === id,
     );
 
-    const index = data.months.indexOf(
+    const index = timeline.indexOf(
       marker?.month ?? "",
     );
 
@@ -381,7 +431,7 @@ export default function Course() {
           </Tag>
 
           <Tag color="blue">
-            v1.2
+            V1 · A4 正式数据
           </Tag>
 
           <Text type="secondary">
@@ -476,7 +526,7 @@ export default function Course() {
       {/* ================================== */}
 
       <Card
-        title="历史记录趋势"
+        title="历史分享量趋势"
 
         extra={
           <Tag color="cyan">
@@ -583,19 +633,27 @@ export default function Course() {
                     "来源",
                     "起始月份",
                     "结束月份",
-                    "自由派记录",
-                    "保守派记录",
+                    "自由派分享",
+                    "保守派分享",
+                    "自由派数据状态",
+                    "保守派数据状态",
+                    "双组有记录月份",
+                    "区间月份数",
                     "展示模式",
                     "自由派显示值",
                     "保守派显示值",
                   ],
 
                   ...periods.map((row, i) => [
-                    data.source,
+                    "A4_activity_non_test",
                     row.from,
                     row.to,
                     row.liberal,
                     row.conservative,
+                    row.liberalStatus.map(activityStatus).join(" / "),
+                    row.conservativeStatus.map(activityStatus).join(" / "),
+                    row.available,
+                    row.n,
                     trendMode,
                     values[0][i],
                     values[1][i],
@@ -708,7 +766,7 @@ export default function Course() {
 
 
               data: periods.map(row =>
-                annual && row.n < 12
+                annual && (row.n < 12 || row.available < 12)
                   ? row.key + "*"
                   : row.key,
               ),
@@ -778,6 +836,8 @@ export default function Course() {
                 smooth: false,
 
                 data: trendValues(group),
+
+                connectNulls: false,
 
                 lineStyle: {
                   width: 2.3,
@@ -850,7 +910,7 @@ export default function Course() {
 
           tooltip={{
             formatter: index =>
-              data.months[index ?? 0],
+              timeline[index ?? 0],
           }}
 
           onChange={value =>
@@ -884,9 +944,46 @@ export default function Course() {
           }}
         >
 
+          <div style={{ marginBottom: 8 }}>
+            <Space wrap>
+              <Tag color="green">
+                A4 正式数据
+              </Tag>
+
+              <Tag color="blue">
+                非测试集
+              </Tag>
+
+              <Tag color="cyan">
+                双组有记录 {summary.available} 个月
+              </Tag>
+
+              {summary.missing > 0 && (
+                <Tag color="orange">
+                  数据不完整 {summary.missing} 个月
+                </Tag>
+              )}
+
+              {periods.some(row =>
+                row.liberalStatus.includes("insufficient") ||
+                row.conservativeStatus.includes("insufficient")
+              ) && (
+                <Tag color="gold">
+                  包含低支持月份
+                </Tag>
+              )}
+            </Space>
+          </div>
+
+          <div>
+            无记录月份以折线断点表示；
+            已报告的零分享保留为零。
+            低支持月份保留原始计数，解读时需注意样本规模。
+          </div>
+
           {trendMode === "count" && (
             <div>
-              按所选月份汇总推荐质量档记录量。
+              展示 A4 非测试集新闻分享量，按分享发生时间进行统计。
             </div>
           )}
 
@@ -906,7 +1003,7 @@ export default function Course() {
 
           {annual && (
             <div>
-              * 表示只包含部分月份，
+              * 表示所选年份未覆盖完整12个月或存在数据缺失，
               全年与部分年份的总量不宜直接对比。
             </div>
           )}
@@ -1810,11 +1907,11 @@ export default function Course() {
           </div>
 
           <div>
-            数据版本：preprocess-2026-12-20-v1.2
+            活动量数据：A4 正式分析 · A6-export-1.0
           </div>
 
           <div>
-            质量策略：推荐质量档（recommended）
+            V1 默认排除测试集，按 UTC 分享时间统计。
           </div>
 
           <div>
@@ -1827,8 +1924,10 @@ export default function Course() {
           </div>
 
           <div>
-            当前页面展示预处理及探索性分析结果，
-            正式主题模型、情感分析及互动关系结果待接入。
+            V1 使用 A4 非测试集活动量；
+            V2 暂用含测试集的 E6 冻结基准；
+            事件对比与补充词汇分析仍沿用原预处理数据。
+            V3、V4、V5 分别采用各自正式分析口径。
           </div>
         </div>
       </Card>

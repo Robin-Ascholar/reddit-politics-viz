@@ -35,6 +35,21 @@ const v2 = await server.ssrLoadModule(
   "/src/components/TopicTrend.tsx",
 );
 
+const v1 = await server.ssrLoadModule(
+  "/src/services/a4Activity.ts",
+);
+
+const a4File = JSON.parse(
+  await readFile(
+    "public/data/a4_activity.json",
+    "utf8",
+  ),
+);
+
+const a4Months = v1.buildMonths(
+  a4File.records,
+);
+
 const { loadSamples } =
   await server.ssrLoadModule(
     "/src/services/data.ts",
@@ -677,3 +692,182 @@ test(
     );
   },
 );
+
+// ========================================
+// V1 正式活动量计算回归测试
+// ========================================
+
+test("V1：连续自然月份时间轴", () => {
+  assert.equal(a4Months.length, 163);
+
+  assert.equal(
+    a4Months[0].month,
+    "2008-02",
+  );
+
+  assert.equal(
+    a4Months.at(-1).month,
+    "2021-08",
+  );
+});
+
+
+test("V1：正确区分缺失月份与零分享", () => {
+  const february = a4Months.find(
+    r => r.month === "2008-02",
+  );
+
+  const march = a4Months.find(
+    r => r.month === "2008-03",
+  );
+
+  assert.equal(february.liberal, 0);
+
+  assert.equal(february.conservative, 1);
+
+  assert.equal(march.liberal, null);
+
+  assert.equal(march.conservative, null);
+});
+
+
+test("V1：正式数据顶部统计正确", () => {
+  const rows = v1.aggregateActivity(
+    a4Months,
+    0,
+    162,
+    false,
+  );
+
+  const result = v1.activitySummary(rows);
+
+  assert.equal(result.total, 220162);
+
+  assert.equal(result.liberal, 21472);
+
+  assert.equal(result.conservative, 198690);
+
+  assert.equal(result.available, 157);
+
+  assert.equal(result.missing, 6);
+});
+
+
+test("V1：年度聚合不改变分享总量", () => {
+  const annual = v1.aggregateActivity(
+    a4Months,
+    0,
+    162,
+    true,
+  );
+
+  const result = v1.activitySummary(annual);
+
+  assert.equal(annual.length, 14);
+
+  assert.equal(result.total, 220162);
+
+  assert.equal(result.liberal, 21472);
+
+  assert.equal(result.conservative, 198690);
+
+  assert.equal(result.totalMonths, 163);
+});
+
+
+test("V1：归一化峰值及缺失值正确", () => {
+  const rows = v1.aggregateActivity(
+    a4Months,
+    0,
+    162,
+    false,
+  );
+
+  for (const group of [
+    "liberal",
+    "conservative",
+  ]) {
+    const values = v1.activityValues(
+      rows,
+      group,
+      "normalized",
+    );
+
+    const valid = values.filter(
+      v => v !== null,
+    );
+
+    assert.equal(
+      Math.max(...valid),
+      100,
+    );
+
+    assert.ok(
+      valid.every(
+        v => v >= 0 && v <= 100,
+      ),
+    );
+
+    assert.equal(values[1], null);
+  }
+});
+
+
+test("V1：月度占比与零分母处理正确", () => {
+  const rows = v1.aggregateActivity(
+    a4Months,
+    0,
+    162,
+    false,
+  );
+
+  const liberal = v1.activityValues(
+    rows,
+    "liberal",
+    "share",
+  );
+
+  const conservative = v1.activityValues(
+    rows,
+    "conservative",
+    "share",
+  );
+
+  rows.forEach((row, i) => {
+    if (
+      row.liberal === null ||
+      row.conservative === null ||
+      row.liberal + row.conservative === 0
+    ) {
+      assert.equal(liberal[i], null);
+
+      assert.equal(conservative[i], null);
+
+      return;
+    }
+
+    assert.ok(
+      Math.abs(
+        liberal[i] +
+        conservative[i] -
+        100,
+      ) < 0.011,
+    );
+  });
+
+  const empty = [
+    {
+      liberal: 0,
+      conservative: 0,
+    },
+  ];
+
+  assert.deepEqual(
+    v1.activityValues(
+      empty,
+      "liberal",
+      "share",
+    ),
+    [null],
+  );
+});
