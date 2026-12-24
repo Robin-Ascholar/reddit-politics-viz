@@ -15,15 +15,16 @@ import SentimentChart from "./SentimentChart";
 import CommunityMatrix from "./CommunityMatrix";
 
 import Chart from "echarts-for-react";
+import { loadEvents, type EventData } from "../services/a4Events";
 import EventOverview from "./EventOverview";
 import TopicTrend from "./TopicTrend";
 
 import {
   Card,
   Slider,
-  Select,
+
   Segmented,
-  Table,
+
   Row,
   Col,
   Statistic,
@@ -41,14 +42,6 @@ const { Text } = Typography;
 // ========================================
 // 配置
 // ========================================
-
-const eventNames: Record<string, string> = {
-  election_2016: "2016 美国总统大选",
-
-  election_2020: "2020 美国总统大选",
-
-  capitol_2021: "2021 美国国会山事件",
-};
 
 const groups = [
   "liberal",
@@ -128,16 +121,6 @@ function exportCSV(
 
 const round = (value: number) =>
   Number(value.toFixed(2));
-
-const markers = Object.entries(eventNames)
-  .map(([id, name]) => ({
-    id,
-    name,
-    month:
-      data.events.find(
-        row => row.id === id,
-      )?.date.slice(0, 7) ?? "",
-  }));
 
 // ========================================
 // A4 正式数据加载
@@ -245,9 +228,6 @@ function CourseDashboard({
   const [annual, setAnnual] =
     useState(false);
 
-  const [metric, setMetric] =
-    useState("count");
-
   const periods = aggregateActivity(
     activity,
     start,
@@ -263,11 +243,20 @@ function CourseDashboard({
   const rangeLabel =
     months[0] + " 至 " + months.at(-1);
 
-  const [eventId, setEventId] =
-    useState("election_2016");
-
-  const [days, setDays] =
-    useState(7);
+  const [eventId, setEventId] = useState("2016-11-08");
+  const [events, setEvents] = useState<EventData>();
+  const [eventError, setEventError] = useState("");
+  const [attempt, retryEvents] = useState(0);
+  const markers = events?.events ?? [];
+  useEffect(() => {
+    const ctrl = new AbortController();
+    loadEvents(ctrl.signal).then(result => {
+      if (!ctrl.signal.aborted) setEvents(result);
+    }).catch(e => {
+      if (!ctrl.signal.aborted) setEventError(String(e));
+    });
+    return () => ctrl.abort();
+  }, [attempt]);
 
   const [trendMode, setTrendMode] =
     useState<TrendMode>("count");
@@ -291,14 +280,6 @@ function CourseDashboard({
 
   const total =
     summary.total ?? "—";
-
-  const rows = data.events.filter(
-    (item) =>
-      item.id === eventId &&
-      item.days === days,
-  );
-
-  const eventDate = rows[0]?.date ?? "";
 
   const terms = data.terms.slice(0, topN);
 
@@ -352,9 +333,6 @@ function CourseDashboard({
 
   const values = groups.map(trendValues);
 
-  const rate = metric === "rate";
-  const daily = metric === "daily";
-
   function selectEvent(id: string) {
     setEventId(id);
 
@@ -378,26 +356,6 @@ function CourseDashboard({
   }
 
   // ========================================
-  // 事件统计
-  // ========================================
-
-  const eventRows = rows.map((row) => ({
-
-    ...row,
-
-    difference:
-      row.after - row.before,
-
-    change:
-      row.before > 0
-        ? (
-            (row.after - row.before)
-            / row.before
-          ) * 100
-        : null,
-  }));
-
-
   return (
     <main
       style={{
@@ -684,7 +642,7 @@ function CourseDashboard({
                   selectEvent(marker.id)
                 }
               >
-                {marker.name}
+                {marker.role === "background" ? "背景 · " : ""}{marker.name}
               </Button>
             ))}
           </Space>
@@ -1034,430 +992,15 @@ function CourseDashboard({
 
       <TopicTrend months={months} />
 
-      <EventOverview
-        eventId={eventId}
+      {events ? (
+        <EventOverview data={events} eventId={eventId} onSelect={selectEvent} exportCSV={exportCSV} />
+      ) : (
+        <Card title="重大政治事件分析" loading={!eventError} style={{marginTop:20}}>
+          <span role="alert">{eventError} </span>
+          <Button onClick={() => { setEventError(""); retryEvents(n=>n+1); }}>重新加载</Button>
+        </Card>
+      )}
 
-        days={days}
-
-        onSelect={(id, windowDays) => {
-            selectEvent(id);
-            setDays(windowDays);
-        }}
-        />
-
-      <Card
-        title="重大政治事件前后对比"
-
-        extra={
-          <Tag color="cyan">
-            EVENT
-          </Tag>
-        }
-
-        style={{
-          marginTop: 20,
-        }}
-      >
-
-        <Space
-          wrap
-          size={16}
-
-          style={{
-            marginBottom: 20,
-          }}
-        >
-
-          <Select
-            value={eventId}
-
-            onChange={selectEvent}
-
-            style={{
-              width: 240,
-            }}
-
-            options={
-              Object.entries(eventNames).map(
-                ([value, label]) => ({
-                  value,
-                  label,
-                }),
-              )
-            }
-          />
-
-          <Segmented
-            value={days}
-
-            options={[
-              {
-                label: "前后7天",
-                value: 7,
-              },
-              {
-                label: "前后14天",
-                value: 14,
-              },
-              {
-                label: "前后30天",
-                value: 30,
-              },
-            ]}
-
-            onChange={(value) =>
-              setDays(Number(value))
-            }
-          />
-
-          <Tag color="blue">
-            事件日期 {eventDate}
-          </Tag>
-
-        </Space>
-
-
-
-        <div style={{ marginBottom: 16 }}>
-          <Space wrap>
-            <Segmented
-              value={metric}
-
-              options={[
-                {
-                  label: "记录总量",
-                  value: "count",
-                },
-                {
-                  label: "日均记录量",
-                  value: "daily",
-                },
-                {
-                  label: "相对变化率",
-                  value: "rate",
-                },
-              ]}
-
-              onChange={value =>
-                setMetric(String(value))
-              }
-            />
-
-            <Button
-              type="primary"
-
-              onClick={() =>
-                exportCSV(
-                  eventId + "_" + days + "天",
-                  [
-                    [
-                      "来源",
-                      "事件",
-                      "日期",
-                      "窗口天数",
-                      "群体",
-                      "事件前",
-                      "当天",
-                      "事件后",
-                      "前日均",
-                      "后日均",
-                      "变化量",
-                      "变化率(%)",
-                    ],
-
-                    ...eventRows.map(row => [
-                      data.source,
-                      row.id,
-                      row.date,
-                      row.days,
-                      row.group,
-                      row.before,
-                      row.day,
-                      row.after,
-                      round(row.before / days),
-                      round(row.after / days),
-                      row.difference,
-                      row.change == null
-                        ? null
-                        : round(row.change),
-                    ]),
-                  ],
-                )
-              }
-            >
-              导出事件 CSV
-            </Button>
-          </Space>
-        </div>
-
-        <Chart
-          notMerge
-
-          style={{ height: 340 }}
-
-          option={{
-            color: colors,
-
-            legend: {
-              top: 8,
-            },
-
-            tooltip: {
-              trigger: "axis",
-              confine: true,
-
-              axisPointer: {
-                type: "shadow",
-              },
-
-              valueFormatter: (
-                value: number | null,
-              ) =>
-                value == null
-                  ? "无基准"
-                  : value + (
-                      rate
-                        ? "%"
-                        : daily
-                          ? " 条/天"
-                          : " 条"
-                    ),
-            },
-
-            grid: {
-              left: 24,
-              right: 30,
-              top: 75,
-              bottom: 35,
-              containLabel: true,
-            },
-
-            xAxis: {
-              type: "category",
-
-              axisLine: {
-                onZero: false,
-              },
-
-              axisLabel: {
-                margin: 18,
-              },
-
-              data: rate
-                ? ["相对事件前变化"]
-                : [
-                    "事件前" + days + "天",
-                    "事件后" + days + "天",
-                  ],
-            },
-
-            yAxis: {
-              type: "value",
-
-              name: rate
-                ? "变化率"
-                : daily
-                  ? "条/天"
-                  : "记录量",
-
-              axisLabel: {
-                formatter: rate
-                  ? "{value}%"
-                  : "{value}",
-              },
-
-              splitLine: {
-                lineStyle: {
-                  type: "dashed",
-                  color: "#e5eaf0",
-                },
-              },
-            },
-
-            series: groups.map((group, i) => {
-              const row = eventRows.find(
-                item => item.group === group,
-              );
-
-              const points = !row
-                ? []
-                : rate
-                  ? [
-                      row.change == null
-                        ? null
-                        : round(row.change),
-                    ]
-                  : [
-                      row.before,
-                      row.after,
-                    ].map(value =>
-                      daily
-                        ? round(value / days)
-                        : value,
-                    );
-
-              return {
-                name: labels[i],
-                type: "bar",
-
-                barMaxWidth: 80,
-
-                data: points,
-
-                label: {
-                  show: true,
-
-                  position:
-                    rate && (row?.change ?? 0) < 0
-                      ? "bottom"
-                      : "top",
-
-                  formatter: rate
-                    ? "{c}%"
-                    : "{c}",
-                },
-              };
-            }),
-          }}
-        />
-
-        {/* 事件详细统计表 */}
-
-        <Table
-          rowKey="group"
-
-          dataSource={eventRows}
-
-          pagination={false}
-
-          size="middle"
-
-          scroll={{
-            x: 650,
-          }}
-
-          columns={[
-            {
-              title: "社区群体",
-
-              dataIndex: "group",
-
-              render: (group: string) => (
-                <Tag
-                  color={
-                    group === "liberal"
-                      ? "blue"
-                      : "red"
-                  }
-                >
-                  {group === "liberal"
-                    ? "自由派社区"
-                    : "保守派社区"}
-                </Tag>
-              ),
-            },
-
-            {
-              title: `事件前${days}天`,
-              dataIndex: "before",
-            },
-
-            {
-              title: "事件当天",
-              dataIndex: "day",
-            },
-
-            {
-              title: `事件后${days}天`,
-              dataIndex: "after",
-            },
-
-            {
-              title: "变化量",
-
-              dataIndex: "difference",
-
-              render: (value: number) => (
-                <span
-                  style={{
-                    fontWeight: 600,
-
-                    color:
-                      value > 0
-                        ? "#087f5b"
-                        : value < 0
-                          ? "#c2413b"
-                          : "#64748b",
-                  }}
-                >
-                  {value > 0 ? "+" : ""}
-                  {value}
-                </span>
-              ),
-            },
-
-            {
-              title: "变化率",
-
-              dataIndex: "change",
-
-              render: (value: number | null) => {
-
-                if (value === null) {
-                  return "—";
-                }
-
-                return (
-                  <Tag
-                    color={
-                      value > 0
-                        ? "green"
-                        : value < 0
-                          ? "red"
-                          : "default"
-                    }
-                  >
-                    {value > 0 ? "+" : ""}
-                    {value.toFixed(2)}%
-                  </Tag>
-                );
-              },
-            },
-          ]}
-        />
-
-
-        <div
-          style={{
-            padding: "12px 16px",
-            marginTop: 16,
-            background: "#f5f8fb",
-            borderRadius: 8,
-            color: "#64748b",
-            fontSize: 13,
-            lineHeight: 1.9,
-          }}
-        >
-          <div>
-            变化率 =（事件后记录量 − 事件前记录量）
-            ÷ 事件前记录量 × 100%。
-          </div>
-
-          <div>
-            事件当天单独统计，
-            统计范围包含窗口内全部推荐记录，
-            未限定事件相关关键词。
-          </div>
-
-          <div>
-            结果用于描述事件前后的记录规模变化，
-            不直接支持因果关系推断。
-          </div>
-        </div>
-
-      </Card>
-
-            {/* ================================== */}
       {/* V3 正式差异词分析 */}
       {/* ================================== */}
 
@@ -1926,7 +1469,7 @@ function CourseDashboard({
           <div>
             V1 使用 A4 非测试集活动量；
             V2 使用 A4 非测试集季度主题份额；
-            事件对比与补充词汇分析仍沿用原预处理数据。
+            事件分析使用 A4 非测试集固定窗口，补充词汇分析沿用原预处理数据。
             V3、V4、V5 分别采用各自正式分析口径。
           </div>
         </div>

@@ -31,6 +31,10 @@ after(() => server.close());
 // 加载前端模块
 // ========================================
 
+const eventApi = await server.ssrLoadModule("/src/services/a4Events.ts");
+const eventFile = JSON.parse(await readFile("public/data/a4_event_stats.json","utf8"));
+const formalEvents = eventApi.parseEvents(eventFile);
+
 const a4Topics = await server.ssrLoadModule("/src/services/a4Topics.ts");
 const rawTopics = JSON.parse(await readFile("public/data/a4_topic_series.json", "utf8"));
 const formalTopics = a4Topics.parseTopics(rawTopics);
@@ -929,4 +933,58 @@ test("V2 A4：拒绝混入测试集、缺项和重复记录", () => {
   const cell = records.find(c => c.period === "2011Q2");
   assert.throws(() => a4Topics.parseTopics({meta,records:records.filter(c => c !== cell)}));
   assert.throws(() => a4Topics.parseTopics({meta,records:[...records, cell]}));
+});
+
+test("EVENT：六个主事件、一个背景事件、六个备选事件分开", () => {
+  assert.equal(formalEvents.events.filter(e=>e.role==="primary").length,6);
+  assert.equal(formalEvents.events.filter(e=>e.role==="background").length,1);
+  assert.equal(formalEvents.alternates.length,6);
+});
+
+test("EVENT：每个可用事件四个窗口，事件当天归后窗", () => {
+  for (const e of formalEvents.events) {
+    assert.deepEqual(e.windows.map(w=>w.days),[7,14,28,56]);
+    for (const w of e.windows) {
+      assert.equal(w.pre.window_end_utc,e.id);
+      assert.equal(w.post.window_start_utc,e.id);
+    }
+  }
+});
+
+test("EVENT：2016 年选举前后 7 天分享量及变化率", () => {
+  const w = formalEvents.events.find(e=>e.id==="2016-11-08").windows[0];
+  assert.deepEqual(eventApi.counts(w,"L"),{before:51,after:89,delta:38,rate:3800/51});
+  assert.equal(eventApi.counts(w,"C").delta,100);
+});
+
+test("EVENT：2020 年选举后窗自由派仅 21 条，保留计数并隔离变化", () => {
+  const w = formalEvents.events.find(e=>e.id==="2020-11-03").windows[0];
+  assert.deepEqual(eventApi.counts(w,"L"),{before:45,after:21,delta:null,rate:null});
+  assert.ok(Number.isFinite(eventApi.counts(w,"C").rate));
+});
+
+test("EVENT：主题变化固定 28 天，组别和分母与对应窗口相符", () => {
+  for (const e of formalEvents.events) {
+    const w = e.windows.find(p=>p.days===28);
+    assert.equal(e.topics.length,26);
+    for (const c of e.topics) {
+      assert.equal(c.width_days,28);
+      assert.equal(c.n_before,w.pre["n"+c.g]);
+      assert.equal(c.n_after,w.post["n"+c.g]);
+      assert.ok(Math.abs(c.delta_pp-100*(c.share_after-c.share_before))<1e-5);
+    }
+  }
+});
+
+test("EVENT：21 条受限相对变化均不读取原始诊断值", () => {
+  const all = formalEvents.events.flatMap(e=>e.topics);
+  assert.equal(all.filter(c=>eventApi.relative(c)===null).length,21);
+  for (const c of all) assert.equal(eventApi.relative(c),c.rel_allowed?c.rel_pct:null);
+});
+
+test("EVENT：拦截重复窗口、缺失窗口及测试集混入", () => {
+  const {windows,meta} = eventFile;
+  assert.throws(()=>eventApi.parseEvents({...eventFile,windows:windows.slice(1)}));
+  assert.throws(()=>eventApi.parseEvents({...eventFile,windows:[windows[1],...windows.slice(1)]}));
+  assert.throws(()=>eventApi.parseEvents({...eventFile,meta:{...meta,test_isolation:{test_rows_included:1}}}));
 });

@@ -1,755 +1,449 @@
+import { useState } from "react";
+import { Button, Card, Segmented, Select, Space, Table, Tag } from "antd";
 import Chart from "echarts-for-react";
-
 import {
-  Card,
-  Segmented,
-  Space,
-  Tag,
-  Typography,
-} from "antd";
+  counts,
+  groups,
+  names,
+  relative,
+  statusText,
+  widths,
+  type EventData,
+  type Pair,
+} from "../services/a4Events";
 
-import data from "../course.json";
-
-const { Text } = Typography;
-
-const events = [
-  {
-    id: "election_2016",
-    name: "2016 美国总统大选",
-    short: "2016 大选",
-  },
-  {
-    id: "election_2020",
-    name: "2020 美国总统大选",
-    short: "2020 大选",
-  },
-  {
-    id: "capitol_2021",
-    name: "2021 美国国会山事件",
-    short: "2021 国会山事件",
-  },
-];
-
-const groups = [
-  {
-    id: "liberal",
-    name: "自由派社区",
-    color: "#1677ff",
-  },
-  {
-    id: "conservative",
-    name: "保守派社区",
-    color: "#cf3339",
-  },
-];
-
-const windows = [7, 14, 30];
-
-type Props = {
-  eventId: string;
-  days: number;
-  onSelect: (
-    eventId: string,
-    days: number,
-  ) => void;
+const colors = ["#1677ff", "#cf3339"];
+const fmt = (n: number | null, suffix = "") =>
+  n == null ? "不可计算" : n.toFixed(2) + suffix;
+const rate = (w: Pair, i: number) => {
+  const n = counts(w, groups[i]).rate;
+  return n == null ? null : Number(n.toFixed(2));
 };
-
-function findRow(
-  eventId: string,
-  group: string,
-  days: number,
-) {
-  return data.events.find(
-    row =>
-      row.id === eventId &&
-      row.group === group &&
-      row.days === days,
-  );
-}
-
-function changeRate(
-  eventId: string,
-  group: string,
-  days: number,
-) {
-  const row = findRow(
-    eventId,
-    group,
-    days,
-  );
-
-  if (!row || row.before === 0) {
-    return null;
-  }
-
-  return Number(
-    (
-      (row.after - row.before) /
-      row.before *
-      100
-    ).toFixed(2),
-  );
-}
-
-function formatRate(
-  value: number | null,
-) {
-  if (value === null) {
-    return "—";
-  }
-
-  return (
-    (value > 0 ? "+" : "") +
-    value.toFixed(2) +
-    "%"
-  );
-}
-
-const descriptionStyle = {
-  padding: "12px 16px",
-  marginTop: 16,
-  background: "#f5f8fb",
-  borderRadius: 8,
-  color: "#64748b",
-  fontSize: 13,
-  lineHeight: 1.9,
+const grid = { left: 64, right: 36, top: 44, bottom: 44 };
+const layout = {
+  grid,
+  color: colors,
+  legend: { top: 0 },
+  toolbox: { feature: { saveAsImage: { pixelRatio: 2 } } },
+  tooltip: { trigger: "axis", confine: true },
 };
+const note = { color: "#475569", lineHeight: 1.8, marginTop: 12 };
+const tier = { A: "A · 通过稳健性检查", B: "B · 稳健性受限", C: "C · 探索性" };
+const status = (w: Pair) =>
+  statusText[w.pre.status] + " / " + statusText[w.post.status];
 
 export default function EventOverview({
+  data,
   eventId,
-  days,
   onSelect,
-}: Props) {
-  const heatRows = events.flatMap(
-    event =>
-      groups.map(group => ({
-        event,
-        group,
-        label:
-          event.short +
-          " · " +
-          group.name,
-      })),
-  );
-
-  const heatData = heatRows.flatMap(
-    (item, y) =>
-      windows.map((window, x) => {
-        const value = changeRate(
-          item.event.id,
-          item.group.id,
-          window,
-        );
-
-        const selected =
-          item.event.id === eventId &&
-          window === days;
-
-        return {
-          value: [x, y, value],
-
-          itemStyle: {
-            borderColor: selected
-              ? "#19354a"
-              : "#ffffff",
-
-            borderWidth: selected
-              ? 3
-              : 2,
-          },
-
-          label: {
-            color:
-              value !== null &&
-              Math.abs(value) >= 100
-                ? "#ffffff"
-                : "#19354a",
-          },
-        };
-      }),
-  );
-
-  const maximum = Math.max(
-    1,
-    ...heatData.map(item =>
-      Math.abs(item.value[2] ?? 0),
-    ),
-  );
-
-  const limit =
-    Math.ceil(maximum / 10) * 10;
-
+  exportCSV,
+}: {
+  data: EventData;
+  eventId: string;
+  onSelect: (id: string) => void;
+  exportCSV: (filename: string, rows: (string | number | null)[][]) => void;
+}) {
+  const [days, setDays] = useState(28);
+  const [metric, setMetric] = useState("分享量");
+  const [group, setGroup] = useState<"L" | "C">("L");
+  const current = data.events.find((e) => e.id === eventId) ?? data.events[0];
+  const selectWindow = (e: typeof current) =>
+    e.windows.find((w) => w.days === days)!;
+  const w = selectWindow(current);
+  const list = data.events.filter((e) => e.role === "primary");
+  const rows = groups.map((g) => ({ g, ...counts(w, g) }));
+  const topics = current.topics
+    .filter((c) => c.g === group)
+    .sort((a, b) => Math.abs(b.delta_pp) - Math.abs(a.delta_pp));
+  const byRate = metric === "变化率";
+  const divisor = metric === "日均分享量" ? days : 1;
+  const axis = { type: "value", axisLabel: { formatter: "{value}%" } };
   return (
-    <>
-      {/* 多事件综合对比 */}
-
-      <Card
-        title="重大政治事件综合对比"
-
-        extra={
-          <Tag color="cyan">
-            EVENT COMPARE
-          </Tag>
-        }
-
-        style={{
-          marginTop: 20,
-        }}
-      >
-        <Space
-          wrap
-          size={16}
-
-          style={{
-            marginBottom: 20,
-          }}
-        >
-          <Segmented
-            value={days}
-
-            options={windows.map(value => ({
-              value,
-              label: `前后${value}天`,
-            }))}
-
-            onChange={value =>
-              onSelect(
-                eventId,
-                Number(value),
-              )
-            }
-          />
-
-          <Text type="secondary">
-            比较不同政治事件前后的记录量变化率
-          </Text>
-        </Space>
-
+    <Card
+      title="重大政治事件分析"
+      extra={<Tag color="cyan">A4 · 非测试集</Tag>}
+      style={{ marginTop: 20 }}
+    >
+      <Space wrap>
+        <Select
+          style={{ width: 288 }}
+          value={current.id}
+          onChange={onSelect}
+          options={data.events.map((e) => ({
+            value: e.id,
+            label: (e.role === "background" ? "背景 · " : "") + e.name,
+          }))}
+        />
+        <Segmented
+          value={days}
+          onChange={(n) => setDays(Number(n))}
+          options={widths.map((n) => ({
+            value: n,
+            label: "前后各 " + n + " 天",
+          }))}
+        />
+      </Space>
+      <p style={note}>
+        按 Reddit 分享时间（UTC）统计。事件日计入后窗，区间含起日、不含结束日。
+        窗口独立于上方月份筛选，涵盖全部分享，无法据此推断因果关系。
+      </p>
+      <h3>六个主事件的分享量变化率</h3>
+      <div style={{ overflowX: "auto" }}>
         <Chart
           notMerge
-
-          style={{
-            width: "100%",
-            height: 400,
-          }}
-
+          style={{ height: 308, minWidth: 720 }}
           onEvents={{
-            click: (p: {
-              dataIndex: number;
-            }) => {
-              const event =
-                events[p.dataIndex];
-
-              if (event) {
-                onSelect(event.id, days);
-              }
+            click: ({ dataIndex }: { dataIndex: number }) => {
+              if (list[dataIndex]) onSelect(list[dataIndex].id);
             },
           }}
-
           option={{
-            color: groups.map(
-              group => group.color,
-            ),
-
-            animationDuration: 350,
-
-            legend: {
-              top: 0,
-              itemGap: 28,
-            },
-
-            toolbox: {
-              right: 10,
-
-              feature: {
-                saveAsImage: {
-                  name:
-                    "重大政治事件综合对比",
-
-                  pixelRatio: 2,
-                },
-              },
-            },
-
-            grid: {
-              left: 30,
-              right: 35,
-              top: 70,
-              bottom: 45,
-              containLabel: true,
-            },
-
-            tooltip: {
-              trigger: "axis",
-
-              confine: true,
-
-              axisPointer: {
-                type: "shadow",
-              },
-
-              valueFormatter: (
-                value: number | null,
-              ) => formatRate(value),
-            },
-
-            xAxis: {
-              type: "category",
-
-              data: events.map(
-                event => event.short,
-              ),
-
-              axisLine: {
-                onZero: false,
-              },
-
-              axisLabel: {
-                interval: 0,
-                margin: 18,
-                color: "#475569",
-
-                formatter: (
-                  name: string,
-                ) => {
-                  const selected =
-                    events.find(
-                      event =>
-                        event.id === eventId,
-                    );
-
-                  return selected?.short === name
-                    ? `{selected|${name}}`
-                    : name;
-                },
-
-                rich: {
-                  selected: {
-                    color: "#086959",
-                    fontWeight: 700,
-                  },
-                },
-              },
-            },
-
-            yAxis: {
-              type: "value",
-
-              name: "变化率",
-
-              axisLabel: {
-                formatter: "{value}%",
-                color: "#64748b",
-              },
-
-              splitLine: {
-                lineStyle: {
-                  type: "dashed",
-                  color: "#e5eaf0",
-                },
-              },
-            },
-
-            series: groups.map(
-              (group, i) => ({
-                name: group.name,
-
-                type: "bar",
-
-                barMaxWidth: 70,
-
-                barGap: "20%",
-
-                data: events.map(event => {
-                  const value = changeRate(
-                    event.id,
-                    group.id,
-                    days,
-                  );
-
-                  return {
-                    value,
-
-                    itemStyle: {
-                      color: group.color,
-
-                      opacity:
-                        event.id === eventId
-                          ? 1
-                          : 0.75,
-                    },
-
-                    label: {
-                      show: true,
-
-                      position:
-                        (value ?? 0) < 0
-                          ? "bottom"
-                          : "top",
-
-                      formatter:
-                        formatRate(value),
-
-                      fontWeight: 600,
-
-                      color: group.color,
-                    },
-                  };
-                }),
-
-                markLine:
-                  i === 0
-                    ? {
-                        silent: true,
-
-                        symbol: "none",
-
-                        label: {
-                          show: false,
-                        },
-
-                        lineStyle: {
-                          color: "#94a3b8",
-                          type: "solid",
-                          width: 1.5,
-                        },
-
-                        data: [
-                          { yAxis: 0 },
-                        ],
-                      }
-                    : undefined,
-
-                emphasis: {
-                  focus: "series",
-                },
-              }),
-            ),
+            ...layout,
+            yAxis: axis,
+            xAxis: { type: "category", data: list.map((e) => e.id) },
+            series: groups.map((g, i) => ({
+              type: "bar",
+              name: names[g],
+              barMaxWidth: 38,
+              data: list.map((e) => ({
+                value: rate(selectWindow(e), i),
+                itemStyle: { opacity: e.id === current.id ? 1 : 0.68 },
+              })),
+            })),
           }}
         />
-
-        <div style={descriptionStyle}>
-          <div>
-            正值表示事件后记录量增加，
-            负值表示事件后记录量减少。
+      </div>
+      <p style={note}>
+        点击柱子切换事件。变化率按（后窗分享量 − 前窗分享量）÷ 前窗分享量计算。
+        同组任一窗口不足 30 条时仅展示计数，留空的柱子不代表零变化。
+      </p>
+      <Table
+        size="small"
+        pagination={false}
+        rowKey="id"
+        scroll={{ x: 680 }}
+        dataSource={list}
+        columns={[
+          {
+            title: "主事件",
+            render: (_, e) => (
+              <Button type="link" onClick={() => onSelect(e.id)}>
+                {e.name}
+              </Button>
+            ),
+          },
+          ...groups.map((g) => ({
+            title: names[g],
+            render: (_: unknown, e: typeof current) =>
+              fmt(counts(selectWindow(e), g).rate, "%"),
+          })),
+          {
+            title: "样本状态（前 / 后）",
+            render: (_, e) => status(selectWindow(e)),
+          },
+        ]}
+      />
+      <details style={note}>
+        <summary>
+          另有 {data.alternates.length} 个备选事件，未提供窗口统计
+        </summary>
+        {data.alternates.map((e) => (
+          <div key={e.event_id}>
+            {e.event_id}　{e.label}
           </div>
+        ))}
+      </details>
 
-          <div>
-            点击任意柱体可切换下方事件详情，
-            并同步历史趋势图中的事件标记。
-          </div>
-
-          <div>
-            变化率受到事件前基数影响，
-            应结合绝对记录量共同解读。
-          </div>
-        </div>
-      </Card>
-
-
-      {/* 时间窗口敏感性分析 */}
-
-      <Card
-        title="事件时间窗口敏感性分析"
-
-        extra={
-          <Tag color="purple">
-            SENSITIVITY
-          </Tag>
-        }
-
-        style={{
-          marginTop: 20,
-        }}
-      >
-        <Space
-          wrap
-          size={14}
-
+      <h3>主事件窗口敏感性 · 分享量变化率</h3>
+      <p style={note}>
+        蓝色表示下降，橙色表示上升，颜色深度在 ±100%
+        处饱和。点击单元格切换事件和窗口。
+        各窗口存在重叠，不能作为独立重复验证。
+      </p>
+      <div style={{ overflowX: "auto" }}>
+        <table
           style={{
-            marginBottom: 12,
+            width: "100%",
+            minWidth: 680,
+            textAlign: "center",
+            borderSpacing: 3,
           }}
         >
-          <Tag color="orange">
-            记录量下降
-          </Tag>
+          <thead>
+            <tr>
+              <th>主事件</th>
+              <th>社区</th>
+              {widths.map((n) => (
+                <th key={n}>各 {n} 天</th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {list.flatMap((e) =>
+              groups.map((g) => (
+                <tr key={e.id + g}>
+                  {g === "L" && (
+                    <th
+                      rowSpan={2}
+                      style={{ textAlign: "left", fontWeight: 500 }}
+                    >
+                      {e.name}
+                    </th>
+                  )}
+                  <td>{names[g]}</td>
+                  {e.windows.map((pair) => {
+                    const rCounts = counts(pair, g);
+                    const r = rCounts.rate;
+                    const chosen = e.id === current.id && pair.days === days;
+                    const color =
+                      r == null
+                        ? "#f1f5f9"
+                        : "rgba(" +
+                          (r < 0 ? "43,120,210" : "234,126,42") +
+                          "," +
+                          Math.min(0.65, Math.abs(r) * 0.0065) +
+                          ")";
+                    return (
+                      <td key={pair.days}>
+                        <button
+                          type="button"
+                          aria-pressed={chosen}
+                          aria-label={
+                            e.name +
+                            " " +
+                            names[g] +
+                            " 各" +
+                            pair.days +
+                            "天 " +
+                            (r == null ? "样本不足" : fmt(r, "%"))
+                          }
+                          onClick={() => {
+                            setDays(pair.days);
+                            onSelect(e.id);
+                          }}
+                          title={
+                            "前窗 " +
+                            rCounts.before +
+                            " 条，后窗 " +
+                            rCounts.after +
+                            " 条 · " +
+                            status(pair)
+                          }
+                          style={{
+                            width: "100%",
+                            padding: 7,
+                            cursor: "pointer",
+                            background: color,
+                            color: "#19354a",
+                            borderRadius: 4,
+                            border: chosen
+                              ? "2px solid #086959"
+                              : "2px solid transparent",
+                          }}
+                        >
+                          {r == null ? "样本不足" : fmt(r, "%")}
+                        </button>
+                      </td>
+                    );
+                  })}
+                </tr>
+              )),
+            )}
+          </tbody>
+        </table>
+      </div>
 
-          <Tag>
-            接近不变
-          </Tag>
-
-          <Tag color="cyan">
-            记录量上升
-          </Tag>
-
-          <Text type="secondary">
-            单位为事件前后记录量变化率
-          </Text>
-        </Space>
-
-        <div
-          style={{
-            overflowX: "auto",
-          }}
-        >
-          <Chart
-            notMerge
-
-            style={{
-              width: "100%",
-              minWidth: 580,
-              height: 460,
-            }}
-
-            onEvents={{
-              click: (p: {
-                value: [
-                  number,
-                  number,
-                  number | null,
-                ];
-              }) => {
-                if (!Array.isArray(p.value)) {
-                  return;
-                }
-
-                const [x, y] = p.value;
-
-                const item = heatRows[y];
-
-                if (
-                  item &&
-                  windows[x] !== undefined
-                ) {
-                  onSelect(
-                    item.event.id,
-                    windows[x],
-                  );
-                }
-              },
-            }}
-
-            option={{
-              animationDuration: 300,
-
-              tooltip: {
-                trigger: "item",
-
-                confine: true,
-
-                formatter: (p: {
-                  value: [
-                    number,
-                    number,
-                    number | null,
-                  ];
-                }) => {
-                  const [x, y, value] =
-                    p.value;
-
-                  const item = heatRows[y];
-
-                  const window = windows[x];
-
-                  const row = findRow(
-                    item.event.id,
-                    item.group.id,
-                    window,
-                  );
-
-                  if (!row) {
-                    return "暂无数据";
-                  }
-
-                  return [
-                    `<b>${item.event.name}</b>`,
-                    item.group.name,
-                    `事件日期：${row.date}`,
-                    `时间窗口：前后${window}天`,
-                    `事件前：${row.before} 条`,
-                    `事件当天：${row.day} 条`,
-                    `事件后：${row.after} 条`,
-                    `变化量：${row.after - row.before} 条`,
-                    `<b>变化率：${formatRate(value)}</b>`,
-                  ].join("<br/>");
-                },
-              },
-
-              toolbox: {
-                right: 10,
-                top: 0,
-
-                feature: {
-                  saveAsImage: {
-                    name:
-                      "事件时间窗口敏感性分析",
-
-                    pixelRatio: 2,
-                  },
-                },
-              },
-
-              grid: {
-                left: 215,
-                right: 35,
-                top: 65,
-                bottom: 85,
-              },
-
-              xAxis: {
-                type: "category",
-
-                position: "top",
-
-                data: windows.map(
-                  window =>
-                    `前后 ${window} 天`,
-                ),
-
-                axisTick: {
-                  show: false,
-                },
-
-                axisLine: {
-                  show: false,
-                },
-
-                axisLabel: {
-                  interval: 0,
-                  fontSize: 13,
-                  color: "#475569",
-                  fontWeight: 600,
-                },
-              },
-
-              yAxis: {
-                type: "category",
-
-                inverse: true,
-
-                data: heatRows.map(
-                  item => item.label,
-                ),
-
-                axisTick: {
-                  show: false,
-                },
-
-                axisLine: {
-                  show: false,
-                },
-
-                axisLabel: {
-                  interval: 0,
-
-                  fontSize: 12,
-
-                  color: "#475569",
-
-                  margin: 14,
-                },
-              },
-
-              visualMap: {
-                min: -limit,
-
-                max: limit,
-
-                dimension: 2,
-
-                orient: "horizontal",
-
-                left: "center",
-
-                bottom: 10,
-
-                itemWidth: 15,
-
-                itemHeight: 260,
-
-                calculable: false,
-
-                precision: 0,
-
-                formatter: (
-                  value: number,
-                ) => `${value}%`,
-
-                inRange: {
-                  color: [
-                    "#b45309",
-                    "#fdba74",
-                    "#f8fafc",
-                    "#5eead4",
-                    "#087f70",
-                  ],
-                },
-              },
-
-              series: [
-                {
-                  name: "记录量变化率",
-
-                  type: "heatmap",
-
-                  data: heatData,
-
-                  label: {
-                    show: true,
-
-                    fontSize: 13,
-
-                    fontWeight: 600,
-
-                    formatter: (p: {
-                      value: [
-                        number,
-                        number,
-                        number | null,
-                      ];
-                    }) =>
-                      formatRate(p.value[2]),
-                  },
-
-                  emphasis: {
-                    itemStyle: {
-                      borderColor: "#19354a",
-
-                      borderWidth: 3,
-
-                      shadowBlur: 8,
-
-                      shadowColor:
-                        "rgba(0,0,0,0.16)",
-                    },
-                  },
-                },
+      <h3>
+        {current.name}{" "}
+        {current.role === "background" && (
+          <Tag color="gold">背景事件，单独展示</Tag>
+        )}
+      </h3>
+      <p>
+        前窗 [{w.pre.window_start_utc}, {w.pre.window_end_utc})　后窗 [
+        {w.post.window_start_utc}, {w.post.window_end_utc})
+      </p>
+      <Space wrap>
+        <Segmented
+          value={metric}
+          options={["分享量", "日均分享量", "变化率"]}
+          onChange={(v) => setMetric(String(v))}
+        />
+        <Button
+          onClick={() =>
+            exportCSV("A4_" + current.id + "_" + days + "d", [
+              [
+                "事件",
+                "类型",
+                "天数",
+                "组别",
+                "前窗起UTC",
+                "事件日UTC",
+                "后窗止UTC(不含)",
+                "前窗分享量",
+                "后窗分享量",
+                "前窗日均",
+                "后窗日均",
+                "增减",
+                "变化率(%)",
+                "前窗状态",
+                "后窗状态",
               ],
-            }}
-          />
-        </div>
+              ...rows.map((r) => [
+                current.name,
+                current.role,
+                days,
+                r.g,
+                w.pre.window_start_utc,
+                current.id,
+                w.post.window_end_utc,
+                r.before,
+                r.after,
+                r.before / days,
+                r.after / days,
+                r.delta ?? "样本不足",
+                r.rate ?? "样本不足",
+                w.pre.status,
+                w.post.status,
+              ]),
+            ])
+          }
+        >
+          导出事件 CSV
+        </Button>
+        <Tag color={status(w).includes("不足") ? "red" : "blue"}>
+          前 / 后　{status(w)}
+        </Tag>
+      </Space>
+      <Chart
+        notMerge
+        style={{ height: 280 }}
+        option={{
+          ...layout,
+          xAxis: {
+            type: "category",
+            data: byRate ? ["变化率"] : ["事件前", "事件后（含当天）"],
+          },
+          yAxis: byRate ? axis : { type: "value", name: metric },
+          series: rows.map((r, i) => ({
+            name: names[r.g],
+            type: "bar",
+            barMaxWidth: 54,
+            data: byRate
+              ? [rate(w, i)]
+              : [r.before, r.after].map((n) =>
+                  Number((n / divisor).toFixed(2)),
+                ),
+          })),
+        }}
+      />
+      <Table
+        size="small"
+        rowKey="g"
+        pagination={false}
+        dataSource={rows}
+        scroll={{ x: 640 }}
+        columns={[
+          { title: "社区", render: (_, r) => names[r.g] },
+          { title: "前窗分享量", dataIndex: "before" },
+          { title: "后窗分享量", dataIndex: "after" },
+          { title: "前窗日均", render: (_, r) => fmt(r.before / days) },
+          { title: "后窗日均", render: (_, r) => fmt(r.after / days) },
+          { title: "增减", render: (_, r) => r.delta ?? "样本不足" },
+          { title: "变化率", render: (_, r) => fmt(r.rate, "%") },
+        ]}
+      />
+      <h3>窗口敏感性 · 分享量变化率</h3>
+      <Chart
+        notMerge
+        style={{ height: 250 }}
+        option={{
+          ...layout,
+          yAxis: axis,
+          xAxis: {
+            type: "category",
+            data: widths.map((n) => "各 " + n + " 天"),
+          },
+          series: groups.map((g, i) => ({
+            type: "line",
+            name: names[g],
+            connectNulls: false,
+            data: current.windows.map((pair) => rate(pair, i)),
+          })),
+        }}
+      />
+      <p style={note}>
+        {current.windows.map((pair) => (
+          <Tag key={pair.days}>
+            {pair.days} 天 · {status(pair)}
+          </Tag>
+        ))}
+      </p>
 
-        <div style={descriptionStyle}>
-          <div>
-            每个单元格表示指定事件、社区群体和时间窗口下的记录量变化率。
-          </div>
-
-          <div>
-            同一行不同窗口的颜色与数值变化，
-            可以帮助判断分析结果对时间窗口选择的敏感程度。
-          </div>
-
-          <div>
-            深色边框表示当前选中的事件与时间窗口，
-            点击任意单元格可切换事件详情。
-          </div>
-
-          <div>
-            三种窗口存在时间重叠，
-            不能将其视为相互独立的统计实验。
-          </div>
-        </div>
-      </Card>
-    </>
+      <h3>
+        主题份额变化　<Tag color="blue">固定前后各 28 天</Tag>
+      </h3>
+      <p style={note}>
+        A4 仅提供 28
+        天主题变化，切换上方天数不会改变此表。按份额变化绝对值排序，单位为百分点。
+        任一窗口不足 100 条、基期份额低于 2%
+        或任一份额非正时，相对变化不可计算。
+      </p>
+      <Segmented
+        value={group}
+        options={groups.map((g) => ({ label: names[g], value: g }))}
+        onChange={(v) => setGroup(v === "C" ? "C" : "L")}
+      />
+      <p>
+        前窗 {topics[0].n_before} 条 · 后窗 {topics[0].n_after} 条 ·{" "}
+        {statusText[topics[0].status]}
+      </p>
+      <Table
+        rowKey="topic_id"
+        size="small"
+        pagination={false}
+        scroll={{ x: 1020 }}
+        dataSource={topics}
+        columns={[
+          { title: "主题", render: (_, c) => c.topic_id + " " + c.topic_label },
+          { title: "前窗", render: (_, c) => fmt(c.share_before * 100, "%") },
+          { title: "后窗", render: (_, c) => fmt(c.share_after * 100, "%") },
+          {
+            title: "变化（百分点）",
+            render: (_, c) => (
+              <strong style={{ color: c.delta_pp < 0 ? "#b45309" : "#086959" }}>
+                {c.delta_pp > 0 ? "+" : ""}
+                {fmt(c.delta_pp)}
+              </strong>
+            ),
+          },
+          {
+            title: "变化置信区间",
+            render: (_, c) =>
+              c.ci_low == null || c.ci_high == null
+                ? "暂无区间"
+                : fmt(c.ci_low) + " 至 " + fmt(c.ci_high),
+          },
+          { title: "相对变化", render: (_, c) => fmt(relative(c), "%") },
+          {
+            title: "q_BH",
+            render: (_, c) => c.q_BH?.toPrecision(3) ?? "暂无数据",
+          },
+          {
+            title: "证据等级",
+            render: (_, c) => (
+              <>
+                {tier[c.tier]}
+                {c.pre_trend_flag && <Tag color="gold">已有前趋势</Tag>}
+              </>
+            ),
+          },
+        ]}
+      />
+      <p style={note}>
+        等级沿用 A4 稳健性检验。B 级有统计信号，但部分稳健性条件未通过。
+        前趋势提示事件发生前已经存在变化。等级仅用于描述，新闻正文时间未通过有效性审计。
+      </p>
+    </Card>
   );
 }
