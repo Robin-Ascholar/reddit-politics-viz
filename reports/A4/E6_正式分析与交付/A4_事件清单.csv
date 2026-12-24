@@ -1,0 +1,14 @@
+﻿event_id,label,kind,role,primary,background,source_ref,content_time_valid,covid_background,overlap_primary_28d
+2016-11-08,2016 美国总统选举日,scheduled,primary,True,False,US presidential election day; A1 E6/A2 precedent,False,False,False
+2017-01-20,2017 美国总统就职,scheduled,primary,True,False,US presidential inauguration day,False,False,False
+2018-11-06,2018 美国中期选举,scheduled,primary,True,False,US midterm election day,False,False,False
+2020-05-25,George Floyd 死亡,sudden,primary,True,False,George Floyd death (news event date),False,True,False
+2020-11-03,2020 美国总统选举日,scheduled,primary,True,False,US presidential election day; A1 E6/A2 precedent,False,True,False
+2021-01-06,2021-01-06 美国国会大厦骚乱,sudden,primary,True,False,US Capitol attack,False,True,False
+2020-03-13,美国新冠国家紧急状态,background,background,False,True,US COVID-19 national emergency declaration,False,True,False
+2019-09-24,2019 弹劾调查宣布,sudden,alternate,False,False,US House impeachment inquiry announcement,False,False,False
+2017-08-12,Charlottesville 事件,sudden,alternate,False,False,Charlottesville Unite the Right rally / counterprotest,False,False,False
+2021-01-20,2021 美国总统就职,scheduled,alternate,False,False,US presidential inauguration day,False,True,False
+2014-11-04,2014 美国中期选举,scheduled,alternate,False,False,US midterm election day,False,False,False
+2015-06-26,Obergefell 同性婚姻裁决,scheduled,alternate,False,False,US Supreme Court Obergefell same-sex marriage decision,False,False,False
+2020-01-30,WHO 宣布 PHEIC,background,alternate,False,False,WHO declares PHEIC,False,True,False

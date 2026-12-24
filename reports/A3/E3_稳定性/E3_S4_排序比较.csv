@@ -1,0 +1,2 @@
+﻿comparison,jaccard_top50_C,jaccard_top50_L,spearman_abs_delta_vs_abs_z,decision
+rank_abs_delta_vs_rank_abs_analytic_z,0.0526315789,0.0638297872,0.792754946,z-rank frozen: |delta| alone promotes very rare extreme-contrast words; z balances effect and precision

@@ -1,0 +1,51 @@
+{
+  "shares_total": 220832,
+  "shares_by_g": {
+    "C": 199030,
+    "L": 21802
+  },
+  "bodies_unique": 219851,
+  "bodies_unique_by_g": {
+    "C": 198982,
+    "L": 21801
+  },
+  "shares_dev": 220162,
+  "shares_test": 670,
+  "bodies_dev": 219191,
+  "bodies_test": 660,
+  "shares_dev_by_g": {
+    "C": 198690,
+    "L": 21472
+  },
+  "bodies_dev_by_g": {
+    "C": 198642,
+    "L": 21471
+  },
+  "shares_test_by_g": {
+    "C": 340,
+    "L": 330
+  },
+  "date_min": "2008-02-04",
+  "date_max": "2021-08-10",
+  "data_cutoff_expected": "2021-08-10",
+  "retained_zero_shares": 645,
+  "sentiment_valid": 220162,
+  "sentiment_missing": 670,
+  "sentiment_missing_test": 670,
+  "sentiment_reason": {
+    "test_isolated": 670
+  },
+  "weight_topic_sum_max_abs_diff": 1.7881393432617188e-07,
+  "time_equals_date_frac": 1.0,
+  "dup_docId": 0,
+  "order_key_note": "docId=g:idx; hash=正文指纹; id=A1权重/标签关联键",
+  "a3_rows": 220783,
+  "a3_dev_rows": 220113,
+  "a3_docids_are_subset_of_a1": true,
+  "a3_dev_hash_nunique": 219191,
+  "A1E6_events_diff_total_sum": 0,
+  "A1E6_quarter_count_sumA1": 220799,
+  "A1E6_quarter_count_sumA4_all": 220832,
+  "A1E6_quarter_overlap_max_abs_diffC": 16.0,
+  "A1E6_quarter_overlap_max_abs_diffL": 0.0
+}

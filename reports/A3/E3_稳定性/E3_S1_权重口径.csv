@@ -1,0 +1,4 @@
+﻿variant,C_weight_sum,L_weight_sum,C_tokens,L_tokens,jaccard_top50_C,jaccard_top50_L,spearman_z_eligible
+primary_unique_body,198642,21471,162544217,21752072,1,1,1
+share_weighted,198690,21472,162604128,21753971,1,1,0.999992067
+equal_length_weighted,362.512491,33.1853683,198638,21469,0.612903226,0.818181818,0.936896231

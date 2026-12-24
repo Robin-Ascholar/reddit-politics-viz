@@ -1,0 +1,165 @@
+{
+  "schema_version": 1,
+  "status": "exploratory_pending_analysis_confirmation",
+  "source_id": "course_reddit_ideology_v1",
+  "parent_manifest_sha256": "ad32a4acd43605bc81c4dadbf9a1604e1befa2218a108a25b632d252176c6469",
+  "input_artifact_sha256": {
+    "document_index.parquet": "f4b9024fcd40d2cff48d290d8ad9bc260cd67de21fa8ec37d04fe84801640af6",
+    "model_chunks.parquet": "28f9c795e74144c60efb29fd02e75c2376960356cff401ab8ab367145d1c4876",
+    "record_index.parquet": "bb396f64d106ed68d851c14489b2f0db766b80f1f1b805b4fd5f4d12ed84eb2d",
+    "review_sample.csv": "b170015dbab44dbc1700913fd39c055aeb37aa1bb3d55d1c682d9b8e40259743",
+    "summary.json": "70059bf21f0d23fa7b6c2c64b4f6996fee0989e5a0eba96bd06d3d82f614c815"
+  },
+  "config": {
+    "schema_version": 1,
+    "status": "exploratory_pending_analysis_confirmation",
+    "primary_cohort": "time_matched",
+    "stopword_profile": "S3",
+    "prior_strength": 1000.0,
+    "prior_strength_sensitivity": [
+      100.0,
+      1000.0,
+      10000.0
+    ],
+    "minimum_combined_document_frequency": 5,
+    "minimum_document_rate": 0.0,
+    "preference_threshold": 2.0,
+    "strong_threshold": 3.0,
+    "export_terms_per_direction": 50,
+    "export_neutral_terms": 10,
+    "sampling_seed": 42,
+    "month_cap_per_community": 20,
+    "domain_cap_per_month_community": 5,
+    "pending_decisions": [
+      "Analysis owner must confirm pooled empirical prior and its strength; 1000 is a trial value, not a published project decision.",
+      "Confirm S3 for V3; S2 and S4 sensitivity results are supplied.",
+      "Confirm sampling unit, selected date range and shared-month scope; primary is a time-matched sample, not a full-corpus estimate.",
+      "Confirm whether a minimum document rate is needed; trial run uses only combined document frequency >= 5.",
+      "Time/topic filtering requires matching aggregates or a calculation service; a fixed JSON does not implement dynamic recalculation."
+    ]
+  },
+  "config_sha256": "cd2b1e79b678d37c03c808d1bde05f1d167e2ceca1f5d680d0c253386eee016e",
+  "stopwords_sha256": "449260fc2c7989840668f95ff2474b79d4e09679f9abf0a06def8ae9d613ab26",
+  "requested_dates": {
+    "start": null,
+    "end": null
+  },
+  "cohorts": {
+    "time_matched": {
+      "document_totals": {
+        "conservative": 2561,
+        "liberal": 2561
+      },
+      "token_totals": {
+        "liberal": 1741385,
+        "conservative": 1344016
+      },
+      "vocabulary_size": 71621,
+      "eligible_terms": 24261,
+      "prior_strength": 1000.0,
+      "stopword_profile": "S3",
+      "status": "available"
+    },
+    "full_unique_in_group": {
+      "document_totals": {
+        "conservative": 202652,
+        "liberal": 22441
+      },
+      "token_totals": {
+        "liberal": 14887421,
+        "conservative": 104982819
+      },
+      "vocabulary_size": 507194,
+      "eligible_terms": 118288,
+      "prior_strength": 1000.0,
+      "stopword_profile": "S3",
+      "status": "available"
+    },
+    "time_domain_matched": {
+      "document_totals": {
+        "conservative": 2463,
+        "liberal": 2463
+      },
+      "token_totals": {
+        "liberal": 1433457,
+        "conservative": 1453113
+      },
+      "vocabulary_size": 66393,
+      "eligible_terms": 23955,
+      "prior_strength": 1000.0,
+      "stopword_profile": "S3",
+      "status": "available"
+    },
+    "source_control_reference": {
+      "document_totals": {
+        "conservative": 2463,
+        "liberal": 2463
+      },
+      "token_totals": {
+        "liberal": 1683403,
+        "conservative": 1280679
+      },
+      "vocabulary_size": 69945,
+      "eligible_terms": 23723,
+      "prior_strength": 1000.0,
+      "stopword_profile": "S3",
+      "status": "available"
+    },
+    "time_matched_strict": {
+      "document_totals": {
+        "conservative": 2560,
+        "liberal": 2560
+      },
+      "token_totals": {
+        "liberal": 1456642,
+        "conservative": 1220257
+      },
+      "vocabulary_size": 68385,
+      "eligible_terms": 23365,
+      "prior_strength": 1000.0,
+      "stopword_profile": "S3",
+      "status": "available"
+    },
+    "time_matched_seed2026": {
+      "document_totals": {
+        "conservative": 2561,
+        "liberal": 2561
+      },
+      "token_totals": {
+        "liberal": 1831787,
+        "conservative": 1402660
+      },
+      "vocabulary_size": 74450,
+      "eligible_terms": 24587,
+      "prior_strength": 1000.0,
+      "stopword_profile": "S3",
+      "status": "available"
+    }
+  },
+  "primary_cohort": "time_matched",
+  "token_pattern": "(?u)\\b[a-zA-Z]{3,}\\b",
+  "count_unit": "Full reconstructed model document; overlap removed before tokenization",
+  "sample_unit": "community-month-model-content for matched cohorts; community-model-content for full_unique_in_group",
+  "cross_community_duplicates": "Count shared content once in each group; never assign to first community",
+  "token_denominator": "All retained vocabulary token occurrences after stopword filtering, before DF/display filtering",
+  "background": "Pooled liberal+conservative token proportions within each cohort/profile; shared prior in both groups; empirical descriptive prior",
+  "score_definition": "Monroe et al. 2008 eq16/20/22/23; logOdds is smoothed, unstandardized liberal-minus-conservative; zScore uses approximate variance",
+  "reference": "https://doi.org/10.1093/pan/mpn018",
+  "topic_filter": "Not applied: article-level final topic predictions are not supplied to this exporter",
+  "dynamic_filters": "Static cohort files; do not reinterpret them as recalculated time/topic-filtered results",
+  "display_scope": "Top 50 per preferred direction and up to 10 neutral candidates; all means all exported candidates, not all vocabulary",
+  "quality_signals": {
+    "unit": "distinct reconstructed content in full selected population",
+    "documents_by_signal": {
+      "newsletter": 24652,
+      "subscribe": 12354,
+      "javascript": 1351,
+      "commenting": 20324,
+      "captcha": 520,
+      "cloudflare": 29
+    },
+    "interpretation": "Candidate flags only; no automatic deletion and no human validation claim"
+  },
+  "exported_terms": 110,
+  "counts_manifest_sha256": "cf5fabcdc613027fb9f39944326e0ddc366f79bf8c0201165a5e2ab9f11ac2f5"
+}

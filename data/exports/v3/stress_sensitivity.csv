@@ -1,0 +1,3 @@
+comparison,eligible_terms,top40_terms,top40_shared,top40_jaccard,abs_z_ge_2,abs_z_ge_3
+per_document_tf_cap_1,24261,40,10,0.14285714285714285,2489,730
+per_document_tf_cap_5,24261,40,18,0.2903225806451613,4757,1721

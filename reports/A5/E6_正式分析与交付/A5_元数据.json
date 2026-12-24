@@ -1,0 +1,103 @@
+{
+  "analysis_version": "A5-v1.0",
+  "generated_utc": "2026-12-21T14:02:19.622824+00:00",
+  "source_id": "supplementary_binghamton_2024_election",
+  "source_role": "supplementary_reference",
+  "official_course_dataset": false,
+  "raw_sha256": "d423f7cf09d58b7847876b5cefdf675ef9b4a6b0f7600ad31289631098a2e10e",
+  "period_utc": [
+    "2024-07-01T02:17:35+00:00",
+    "2024-11-08T03:29:39+00:00"
+  ],
+  "counts": {
+    "raw_rows": 173713,
+    "raw_occurrences": 819746,
+    "qualified_rows": 173471,
+    "qualified_occurrences": 818542,
+    "qualified_unique_messages": 421310,
+    "qualified_unique_posts": 17280,
+    "valid_message_authors": 96467,
+    "active_main_accounts": 19831,
+    "bridge_accounts": 4458,
+    "pairs_total": 253,
+    "pairs_supported": 96,
+    "tier_counts_supported": {
+      "C_描述性未校准": 47,
+      "A_双基线一致": 33,
+      "B_仅配置零模型": 16
+    },
+    "evidence_sample_messages": 110,
+    "evidence_sample_accounts": 12,
+    "evidence_sample_communities": 19
+  },
+  "thresholds": {
+    "main_m": 5,
+    "main_r": 1,
+    "support_rule": "c_ab>=10 且 n_a>=30 且 n_b>=30",
+    "grid_had": {
+      "m": [
+        1,
+        3,
+        5,
+        10,
+        20,
+        50
+      ],
+      "r": [
+        1,
+        2,
+        3
+      ]
+    },
+    "bot_confirmed_authors": [
+      "AmputatorBot",
+      "AutoModerator",
+      "RemindMeBot",
+      "SokkaHaikuBot"
+    ],
+    "name_candidate_bots_not_auto_excluded": 104
+  },
+  "uncertainty": {
+    "bootstrap_unit": "account cluster; N accounts resampled with replacement; B=500",
+    "seed": 20261221,
+    "ci": "2.5/97.5 percentile",
+    "config_null_B": 200,
+    "config_null_seed": 20261224,
+    "config_null_trades_factor": 5,
+    "config_null_p": "two-sided smoothed (1+count)/(B+1), min resolution 0.004975 one-sided",
+    "account_expH_interval": "message-level multinomial within each account, B=500, seed=SEED+5; conditional on observed messages"
+  },
+  "formulas": {
+    "w_uv": "账号 u 在社区 v 的去重消息指纹数",
+    "W_u": "Σ_v w_uv",
+    "k_u": "w_uv>0 的社区数",
+    "H_u": "-Σ p_uv ln p_uv; p_uv=w_uv/W_u",
+    "expH": "exp(H_u)",
+    "cross_community_share": "1 - max_v p_uv",
+    "jaccard": "c_ab/(n_a+n_b-c_ab)",
+    "expected_independence": "n_a*n_b/N",
+    "lift": "c_ab/expected_independence",
+    "config_null": "curveball row exchanges preserving each account's community count and each community's account count",
+    "two_baselines": "hypergeometric/Lift = marginal independent; config = degree/sequence-preserving random. Different expected values; both reported."
+  },
+  "deviations_from_design": [
+    "补充 Parquet 原文件初查时本地未保留；由源镜像重新下载并 SHA-256 与 manifest 核对后恢复到 reddit-politics-viz 的输入路径，所有 A5 输出仍在 A5 目录。",
+    "原预想按名字 bot/robot 自动排除；E0 发现104个候选里多数是普通讨论账号，E2改为只移除4个有自动模板/自述证据的账号，其余保留主口径，R4做包含/全删敏感性。",
+    "账号级 expH 的置信区间用账号内消息多项重抽样，而不是账号整簇重抽样：后者对固定账号属性只会复制同一排名，无法表达排名可靠性；社区对 c/Jaccard/Lift 仍用账号整簇重抽样。",
+    "证据抽样框改用 expH CI 下界前12（稳健），而非点估计前12；因为点估计前列多为 W=5–16 的低支持账号。抽样不按内容/立场选择。",
+    "同帖共现、社区发现仅探索且本次未运行；直接回复网络不构造；未把A1/A2/A3新闻标签迁移到2024评论。",
+    "证据内容编码为单人AI辅助开放编码，未取得独立双人人工一致性；仅作探索性样例，不作总体比例。"
+  ],
+  "software": {
+    "python": "3.11.9",
+    "numpy": "2.4.6",
+    "pandas": "3.1.2",
+    "networkx": "3.6.1"
+  },
+  "limitations": [
+    "补充2024数据是 supplementary_reference，不是课程指定语料，采样/路径形成机制未完全清楚，非全站普查。",
+    "无原生 comment/post ID、parent_id；跨社区参与不是直接回复，不是跨倾向互动，不能推个人政治立场或因果。",
+    "共同活跃与配置零模型显著受账号/社区度数与阈值影响；时间后段样本骤减，跨期稳定性差。",
+    "内容证据样本为固定小样本、单人AI辅助编码，不能外推总体主题份额。"
+  ]
+}

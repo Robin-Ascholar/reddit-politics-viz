@@ -1,0 +1,229 @@
+{
+  "passed": true,
+  "n_checks": 42,
+  "failures": [],
+  "checks": {
+    "required_outputs_exist": {
+      "passed": true,
+      "detail": []
+    },
+    "activity_quarter_sums_dev": {
+      "passed": true,
+      "detail": {
+        "C": 198690,
+        "L": 21472
+      }
+    },
+    "activity_grains": {
+      "passed": true,
+      "detail": ""
+    },
+    "activity_month_sums_dev": {
+      "passed": true,
+      "detail": {
+        "C": 198690,
+        "L": 21472
+      }
+    },
+    "activity_week_sums_dev": {
+      "passed": true,
+      "detail": {
+        "C": 198690,
+        "L": 21472
+      }
+    },
+    "activity_day_sums_dev": {
+      "passed": true,
+      "detail": {
+        "C": 198690,
+        "L": 21472
+      }
+    },
+    "activity_rel_guard": {
+      "passed": true,
+      "detail": 0
+    },
+    "quarter_topic_share_sum_one": {
+      "passed": true,
+      "detail": [
+        0.9999999965999999,
+        1.0000000027,
+        92
+      ]
+    },
+    "topic_share_range": {
+      "passed": true,
+      "detail": 0
+    },
+    "topic_ci_contains_point": {
+      "passed": true,
+      "detail": 4706
+    },
+    "main_quarter_rows_per_group": {
+      "passed": true,
+      "detail": {
+        "C": 41,
+        "L": 41
+      }
+    },
+    "quarter_ci_computed_main": {
+      "passed": true,
+      "detail": 1066
+    },
+    "topic_rows_per_period_group": {
+      "passed": true,
+      "detail": ""
+    },
+    "event_topic_rows": {
+      "passed": true,
+      "detail": 182
+    },
+    "event_topic_26_each": {
+      "passed": true,
+      "detail": ""
+    },
+    "event_topic_rel_guard": {
+      "passed": true,
+      "detail": ""
+    },
+    "event_topic_point_in_ci": {
+      "passed": true,
+      "detail": ""
+    },
+    "event_topic_q_range": {
+      "passed": true,
+      "detail": ""
+    },
+    "event_topic_tier_values": {
+      "passed": true,
+      "detail": {
+        "C": 90,
+        "A": 50,
+        "B": 42
+      }
+    },
+    "event_before_shares_sum_one": {
+      "passed": true,
+      "detail": [
+        0.9999999963,
+        1.0000000035
+      ]
+    },
+    "event_after_shares_sum_one": {
+      "passed": true,
+      "detail": [
+        0.9999999986,
+        1.0000000027
+      ]
+    },
+    "structure_main_rows": {
+      "passed": true,
+      "detail": 41
+    },
+    "structure_Jraw_point_in_ci": {
+      "passed": true,
+      "detail": 43
+    },
+    "event_structure_rows": {
+      "passed": true,
+      "detail": 7
+    },
+    "event_structure_delta_consistency": {
+      "passed": true,
+      "detail": ""
+    },
+    "event_structure_ci_order": {
+      "passed": true,
+      "detail": ""
+    },
+    "event_window_counts_match_E0": {
+      "passed": true,
+      "detail": 0
+    },
+    "event_window_widths": {
+      "passed": true,
+      "detail": ""
+    },
+    "tone_gap_rows": {
+      "passed": true,
+      "detail": 7
+    },
+    "tone_gap_contains_delta": {
+      "passed": true,
+      "detail": ""
+    },
+    "tone_rows": {
+      "passed": true,
+      "detail": 14
+    },
+    "three_lens_rows": {
+      "passed": true,
+      "detail": 7
+    },
+    "three_lens_labels": {
+      "passed": true,
+      "detail": {
+        "未确认": 6,
+        "议题趋同 + 负面率差绝对值扩大": 1
+      }
+    },
+    "probe_rows": {
+      "passed": true,
+      "detail": 238
+    },
+    "robustness_summary_rows": {
+      "passed": true,
+      "detail": 49
+    },
+    "robustness_variants": {
+      "passed": true,
+      "detail": ""
+    },
+    "robustness_long_natural_cells": {
+      "passed": true,
+      "detail": 182
+    },
+    "evidence_rows": {
+      "passed": true,
+      "detail": 216
+    },
+    "evidence_docids_exist": {
+      "passed": true,
+      "detail": ""
+    },
+    "time_validity_flag_false": {
+      "passed": true,
+      "detail": "FAIL: 2020年前正文已出现 covid，正文快照时点不等于分享时点；所有正文层面的时间/事件结论降级为描述性、探索性，不得作历史舆论或因果解释。"
+    },
+    "E6_internal_acceptance": {
+      "passed": true,
+      "detail": {
+        "activity_quarter_sums_dev": {
+          "C": 198690,
+          "L": 21472
+        },
+        "topic_quarter_share_sum_min_max": [
+          0.9999999963785705,
+          1.0000000024797724
+        ],
+        "topic_quarter_rows": 1404,
+        "topic_month_rows": 4082,
+        "event_window_count_diff_vs_E0_max_abs": 0,
+        "tier_counts": {
+          "C": 90,
+          "A": 50,
+          "B": 42
+        },
+        "rel_guard_violations": 0,
+        "point_outside_ci": 0,
+        "test_rows_in_formal_tables": 0,
+        "content_time_valid": false,
+        "all_checks_passed": true
+      }
+    },
+    "zero_failures": {
+      "passed": true,
+      "detail": []
+    }
+  }
+}

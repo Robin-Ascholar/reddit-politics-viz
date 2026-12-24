@@ -1,0 +1,15 @@
+{
+  "status": "exploratory_diagnostic_only",
+  "primary_cohort": "time_matched",
+  "base_term_comparison_sha256": "76e2e39d0e46c9bb1a3a769af9a85b86c1b1325984660953aa6c9ac823ce3c89",
+  "base_counts_manifest_sha256": "cf5fabcdc613027fb9f39944326e0ddc366f79bf8c0201165a5e2ab9f11ac2f5",
+  "fresh_primary_counts_match_cache": true,
+  "primary_model_documents": 5117,
+  "coverage_direction_conflict_terms": 9,
+  "concentration_candidate_terms": 32,
+  "concentration_rule": "At least 20% of a group term count comes from one content; review trigger only, not an exclusion rule",
+  "tf_cap_rule": "Cap each word at 1 or 5 occurrences per sample before aggregation, then recompute vocabulary totals and scores; stress tests, not finalized alternative methods",
+  "interpretation": "Frequency-vs-coverage reversal is possible without a software error; inspect long/repeated content and compare capped counts",
+  "human_review": "pending",
+  "diagnostics_cache_manifest_sha256": "1abab2efb471c2e97d96582523c229cea8ca1d3bd23922ad158568299bec1093"
+}

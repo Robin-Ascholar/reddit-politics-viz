@@ -1,0 +1,7 @@
+﻿relation_type,required_fields,available_in_2024_supp,available_in_arctic_probe,available_in_course_primary,direction,supported_now,allowed_claim,reason
+direct_reply,"child_author,parent_id 或 parent_author,parent_comment_id,child_text",False,partial_sample_only,False,directed,False,无；不可从同帖/同社区推断回复对象,2024 数据无原生评论 ID、parent_id、link_id；Arctic 仅有 494 条记录出现且父节点不闭合
+cross_community_reference,explicit outbound/reference URL or referent in text + author + target community,False,not_audited,False,directed,False,无；课程数据的分享 URL 不是对另一社区的引用声明,没有可核验的引用字段；不得用同发一篇文章替代
+cross_community_participation,"author,subreddit.name,created_utc,content",True,not_used,False,undirected,True,补充参考语料中去重后同一账号在哪些社区发言、哪些社区共享活跃账号；非回复、非跨倾向、非因果,真实字段派生、可逐条回查；是 A5 唯一主关系
+same_thread_co_presence,thread/path membership of authors,proxy_only,not_audited,False,undirected,exploratory_only,所选路径内同帖出现（探索），不是直接回复、不是互动对象,只有对话路径代理，非原生帖子/父节点，重复路径和巨型帖共现结构
+course_content_co_sharing,"community,url,正文指纹",False,False,True,undirected_content_overlap,content_only_not_A5_V5_interaction,两个来源社区是否分享同一新闻正文/来源（内容重合）；不是人物互动,课程语料无作者/评论/回复关系字段；不进入 V5 互动层
+user_sequence_transition,"author,timestamp-ordered sequence of community activity",derivable_proxy_only,not_used,False,directed_behavioral_sequence,excluded,不作互动结论；排序相邻只表示观测时间顺序，不是注意流或回复,采样窗口外的活动不可见，不能将观测顺序解释为社区间转移因果

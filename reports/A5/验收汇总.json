@@ -1,0 +1,22 @@
+{
+  "analysis_version": "A5-v1.0",
+  "verified_utc": "2026-12-21T14:02:27.516131+00:00",
+  "passed": true,
+  "checks_total": 64,
+  "checks_passed": 64,
+  "failed": [],
+  "key_numbers": {
+    "unique_messages": 421310,
+    "valid_message_authors": 96467,
+    "active_accounts": 19831,
+    "bridges": 4458,
+    "supported_pairs": 96,
+    "tier_A": 33,
+    "tier_B": 16,
+    "tier_C": 47,
+    "evidence_messages": 110,
+    "evidence_accounts": 12,
+    "evidence_communities": 19
+  },
+  "detail": "E6_正式分析与交付/A5_验收.json"
+}

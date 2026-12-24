@@ -1,0 +1,15 @@
+﻿module,status_field,value_or_condition,display_label,allowed_use,forbidden_use,note
+A4,status,insufficient,样本不足,可展示计数，不解释份额/变化,不得当成0或空白缺失值,n<30
+A4,status,exploratory,探索性,可标注上下文，不作主要结论,不得称稳健事件效应,30<=n<100
+A4,status,event_ok,事件窗口可用,事件描述性比较,不得越过tier/稳健性升级,100<=n<200
+A4,status,primary,主口径样本量,可作主要描述性结果,仍非因果；内容时间有效性限制继续适用,n>=200
+A4,rel_change_allowed,false,相对变化不可计算,显示原因（分母不足/分母0）,不写0%或inf,baseline n>=100且share>=2pp才允许
+A1,quarter nC/nL,<30,低样本季度,保留原始但需提示,不用于趋势结论,A1 E6季度含test；默认V2改用A4
+A3,support_tier,primary_T1a,双侧支持合格,按wlo_main/q_BH展示主检验,自然榜Top不能当无污染政治词云,双侧正文>=20且出现率>=0.05%
+A3,wlo_main,false,未通过主检验,可展示为弱/不显著，按需查全部合格词,不得标成显著差异词,"总体21,411合格词中8,433通过；源平衡另表"
+A3,support,低支持或未预计算组合,样本不足/未预计算,说明缺什么、改用较粗范围,不沿用总体CI/显著性,新筛选子集需重新估计或不展示推断
+A2,eligible,false,低支持,可展示原始计数和标签,不显示为总体情感比例结论,主题-季度低样本
+A2,sentiment,missing/test_isolated,测试集隔离,显示隔离说明,不当成中性/缺失比例分母,670条；与A1 test完全相同
+A5,support_ok,false,低支持关系,显示状态和原因,不显示Jaccard=0关系,253对中96对support_ok=true
+A5,source_role,supplementary_reference,补充参考·非课程主数据,独立V5模式，标注来源与2024期间,不并入课程新闻计数/趋势,无原生回复ID，只做无向共同活跃
+A6,is_test,true,测试集隔离,仅对账/核验排除范围,不进入证据表、不展示为命中0,索引保留670条；sentiment缺失

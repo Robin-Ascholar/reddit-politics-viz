@@ -1,0 +1,139 @@
+{
+  "dropped_C": "breitbart",
+  "dropped_L": "nytimes",
+  "common_sources": 96,
+  "base_top100": 100,
+  "ranking": "abs analytic WLO z among primary-support T1a terms",
+  "topic_summary": [
+    {
+      "topic": "T01",
+      "C_bodies": 24736,
+      "L_bodies": 4264,
+      "C_tokens": 23240606.0,
+      "L_tokens": 4858542.0,
+      "eligible_terms": 9481,
+      "top5_C": "biden china california chinese government",
+      "top5_L": "clinton inequality jones sanders workers"
+    },
+    {
+      "topic": "T02",
+      "C_bodies": 34942,
+      "L_bodies": 3442,
+      "C_tokens": 37733393.0,
+      "L_tokens": 4729340.0,
+      "eligible_terms": 10538,
+      "top5_C": "biden students review campus china",
+      "top5_L": "sanders clinton trump voters inequality"
+    },
+    {
+      "topic": "T03",
+      "C_bodies": 23823,
+      "L_bodies": 3517,
+      "C_tokens": 17967569.0,
+      "L_tokens": 3493569.0,
+      "eligible_terms": 7621,
+      "top5_C": "biden pelosi twitter impeachment china",
+      "top5_L": "sanders koch mother jones warren"
+    },
+    {
+      "topic": "T04",
+      "C_bodies": 28697,
+      "L_bodies": 2299,
+      "C_tokens": 24116239.0,
+      "L_tokens": 2430647.0,
+      "eligible_terms": 6622,
+      "top5_C": "biden china illegal chinese border",
+      "top5_L": "trump clinton sanders jones war"
+    },
+    {
+      "topic": "T05",
+      "C_bodies": 29553,
+      "L_bodies": 2128,
+      "C_tokens": 22440960.0,
+      "L_tokens": 2068355.0,
+      "eligible_terms": 5844,
+      "top5_C": "twitter portland floyd police biden",
+      "top5_L": "jones bundy gun nra clinton"
+    },
+    {
+      "topic": "T06",
+      "C_bodies": 17883,
+      "L_bodies": 2520,
+      "C_tokens": 13906597.0,
+      "L_tokens": 2572548.0,
+      "eligible_terms": 5900,
+      "top5_C": "ballots biden president mail twitter",
+      "top5_L": "clinton sanders bernie democratic kobach"
+    },
+    {
+      "topic": "T07",
+      "C_bodies": 26211,
+      "L_bodies": 2750,
+      "C_tokens": 14835832.0,
+      "L_tokens": 1875379.0,
+      "eligible_terms": 5461,
+      "top5_C": "biden joe twitter tech harris",
+      "top5_L": "trump mr bannon editors kushner"
+    },
+    {
+      "topic": "T08",
+      "C_bodies": 22730,
+      "L_bodies": 1893,
+      "C_tokens": 18097534.0,
+      "L_tokens": 1781267.0,
+      "eligible_terms": 4875,
+      "top5_C": "covid china virus vaccine coronavirus",
+      "top5_L": "care medicaid clinton coverage insurance"
+    },
+    {
+      "topic": "T09",
+      "C_bodies": 15831,
+      "L_bodies": 1591,
+      "C_tokens": 13905739.0,
+      "L_tokens": 1563834.0,
+      "eligible_terms": 4760,
+      "top5_C": "pm park september gender life",
+      "top5_L": "jones republican anti texas clinton"
+    },
+    {
+      "topic": "T10",
+      "C_bodies": 14643,
+      "L_bodies": 1650,
+      "C_tokens": 12395922.0,
+      "L_tokens": 1603471.0,
+      "eligible_terms": 4461,
+      "top5_C": "fbi biden obama hunter steele",
+      "top5_L": "trump mr cohen sessions russian"
+    },
+    {
+      "topic": "T11",
+      "C_bodies": 12322,
+      "L_bodies": 1470,
+      "C_tokens": 10033011.0,
+      "L_tokens": 1419321.0,
+      "eligible_terms": 4262,
+      "top5_C": "biden constitution barrett review convention",
+      "top5_L": "jones voter arbitration corporations voting"
+    },
+    {
+      "topic": "T12",
+      "C_bodies": 8420,
+      "L_bodies": 2449,
+      "C_tokens": 5708470.0,
+      "L_tokens": 2282356.0,
+      "eligible_terms": 5610,
+      "top5_C": "trump biden harris joe twitter",
+      "top5_L": "sanders progressive clinton percent support"
+    },
+    {
+      "topic": "T13",
+      "C_bodies": 7933,
+      "L_bodies": 941,
+      "C_tokens": 6065494.0,
+      "L_tokens": 840625.0,
+      "eligible_terms": 2869,
+      "top5_C": "cruz delegates percent trump ted",
+      "top5_L": "clinton jones bush huffpost mother"
+    }
+  ]
+}

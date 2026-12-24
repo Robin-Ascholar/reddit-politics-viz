@@ -1,0 +1,17 @@
+{
+  "a6_version": "A6-v1.0",
+  "checks_total": 41,
+  "checks_passed": 41,
+  "checks_failed": 0,
+  "failed_check_ids": [],
+  "evidence_rows": 1222,
+  "index_rows": 220832,
+  "key_max_abs_diffs": {
+    "a1_overall_share": 4.1384456972437533e-10,
+    "a1_overall_rate": 2.8503238658217356e-10,
+    "a1_quarter": 1.2654081671392703e-09,
+    "a4_theme_quarter": 3.6974371675491113e-08
+  },
+  "status_counts_file": "A6_E4_状态分布.csv",
+  "note": "对账只验证A6索引/证据与冻结上游的一致性；不更改上游统计、不重新估计CI。"
+}

@@ -1,72 +1,146 @@
-// 差异词手算核对样例（对应接口约定第 5 节的 4 条模拟评论）。
+// 差异词偏好分级与筛选纯函数的手算核对样例。
 // 运行：node src/frontend/src/components/termStats.samples.ts
 import assert from 'node:assert/strict';
-import { computeTermComparison } from './termStats.ts';
-import type { StatCommunity, StatDocument, StatTerm } from './termStats.ts';
+import {
+  classifyPreference,
+  selectTerms,
+  selectA3Terms,
+  type TermComparisonRecord,
+  type A3TermRecord,
+} from './termStats.ts';
 
-const communities: StatCommunity[] = [
-  { communityId: 'community_A', name: 'A', group: 'liberal' },
-  { communityId: 'community_B', name: 'B', group: 'conservative' },
-];
-
-const documents: StatDocument[] = [
-  { docId: 'D001', communityId: 'community_A', tokenCount: 4 }, // The economy looks terrible.
-  { docId: 'D002', communityId: 'community_A', tokenCount: 4 }, // The economy looks great.
-  { docId: 'D003', communityId: 'community_B', tokenCount: 4 }, // The economy was discussed.
-  { docId: 'D004', communityId: 'community_B', tokenCount: 3 }, // Education is improving.
-];
-
-// 计词转小写、去句末标点、按空格分词后得到的词频
-const terms: StatTerm[] = [
-  { docId: 'D001', term: 'the', count: 1 },
-  { docId: 'D001', term: 'economy', count: 1 },
-  { docId: 'D001', term: 'looks', count: 1 },
-  { docId: 'D001', term: 'terrible', count: 1 },
-  { docId: 'D002', term: 'the', count: 1 },
-  { docId: 'D002', term: 'economy', count: 1 },
-  { docId: 'D002', term: 'looks', count: 1 },
-  { docId: 'D002', term: 'great', count: 1 },
-  { docId: 'D003', term: 'the', count: 1 },
-  { docId: 'D003', term: 'economy', count: 1 },
-  { docId: 'D003', term: 'was', count: 1 },
-  { docId: 'D003', term: 'discussed', count: 1 },
-  { docId: 'D004', term: 'education', count: 1 },
-  { docId: 'D004', term: 'is', count: 1 },
-  { docId: 'D004', term: 'improving', count: 1 },
-];
-
-const rows = computeTermComparison(documents, terms, communities);
-
-// 1. 结果按差异绝对值降序
-for (let i = 1; i < rows.length; i++) {
-  assert.ok(rows[i - 1].diffAbs >= rows[i].diffAbs, '词表未按差异降序排列');
+// 生成结构完整的记录；纯函数只依赖 zScore，其余字段填固定值
+function makeRecord(term: string, z: number): TermComparisonRecord {
+  const group = {
+    rawCount: 10,
+    tokenTotal: 1000,
+    per10k: 100,
+    docFreq: 5,
+    docTotal: 100,
+    docRate: 0.05,
+  };
+  return {
+    term,
+    zScore: z,
+    logOdds: z / 8,
+    preferredGroup: 'neutral',
+    liberal: { ...group },
+    conservative: { ...group },
+  };
 }
 
-// 2. economy：甲组 2/8 = 2500；乙组 1/7 ≈ 1428.57
-const economy = rows.find((r) => r.term === 'economy');
-assert.ok(economy, '缺少 economy 行');
-assert.equal(economy.liberal.rawCount, 2);
-assert.equal(economy.liberal.tokenTotal, 8);
-assert.equal(economy.liberal.per10k, 2500);
-assert.equal(economy.conservative.rawCount, 1);
-assert.equal(economy.conservative.tokenTotal, 7);
-assert.ok(
-  Math.abs((economy.conservative.per10k ?? 0) - 1428.5714) < 0.01,
-  '保守派 economy 每万词频次应为约 1428.57',
+// 1. classifyPreference：各阈值边界（含 2、3 两个临界点）
+assert.equal(classifyPreference(4), 'strong-liberal');
+assert.equal(classifyPreference(3), 'strong-liberal');
+assert.equal(classifyPreference(2.5), 'liberal');
+assert.equal(classifyPreference(2), 'liberal');
+assert.equal(classifyPreference(1.99), 'neutral');
+assert.equal(classifyPreference(0), 'neutral');
+assert.equal(classifyPreference(-1.99), 'neutral');
+assert.equal(classifyPreference(-2), 'conservative');
+assert.equal(classifyPreference(-2.5), 'conservative');
+assert.equal(classifyPreference(-3), 'strong-conservative');
+assert.equal(classifyPreference(-4), 'strong-conservative');
+
+// 2. selectTerms：筛选口径与按 |z| 降序
+const records = [
+  makeRecord('a', 1),
+  makeRecord('b', -2.5),
+  makeRecord('c', 4),
+  makeRecord('d', -3.5),
+  makeRecord('e', 2.2),
+  makeRecord('f', 0.5),
+];
+
+const all = selectTerms(records, 'all');
+assert.equal(all.length, 6);
+assert.deepEqual(
+  all.map((r) => r.term),
+  ['c', 'd', 'b', 'e', 'a', 'f'],
 );
 
-// 3. 停用词 the/is/was 不应出现在结果中，economy 口径保持不变
-for (const stop of ['the', 'is', 'was']) {
-  assert.equal(
-    rows.find((r) => r.term === stop),
-    undefined,
-    stop + ' 应作为停用词被过滤',
-  );
+// distinct：|z| ≥ 2
+const distinct = selectTerms(records, 'distinct');
+assert.deepEqual(
+  distinct.map((r) => r.term),
+  ['c', 'd', 'b', 'e'],
+);
+
+// strong：|z| ≥ 3
+const strong = selectTerms(records, 'strong');
+assert.deepEqual(
+  strong.map((r) => r.term),
+  ['c', 'd'],
+);
+
+// 3. 不修改原数组
+assert.equal(records.length, 6);
+assert.equal(records[0].term, 'a');
+
+console.log('试算版断言通过 ✓');
+console.log(
+  `全部 ${all.length} 条，明显偏好 ${distinct.length} 条，强偏好 ${strong.length} 条`,
+);
+
+// ============================================================
+// A3 正式版 selectA3Terms：三档探索筛选、排序与加权标记
+// ============================================================
+function makeA3Record(term: string, z: number, weighted: boolean): A3TermRecord {
+  const g = { count: 10, docCount: 5, rate: 0.05 };
+  return {
+    term,
+    wloMain: true,
+    qBh: 0.01,
+    zScore: z,
+    delta: z / 10,
+    ciLow: z / 10 - 0.1,
+    ciHigh: z / 10 + 0.1,
+    direction: z >= 0 ? 'liberal' : 'conservative',
+    weighted,
+    liberal: { ...g },
+    conservative: { ...g },
+  };
 }
+
+const a3records = [
+  makeA3Record('a', 1, false),
+  makeA3Record('b', -2.5, false),
+  makeA3Record('c', 4, true),
+  makeA3Record('d', -3.5, true),
+  makeA3Record('e', 2.2, false),
+];
+
+const a3all = selectA3Terms(a3records, 'all');
+assert.equal(a3all.length, 5);
+assert.deepEqual(
+  a3all.map((r) => r.term),
+  ['c', 'd', 'b', 'e', 'a'],
+);
+
+// distinct：|z| ≥ 2
+assert.deepEqual(
+  selectA3Terms(a3records, 'distinct').map((r) => r.term),
+  ['c', 'd', 'b', 'e'],
+);
+
+// strong：|z| ≥ 3
+assert.deepEqual(
+  selectA3Terms(a3records, 'strong').map((r) => r.term),
+  ['c', 'd'],
+);
+
+// 加权标记保留：c、d 为 R3（weighted=true），其余自然口径
+const cRow = a3all.find((r) => r.term === 'c');
+const bRow = a3all.find((r) => r.term === 'b');
+assert.ok(cRow);
+assert.ok(bRow);
+assert.equal(cRow.weighted, true);
+assert.equal(cRow.wloMain, true);
+assert.equal(bRow.weighted, false);
+
+// 不修改原数组
+assert.equal(a3records.length, 5);
+assert.equal(a3records[0].term, 'a');
 
 console.log('全部断言通过 ✓');
-console.log(
-  `economy 自由派=${economy.liberal.per10k}，保守派=${(
-    economy.conservative.per10k ?? 0
-  ).toFixed(2)}，差值=${economy.diffAbs.toFixed(2)}`,
-);
+console.log('A3 正式版：自然/R3 三档筛选与排序正确，加权标记保留');

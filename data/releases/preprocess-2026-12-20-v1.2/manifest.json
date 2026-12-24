@@ -1,0 +1,53 @@
+{
+  "schema_version": 1,
+  "repository": "Robin-Ascholar/reddit-politics-viz",
+  "release_tag": "preprocess-2026-12-20-v1.2",
+  "release_url": "https://github.com/Robin-Ascholar/reddit-politics-viz/releases/tag/preprocess-2026-12-20-v1.2",
+  "pipeline_version": "1.2.0",
+  "source_snapshot_release": "data-2026-12-15",
+  "kind": "source_separated_analysis_handoff",
+  "packages": [
+    {
+      "package_id": "course",
+      "source_id": "course_reddit_ideology_v1",
+      "source_role": "course_primary",
+      "asset_name": "course-analysis-handoff-v1.2.zip",
+      "bytes": 780478692,
+      "sha256": "4e6623dcab451a21e04f4503ac394c497b98a318dabeade1d5cfde0528306fce",
+      "download_url": "https://github.com/Robin-Ascholar/reddit-politics-viz/releases/download/preprocess-2026-12-20-v1.2/course-analysis-handoff-v1.2.zip",
+      "analysis_ready_manifest_sha256": "ad32a4acd43605bc81c4dadbf9a1604e1befa2218a108a25b632d252176c6469",
+      "canonical_records": 226010,
+      "recommended_records": 225145,
+      "recommended_model_documents": 224139,
+      "model_chunks": 801346
+    },
+    {
+      "package_id": "binghamton",
+      "source_id": "supplementary_binghamton_2024_election_qualified_2024_07_to_11",
+      "source_role": "supplementary_reference",
+      "asset_name": "binghamton-analysis-handoff-v1.2.zip",
+      "bytes": 368094654,
+      "sha256": "53caf2eea8f2604c2fd04bbe08f5619d23df518053f260a71b579a2b1e47b3a1",
+      "download_url": "https://github.com/Robin-Ascholar/reddit-politics-viz/releases/download/preprocess-2026-12-20-v1.2/binghamton-analysis-handoff-v1.2.zip",
+      "analysis_ready_manifest_sha256": "2956e19fc2fb8250eef0957bb7d2c2663907117f3fd5fc872c83f5f998bf11a8",
+      "canonical_records": 421310,
+      "recommended_records": 419734,
+      "recommended_model_documents": 414924,
+      "model_chunks": 416662
+    },
+    {
+      "package_id": "arctic",
+      "source_id": "supplementary_arctic_shift_probes",
+      "source_role": "supplementary_reference",
+      "asset_name": "arctic-analysis-handoff-v1.2.zip",
+      "bytes": 245809,
+      "sha256": "94da1d5e41b4859e58b81cce5f9b188fa7f918d9df0caec14106c03d59d9b53d",
+      "download_url": "https://github.com/Robin-Ascholar/reddit-politics-viz/releases/download/preprocess-2026-12-20-v1.2/arctic-analysis-handoff-v1.2.zip",
+      "analysis_ready_manifest_sha256": "4938b8d775b88230f46cd47660f09281b31aa18d79608f250f91bdb7ac4f2ef3",
+      "canonical_records": 494,
+      "recommended_records": 345,
+      "recommended_model_documents": 342,
+      "model_chunks": 343
+    }
+  ]
+}

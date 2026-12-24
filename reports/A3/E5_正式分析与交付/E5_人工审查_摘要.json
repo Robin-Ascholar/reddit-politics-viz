@@ -1,0 +1,11 @@
+{
+  "top_n_each_side": 30,
+  "substantive_terms": 18,
+  "substantive_C": 10,
+  "substantive_L": 8,
+  "limitations": [
+    "One analyst, not two independent annotators; categories are provisional and context-dependent.",
+    "The audit diagnoses artifacts; it is not classification accuracy or inter-rater reliability.",
+    "Some words (e.g. donation, privacy, nonprofit, journalism) have substantive occurrences elsewhere; whole-token chrome exclusion is a coarse remedy."
+  ]
+}

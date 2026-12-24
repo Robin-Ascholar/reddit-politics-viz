@@ -1,0 +1,5 @@
+{
+  "years": "2011–2021 on non-test primary body observations",
+  "year_gate": "both-side n>=20 and prevalence>=0.05% within that year for fixed candidate",
+  "event_windows": "UTC, 28 days before/after; event day belongs to post; descriptive only"
+}

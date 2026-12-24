@@ -1,0 +1,10 @@
+{
+  "method": "curveball-style pair-row exchanges on 0/1 account-community matrix",
+  "preserves": "account community degree (row sum) and community active-account count (column sum)",
+  "B_NULL": 200,
+  "trades_factor": 5,
+  "trades_per_null": 126410,
+  "seed": 20261224,
+  "p_smoothing": "(1 + count)/(B+1)",
+  "note": "零模型描述给定度数序列下的共同活跃随机基线；不修复来源选择或社区语义，不把 p 当因果。"
+}

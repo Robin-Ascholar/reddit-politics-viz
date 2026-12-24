@@ -1,0 +1,197 @@
+﻿event_id,label,family,variant,g,phase,n_shares,n_valid_sentiment,n_sources,kish_effective_n
+2016-11-08,2016 美国总统选举日,base,natural,C,before,1065,1065,215,1065
+2016-11-08,2016 美国总统选举日,base,natural,C,after,1407,1407,250,1407
+2016-11-08,2016 美国总统选举日,base,natural,L,before,261,261,112,261
+2016-11-08,2016 美国总统选举日,base,natural,L,after,306,306,123,306
+2016-11-08,2016 美国总统选举日,body,body_earliest,C,before,1064,1064,215,1064
+2016-11-08,2016 美国总统选举日,body,body_earliest,C,after,1407,1407,250,1407
+2016-11-08,2016 美国总统选举日,body,body_earliest,L,before,261,261,112,261
+2016-11-08,2016 美国总统选举日,body,body_earliest,L,after,306,306,123,306
+2016-11-08,2016 美国总统选举日,body,window_dedup,C,before,1065,1065,215,1065
+2016-11-08,2016 美国总统选举日,body,window_dedup,C,after,1407,1407,250,1407
+2016-11-08,2016 美国总统选举日,body,window_dedup,L,before,261,261,112,261
+2016-11-08,2016 美国总统选举日,body,window_dedup,L,after,306,306,123,306
+2016-11-08,2016 美国总统选举日,body,share_count,C,before,1064,1064,215,1064
+2016-11-08,2016 美国总统选举日,body,share_count,C,after,1407,1407,250,1407
+2016-11-08,2016 美国总统选举日,body,share_count,L,before,261,261,112,261
+2016-11-08,2016 美国总统选举日,body,share_count,L,after,306,306,123,306
+2016-11-08,2016 美国总统选举日,source,common_only,C,before,558,558,57,558
+2016-11-08,2016 美国总统选举日,source,common_only,C,after,745,745,65,745
+2016-11-08,2016 美国总统选举日,source,common_only,L,before,184,184,51,184
+2016-11-08,2016 美国总统选举日,source,common_only,L,after,220,220,58,220
+2016-11-08,2016 美国总统选举日,source,source_balanced,C,before,246,246,35,84.4763003
+2016-11-08,2016 美国总统选举日,source,source_balanced,C,after,346,346,35,125.261759
+2016-11-08,2016 美国总统选举日,source,source_balanced,L,before,151,151,35,59.6990485
+2016-11-08,2016 美国总统选举日,source,source_balanced,L,after,167,167,35,80.7252012
+2016-11-08,2016 美国总统选举日,source,leave_top_source,C,before,955,955,214,955
+2016-11-08,2016 美国总统选举日,source,leave_top_source,C,after,1252,1252,249,1252
+2016-11-08,2016 美国总统选举日,source,leave_top_source,L,before,244,244,111,244
+2016-11-08,2016 美国总统选举日,source,leave_top_source,L,after,288,288,122,288
+2017-01-20,2017 美国总统就职,base,natural,C,before,1161,1161,223,1161
+2017-01-20,2017 美国总统就职,base,natural,C,after,1344,1344,274,1344
+2017-01-20,2017 美国总统就职,base,natural,L,before,216,216,94,216
+2017-01-20,2017 美国总统就职,base,natural,L,after,397,397,132,397
+2017-01-20,2017 美国总统就职,body,body_earliest,C,before,1161,1161,223,1161
+2017-01-20,2017 美国总统就职,body,body_earliest,C,after,1344,1344,274,1344
+2017-01-20,2017 美国总统就职,body,body_earliest,L,before,216,216,94,216
+2017-01-20,2017 美国总统就职,body,body_earliest,L,after,397,397,132,397
+2017-01-20,2017 美国总统就职,body,window_dedup,C,before,1161,1161,223,1161
+2017-01-20,2017 美国总统就职,body,window_dedup,C,after,1344,1344,274,1344
+2017-01-20,2017 美国总统就职,body,window_dedup,L,before,216,216,94,216
+2017-01-20,2017 美国总统就职,body,window_dedup,L,after,397,397,132,397
+2017-01-20,2017 美国总统就职,body,share_count,C,before,1161,1161,223,1161
+2017-01-20,2017 美国总统就职,body,share_count,C,after,1344,1344,274,1344
+2017-01-20,2017 美国总统就职,body,share_count,L,before,216,216,94,216
+2017-01-20,2017 美国总统就职,body,share_count,L,after,397,397,132,397
+2017-01-20,2017 美国总统就职,source,common_only,C,before,544,544,59,544
+2017-01-20,2017 美国总统就职,source,common_only,C,after,668,668,67,668
+2017-01-20,2017 美国总统就职,source,common_only,L,before,151,151,48,151
+2017-01-20,2017 美国总统就职,source,common_only,L,after,286,286,60,286
+2017-01-20,2017 美国总统就职,source,source_balanced,C,before,248,248,29,81.5559927
+2017-01-20,2017 美国总统就职,source,source_balanced,C,after,267,267,29,90.6228046
+2017-01-20,2017 美国总统就职,source,source_balanced,L,before,109,109,29,56.9375305
+2017-01-20,2017 美国总统就职,source,source_balanced,L,after,210,210,29,87.5684976
+2017-01-20,2017 美国总统就职,source,leave_top_source,C,before,1084,1084,222,1084
+2017-01-20,2017 美国总统就职,source,leave_top_source,C,after,1261,1261,273,1261
+2017-01-20,2017 美国总统就职,source,leave_top_source,L,before,202,202,93,202
+2017-01-20,2017 美国总统就职,source,leave_top_source,L,after,378,378,131,378
+2018-11-06,2018 美国中期选举,base,natural,C,before,1744,1744,276,1744
+2018-11-06,2018 美国中期选举,base,natural,C,after,1633,1633,255,1633
+2018-11-06,2018 美国中期选举,base,natural,L,before,181,181,72,181
+2018-11-06,2018 美国中期选举,base,natural,L,after,153,153,67,153
+2018-11-06,2018 美国中期选举,body,body_earliest,C,before,1744,1744,276,1744
+2018-11-06,2018 美国中期选举,body,body_earliest,C,after,1633,1633,255,1633
+2018-11-06,2018 美国中期选举,body,body_earliest,L,before,181,181,72,181
+2018-11-06,2018 美国中期选举,body,body_earliest,L,after,153,153,67,153
+2018-11-06,2018 美国中期选举,body,window_dedup,C,before,1744,1744,276,1744
+2018-11-06,2018 美国中期选举,body,window_dedup,C,after,1633,1633,255,1633
+2018-11-06,2018 美国中期选举,body,window_dedup,L,before,181,181,72,181
+2018-11-06,2018 美国中期选举,body,window_dedup,L,after,153,153,67,153
+2018-11-06,2018 美国中期选举,body,share_count,C,before,1744,1744,276,1744
+2018-11-06,2018 美国中期选举,body,share_count,C,after,1633,1633,255,1633
+2018-11-06,2018 美国中期选举,body,share_count,L,before,181,181,72,181
+2018-11-06,2018 美国中期选举,body,share_count,L,after,153,153,67,153
+2018-11-06,2018 美国中期选举,source,common_only,C,before,718,718,60,718
+2018-11-06,2018 美国中期选举,source,common_only,C,after,714,714,61,714
+2018-11-06,2018 美国中期选举,source,common_only,L,before,114,114,40,114
+2018-11-06,2018 美国中期选举,source,common_only,L,after,106,106,42,106
+2018-11-06,2018 美国中期选举,source,source_balanced,C,before,278,278,17,85.8728575
+2018-11-06,2018 美国中期选举,source,source_balanced,C,after,346,346,17,63.9220445
+2018-11-06,2018 美国中期选举,source,source_balanced,L,before,59,59,17,34.1213104
+2018-11-06,2018 美国中期选举,source,source_balanced,L,after,60,60,17,32.7287435
+2018-11-06,2018 美国中期选举,source,leave_top_source,C,before,1653,1653,275,1653
+2018-11-06,2018 美国中期选举,source,leave_top_source,C,after,1561,1561,254,1561
+2018-11-06,2018 美国中期选举,source,leave_top_source,L,before,168,168,71,168
+2018-11-06,2018 美国中期选举,source,leave_top_source,L,after,148,148,66,148
+2020-05-25,George Floyd 死亡,base,natural,C,before,2800,2800,412,2800
+2020-05-25,George Floyd 死亡,base,natural,C,after,3671,3671,580,3671
+2020-05-25,George Floyd 死亡,base,natural,L,before,127,127,61,127
+2020-05-25,George Floyd 死亡,base,natural,L,after,162,162,74,162
+2020-05-25,George Floyd 死亡,body,body_earliest,C,before,2800,2800,412,2800
+2020-05-25,George Floyd 死亡,body,body_earliest,C,after,3671,3671,580,3671
+2020-05-25,George Floyd 死亡,body,body_earliest,L,before,127,127,61,127
+2020-05-25,George Floyd 死亡,body,body_earliest,L,after,162,162,74,162
+2020-05-25,George Floyd 死亡,body,window_dedup,C,before,2800,2800,412,2800
+2020-05-25,George Floyd 死亡,body,window_dedup,C,after,3671,3671,580,3671
+2020-05-25,George Floyd 死亡,body,window_dedup,L,before,127,127,61,127
+2020-05-25,George Floyd 死亡,body,window_dedup,L,after,162,162,74,162
+2020-05-25,George Floyd 死亡,body,share_count,C,before,2800,2800,412,2800
+2020-05-25,George Floyd 死亡,body,share_count,C,after,3671,3671,580,3671
+2020-05-25,George Floyd 死亡,body,share_count,L,before,127,127,61,127
+2020-05-25,George Floyd 死亡,body,share_count,L,after,162,162,74,162
+2020-05-25,George Floyd 死亡,source,common_only,C,before,1171,1171,68,1171
+2020-05-25,George Floyd 死亡,source,common_only,C,after,1554,1554,80,1554
+2020-05-25,George Floyd 死亡,source,common_only,L,before,105,105,44,105
+2020-05-25,George Floyd 死亡,source,common_only,L,after,115,115,43,115
+2020-05-25,George Floyd 死亡,source,source_balanced,C,before,363,363,27,80.1887321
+2020-05-25,George Floyd 死亡,source,source_balanced,C,after,536,536,27,136.58516
+2020-05-25,George Floyd 死亡,source,source_balanced,L,before,79,79,27,47.6679641
+2020-05-25,George Floyd 死亡,source,source_balanced,L,after,84,84,27,50.3199299
+2020-05-25,George Floyd 死亡,source,leave_top_source,C,before,2529,2529,411,2529
+2020-05-25,George Floyd 死亡,source,leave_top_source,C,after,3342,3342,579,3342
+2020-05-25,George Floyd 死亡,source,leave_top_source,L,before,121,121,60,121
+2020-05-25,George Floyd 死亡,source,leave_top_source,L,after,157,157,73,157
+2020-11-03,2020 美国总统选举日,base,natural,C,before,4789,4789,585,4789
+2020-11-03,2020 美国总统选举日,base,natural,C,after,5376,5376,673,5376
+2020-11-03,2020 美国总统选举日,base,natural,L,before,148,148,72,148
+2020-11-03,2020 美国总统选举日,base,natural,L,after,120,120,62,120
+2020-11-03,2020 美国总统选举日,body,body_earliest,C,before,4789,4789,585,4789
+2020-11-03,2020 美国总统选举日,body,body_earliest,C,after,5376,5376,673,5376
+2020-11-03,2020 美国总统选举日,body,body_earliest,L,before,148,148,72,148
+2020-11-03,2020 美国总统选举日,body,body_earliest,L,after,120,120,62,120
+2020-11-03,2020 美国总统选举日,body,window_dedup,C,before,4789,4789,585,4789
+2020-11-03,2020 美国总统选举日,body,window_dedup,C,after,5376,5376,673,5376
+2020-11-03,2020 美国总统选举日,body,window_dedup,L,before,148,148,72,148
+2020-11-03,2020 美国总统选举日,body,window_dedup,L,after,120,120,62,120
+2020-11-03,2020 美国总统选举日,body,share_count,C,before,4789,4789,585,4789
+2020-11-03,2020 美国总统选举日,body,share_count,C,after,5376,5376,673,5376
+2020-11-03,2020 美国总统选举日,body,share_count,L,before,148,148,72,148
+2020-11-03,2020 美国总统选举日,body,share_count,L,after,120,120,62,120
+2020-11-03,2020 美国总统选举日,source,common_only,C,before,2017,2017,77,2017
+2020-11-03,2020 美国总统选举日,source,common_only,C,after,2196,2196,81,2196
+2020-11-03,2020 美国总统选举日,source,common_only,L,before,101,101,38,101
+2020-11-03,2020 美国总统选举日,source,common_only,L,after,75,75,31,75
+2020-11-03,2020 美国总统选举日,source,source_balanced,C,before,665,665,19,261.07132
+2020-11-03,2020 美国总统选举日,source,source_balanced,C,after,759,759,19,179.34794
+2020-11-03,2020 美国总统选举日,source,source_balanced,L,before,55,55,19,32.248139
+2020-11-03,2020 美国总统选举日,source,source_balanced,L,after,54,54,19,34.656
+2020-11-03,2020 美国总统选举日,source,leave_top_source,C,before,4358,4358,584,4358
+2020-11-03,2020 美国总统选举日,source,leave_top_source,C,after,4899,4899,672,4899
+2020-11-03,2020 美国总统选举日,source,leave_top_source,L,before,145,145,71,145
+2020-11-03,2020 美国总统选举日,source,leave_top_source,L,after,110,110,61,110
+2021-01-06,2021-01-06 美国国会大厦骚乱,base,natural,C,before,4516,4516,612,4516
+2021-01-06,2021-01-06 美国国会大厦骚乱,base,natural,C,after,5453,5453,681,5453
+2021-01-06,2021-01-06 美国国会大厦骚乱,base,natural,L,before,135,135,63,135
+2021-01-06,2021-01-06 美国国会大厦骚乱,base,natural,L,after,332,332,106,332
+2021-01-06,2021-01-06 美国国会大厦骚乱,body,body_earliest,C,before,4515,4515,612,4515
+2021-01-06,2021-01-06 美国国会大厦骚乱,body,body_earliest,C,after,5452,5452,681,5452
+2021-01-06,2021-01-06 美国国会大厦骚乱,body,body_earliest,L,before,135,135,63,135
+2021-01-06,2021-01-06 美国国会大厦骚乱,body,body_earliest,L,after,332,332,106,332
+2021-01-06,2021-01-06 美国国会大厦骚乱,body,window_dedup,C,before,4516,4516,612,4516
+2021-01-06,2021-01-06 美国国会大厦骚乱,body,window_dedup,C,after,5453,5453,681,5453
+2021-01-06,2021-01-06 美国国会大厦骚乱,body,window_dedup,L,before,135,135,63,135
+2021-01-06,2021-01-06 美国国会大厦骚乱,body,window_dedup,L,after,332,332,106,332
+2021-01-06,2021-01-06 美国国会大厦骚乱,body,share_count,C,before,4515,4515,612,4515
+2021-01-06,2021-01-06 美国国会大厦骚乱,body,share_count,C,after,5452,5452,681,5452
+2021-01-06,2021-01-06 美国国会大厦骚乱,body,share_count,L,before,135,135,63,135
+2021-01-06,2021-01-06 美国国会大厦骚乱,body,share_count,L,after,332,332,106,332
+2021-01-06,2021-01-06 美国国会大厦骚乱,source,common_only,C,before,1755,1755,76,1755
+2021-01-06,2021-01-06 美国国会大厦骚乱,source,common_only,C,after,2140,2140,78,2140
+2021-01-06,2021-01-06 美国国会大厦骚乱,source,common_only,L,before,97,97,36,97
+2021-01-06,2021-01-06 美国国会大厦骚乱,source,common_only,L,after,265,265,53,265
+2021-01-06,2021-01-06 美国国会大厦骚乱,source,source_balanced,C,before,670,670,26,209.971341
+2021-01-06,2021-01-06 美国国会大厦骚乱,source,source_balanced,C,after,841,841,26,218.440544
+2021-01-06,2021-01-06 美国国会大厦骚乱,source,source_balanced,L,before,80,80,26,48.5678
+2021-01-06,2021-01-06 美国国会大厦骚乱,source,source_balanced,L,after,204,204,26,66.1541215
+2021-01-06,2021-01-06 美国国会大厦骚乱,source,leave_top_source,C,before,4211,4211,611,4211
+2021-01-06,2021-01-06 美国国会大厦骚乱,source,leave_top_source,C,after,5038,5038,680,5038
+2021-01-06,2021-01-06 美国国会大厦骚乱,source,leave_top_source,L,before,124,124,62,124
+2021-01-06,2021-01-06 美国国会大厦骚乱,source,leave_top_source,L,after,324,324,105,324
+2020-03-13,美国新冠国家紧急状态,base,natural,C,before,1977,1977,320,1977
+2020-03-13,美国新冠国家紧急状态,base,natural,C,after,2375,2375,371,2375
+2020-03-13,美国新冠国家紧急状态,base,natural,L,before,83,83,48,83
+2020-03-13,美国新冠国家紧急状态,base,natural,L,after,149,149,71,149
+2020-03-13,美国新冠国家紧急状态,body,body_earliest,C,before,1976,1976,319,1976
+2020-03-13,美国新冠国家紧急状态,body,body_earliest,C,after,2375,2375,371,2375
+2020-03-13,美国新冠国家紧急状态,body,body_earliest,L,before,83,83,48,83
+2020-03-13,美国新冠国家紧急状态,body,body_earliest,L,after,149,149,71,149
+2020-03-13,美国新冠国家紧急状态,body,window_dedup,C,before,1977,1977,320,1977
+2020-03-13,美国新冠国家紧急状态,body,window_dedup,C,after,2375,2375,371,2375
+2020-03-13,美国新冠国家紧急状态,body,window_dedup,L,before,83,83,48,83
+2020-03-13,美国新冠国家紧急状态,body,window_dedup,L,after,149,149,71,149
+2020-03-13,美国新冠国家紧急状态,body,share_count,C,before,1976,1976,319,1976
+2020-03-13,美国新冠国家紧急状态,body,share_count,C,after,2375,2375,371,2375
+2020-03-13,美国新冠国家紧急状态,body,share_count,L,before,83,83,48,83
+2020-03-13,美国新冠国家紧急状态,body,share_count,L,after,149,149,71,149
+2020-03-13,美国新冠国家紧急状态,source,common_only,C,before,785,785,61,785
+2020-03-13,美国新冠国家紧急状态,source,common_only,C,after,994,994,63,994
+2020-03-13,美国新冠国家紧急状态,source,common_only,L,before,47,47,26,47
+2020-03-13,美国新冠国家紧急状态,source,common_only,L,after,117,117,44,117
+2020-03-13,美国新冠国家紧急状态,source,source_balanced,C,before,232,232,16,53.771419
+2020-03-13,美国新冠国家紧急状态,source,source_balanced,C,after,314,314,16,53.3844502
+2020-03-13,美国新冠国家紧急状态,source,source_balanced,L,before,33,33,16,22.5882353
+2020-03-13,美国新冠国家紧急状态,source,source_balanced,L,after,61,61,16,33.2656113
+2020-03-13,美国新冠国家紧急状态,source,leave_top_source,C,before,1801,1801,319,1801
+2020-03-13,美国新冠国家紧急状态,source,leave_top_source,C,after,2141,2141,370,2141
+2020-03-13,美国新冠国家紧急状态,source,leave_top_source,L,before,77,77,47,77
+2020-03-13,美国新冠国家紧急状态,source,leave_top_source,L,after,145,145,70,145

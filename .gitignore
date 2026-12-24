@@ -38,6 +38,9 @@ coverage/
 /data/exports/**
 !/data/exports/**/
 !/data/exports/**/README.md
+# Small aggregate V3 handoff; no original text, record IDs or full count tables.
+!/data/exports/v3/*.json
+!/data/exports/v3/*.csv
 
 # Course attachments and final binaries are available locally / from sources
 /materials/course/*.docx
@@ -55,3 +58,9 @@ coverage/
 Thumbs.db
 .idea/
 .vscode/
+
+# Restored by scripts/download_a3.py
+/reports/A3/E3_稳定性/E3_自助法_全部合格词.csv
+/reports/A3/E5_正式分析与交付/E5_分主题_全部合格词_bootstrap.csv
+/reports/A3/E5_正式分析与交付/E5_总体_全部合格词.csv
+/reports/A3/E5_正式分析与交付/E5_源平衡_全部合格词.csv
