@@ -304,3 +304,146 @@ body:has(.atlas) {
 .atlas main section > header {
   flex-wrap: wrap;
 }
+.atlas .slots,
+.atlas .slots > div {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+.atlas .slots {
+  padding-top: 8px;
+  flex-wrap: wrap;
+}
+.atlas .slots > div {
+  flex: 1 1 225px;
+  min-width: 0;
+  background: white;
+  border-radius: 10px;
+  padding: 3px 7px;
+  border-left: 4px solid #097868;
+}
+.atlas .slots > div:nth-child(2) {
+  border-color: #8055b3;
+}
+.atlas .slots span {
+  flex: 1;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.atlas .openCompare {
+  background: #096c5c;
+  color: white;
+  padding: 10px 20px;
+}
+.atlas .compare dialog {
+  width: min(920px, 90vw);
+  max-height: 87vh;
+  overflow: auto;
+  padding: 20px;
+  border: 0;
+  border-radius: 16px;
+  color: #173447;
+}
+.atlas dialog::backdrop {
+  background: #0e223778;
+}
+.atlas .compare dialog > header:first-child {
+  font-size: 20px;
+}
+.atlas .pair {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin: 10px 0;
+}
+.atlas .pair > div {
+  padding: 12px;
+  border-radius: 10px;
+  background: #edf9f6;
+  overflow-wrap: anywhere;
+}
+.atlas .pair > div + div {
+  background: #f5f1fc;
+}
+.atlas .pair p {
+  max-height: 136px;
+  overflow: auto;
+  margin: 6px 0;
+}
+.atlas .compareRow {
+  box-sizing: border-box;
+  width: 100%;
+  display: grid;
+  grid-template-columns: 1fr 1.25fr 1.25fr 1fr;
+  gap: 8px;
+  align-items: center;
+  text-align: left;
+  padding: 6px;
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.atlas .compareRow span {
+  padding: 3px;
+}
+.atlas .ranks {
+  max-height: 28vh;
+  overflow: auto;
+  margin-bottom: 12px;
+}
+.atlas .ranks button {
+  background: white;
+  border-bottom: 1px solid #e6edf1;
+  color: #173447;
+}
+.atlas .ranks button:hover,
+.atlas .ranks button[aria-pressed="true"] {
+  background: #e5eff6;
+  box-shadow: inset 3px 0 #087369;
+}
+@media (max-width: 650px) {
+  .atlas .pair {
+    grid-template-columns: 1fr;
+  }
+  .atlas .compareRow {
+    font-size: 11px;
+    gap: 2px;
+  }
+}
+.atlas .note6 {
+  background: #fff6e3;
+  color: #784d14;
+  margin: 8px 0;
+  padding: 7px 12px;
+  border-radius: 7px;
+  font-size: 13px;
+}
+.atlas .diff6 {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  font-variant-numeric: tabular-nums;
+}
+.atlas .diff6 i {
+  position: relative;
+  width: 54%;
+  height: 10px;
+  background: linear-gradient(90deg, #edf1f5 49%, #768494 49% 51%, #edf1f5 51%);
+}
+.atlas .diff6 em {
+  position: absolute;
+  height: 100%;
+}
+.atlas .context6 {
+  padding: 10px 0;
+  border-top: 1px solid #dfe6ee;
+  font-size: 13px;
+}
+.atlas .context6 > .pair > div {
+  line-height: 1.85;
+}
+@media (max-width: 650px) {
+  .atlas .diff6 i {
+    display: none;
+  }
+}
