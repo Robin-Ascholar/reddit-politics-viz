@@ -1038,3 +1038,15 @@ test("V6：导出保留证据标识，外链限制为 HTTP 和 HTTPS",()=>{
   assert.equal(a6.webUrl("javascript:void(0)"),undefined);
   assert.ok(a6.webUrl("https://example.org"));
 });
+
+test("V6：中文主题名与 A6 元数据一致，卡片合并重复标签",async()=>{
+  const file=JSON.parse(await readFile("public/data/a6_evidence.json","utf8"));
+  assert.deepEqual(a6.topicNames,file.meta.topic_labels);
+  assert.deepEqual(a6.topicTags({topic_id:"T01",topics:"T01 T03"}),["T01","T03"]);
+  assert.deepEqual(a6.topicTags({pair_a:"T03",pair_b:"T04",topics:"T04 T03"}),["T03","T04"]);
+});
+test("V6：词项高亮保留大小写和连字符，不高亮词内子串",()=>{
+  assert.deepEqual(a6.highlightedParts("two-thirds THIRDS thirdsX","thirds"),["two-","thirds"," ","THIRDS"," thirdsX"]);
+  assert.deepEqual(a6.highlightedParts("a.b abb","a.b"),["","a.b"," abb"]);
+  assert.deepEqual(a6.highlightedParts("plain"),["plain"]);
+});

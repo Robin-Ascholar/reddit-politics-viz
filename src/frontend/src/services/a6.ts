@@ -119,7 +119,7 @@ export async function decode(bytes: ArrayBuffer) {
 export async function searchA6(
   q: Query,
   signal: AbortSignal,
-  progress: (s: string) => void,
+  progress: (s: string, completed: number) => void,
 ) {
   if (q.start && q.end && q.start >= q.end) throw Error("结束日须晚于起始日");
   const read = async (path: string) => {
@@ -154,6 +154,7 @@ export async function searchA6(
     signal.throwIfAborted();
     progress(
       "读取分享索引 " + (i + 1) + " / " + selected.length + " · " + s.shard_key,
+      Math.floor((i * 100) / selected.length),
     );
     if (!/^a6_index\/\d{4}Q[1-4]_[CL]\.json\.gz$/.test(s.path))
       throw Error("分片路径异常");
@@ -222,3 +223,40 @@ export const headers =
   "share_id body_hash date_utc g source url topics sentiment evidence_id evidence_type topic_id pair_a pair_b term event_id phase excerpt selection_rule caveat".split(
     " ",
   );
+
+export const topicNames: Record<string, string> = {
+  T01: "经济与环境政策",
+  T02: "社会与教育",
+  T03: "国会与政治资金",
+  T04: "外交与移民",
+  T05: "公共安全",
+  T06: "选举与民调",
+  T07: "特朗普与拜登",
+  T08: "医疗与公共卫生",
+  T09: "社会价值观",
+  T10: "俄罗斯干预选举调查",
+  T11: "司法与法律",
+  T12: "克林顿与桑德斯",
+  T13: "罗姆尼",
+};
+
+export function topicTags(row: Entry) {
+  return [
+    ...new Set(
+      [
+        row.topic_id,
+        row.pair_a,
+        row.pair_b,
+        ...(row.topics || "").split(/\s+/),
+      ].filter((id): id is string => !!id),
+    ),
+  ];
+}
+
+export function highlightedParts(text: string, term?: string) {
+  if (!term?.trim()) return [text];
+  const escaped = term.trim().replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  return text.split(
+    new RegExp("(?<![a-z0-9_])(" + escaped + ")(?![a-z0-9_])", "gi"),
+  );
+}

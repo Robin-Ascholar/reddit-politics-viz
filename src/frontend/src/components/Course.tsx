@@ -1,3 +1,4 @@
+import CourseNav from "./CourseNav";
 import { EvidenceContext, EvidenceButton, EvidencePanel, EvidenceCard } from "./EvidencePanel";
 import type { Query } from "../services/a6";
 import { useEffect, useState } from "react";
@@ -393,7 +394,7 @@ function CourseDashboard({
           </Tag>
 
           <Tag color="blue">
-            V1 · A4 正式数据
+            V1–V6 · 正式分析
           </Tag>
 
           <Text type="secondary">
@@ -421,8 +422,8 @@ function CourseDashboard({
 
       <Text type="secondary">
         基于 Reddit Ideology Database v1，
-        分析不同政治倾向社区的历史记录规模、
-        重大政治事件前后变化及词汇差异。
+        比较两类社区分享新闻的数量、主题和用词，
+        追踪事件前后的变化。V5 单独展示补充语料中的共同活跃关系。
       </Text>
 
 
@@ -487,6 +488,8 @@ function CourseDashboard({
       {/* V1 真实月度趋势 */}
       {/* ================================== */}
 
+      <CourseNav />
+      <section className="course-section" id="course-trend">
       <Card
         title="历史分享量趋势"
 
@@ -996,8 +999,12 @@ function CourseDashboard({
 
       {/* V2 真实主题演化 */}
 
+      </section>
+      <section className="course-section" id="course-topic">
       <TopicTrend months={months} />
 
+      </section>
+      <section className="course-section" id="course-events">
       {events ? (
         <EventOverview data={events} eventId={eventId} onSelect={selectEvent} exportCSV={exportCSV} />
       ) : (
@@ -1010,6 +1017,8 @@ function CourseDashboard({
       {/* V3 正式差异词分析 */}
       {/* ================================== */}
 
+      </section>
+      <section className="course-section" id="course-terms">
       <Card
         title="政治社区差异词分析"
         extra={
@@ -1077,6 +1086,8 @@ function CourseDashboard({
       {/* V4 情感分析 */}
       {/* ================================== */}
 
+      </section>
+      <section className="course-section" id="course-tone">
       <Card
         title="新闻文本情感分布"
         extra={
@@ -1149,6 +1160,8 @@ function CourseDashboard({
       {/* V5 社区共同活跃网络 */}
       {/* ================================== */}
 
+      </section>
+      <section className="course-section" id="course-network">
       <Card
         title="跨社区共同活跃关系"
         extra={
@@ -1213,10 +1226,14 @@ function CourseDashboard({
 
 
       {/* ================================== */}
+      </section>
+      <section className="course-section" id="course-evidence">
       <EvidenceCard />
       {/* 真实差异词分析 */}
       {/* ================================== */}
 
+      </section>
+      <section className="course-section" id="course-extra">
       <Card
         title="补充分析：时间匹配样本词汇差异"
 
@@ -1439,6 +1456,8 @@ function CourseDashboard({
       {/* 数据来源说明 */}
       {/* ================================== */}
 
+      </section>
+      <section className="course-section" id="course-notes">
       <Card
         title="数据来源与分析说明"
 
@@ -1452,37 +1471,17 @@ function CourseDashboard({
             color: "#64748b",
           }}
         >
-          <div>
-            数据来源：{data.source}
-          </div>
-
-          <div>
-            活动量数据：A4 正式分析 · A6-export-1.0
-          </div>
-
-          <div>
-            V1 默认排除测试集，按 UTC 分享时间统计。
-          </div>
-
-          <div>
-            统计时间：UTC
-          </div>
-
-          <div>
-            群体标签描述社区所属类别，
-            不代表对每个用户政治倾向的判断。
-          </div>
-
-          <div>
-            V1 使用 A4 非测试集活动量；
-            V2 使用 A4 非测试集季度主题份额；
-            事件分析使用 A4 非测试集固定窗口，补充词汇分析沿用原预处理数据。
-            V3、V4、V5 分别采用各自正式分析口径。
-          </div>
+          <div><strong>课程新闻</strong>　{data.source}。社区类别描述分享来源，不能据此判断个人立场。</div>
+          <div><strong>V1、V2 与事件</strong>　A4 排除测试集，使用 UTC 分享时间。月份筛选联动趋势与完整季度，事件采用独立固定窗口。</div>
+          <div><strong>V3 与 V4</strong>　A3 对比正文用词，A2 统计新闻文本情感。两者均使用各自的总体样本。</div>
+          <div><strong>V5</strong>　A5 补充数据只展示无向共同活跃关系，单独统计。</div>
+          <div><strong>V6</strong>　A6 支持回查非测试集分享及预选摘录。正文可能被多次分享，摘录数量不能用于估计总体比例。</div>
+          <div><strong>补充分析</strong>　时间匹配样本沿用原预处理数据，独立于 A3 词项榜。</div>
         </div>
       </Card>
 
 
+      </section>
       {/* 页脚 */}
 
       <div
