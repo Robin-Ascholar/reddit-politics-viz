@@ -1,5 +1,7 @@
 # 已上传的数据包
 
+面向 A7 降维聚类的原始输入（A6 分享实体索引必给文件及 4 个 A3 缓存文件）见 [a7-inputs-2026-12-25](a7-inputs-2026-12-25/README.md)。5 个文件原样打包，ZIP 为 642,617,826 字节，SHA-256 为 `040bfa855d5fbb25a0b9a1d5de40a2501408eccc40e333b91270ce2b4c110415`，并附压缩包校验及包内逐文件校验。
+
 预处理模型输入另见 [preprocess-2026-12-20-v1.2](https://github.com/Robin-Ascholar/reddit-politics-viz/releases/tag/preprocess-2026-12-20-v1.2)。三个来源各有独立的 `*-analysis-handoff-v1.2.zip`，包含完整模型分块、来源记录属性和已知关系表；不必先在本机重跑全部预处理。包大小、SHA-256 和直接下载地址见[交接清单](preprocess-2026-12-20-v1.2/manifest.json)，校验文件见 [SHA256SUMS](preprocess-2026-12-20-v1.2/SHA256SUMS)。解压及模型读取步骤见[分析交接](../../docs/analysis-handoff.md)。这些处理包与下述原始快照是不同层次，不能合并计数。
 
 [打开数据 Release：data-2026-12-15](https://github.com/Robin-Ascholar/reddit-politics-viz/releases/tag/data-2026-12-15)。这些是真实数据附件，独立于源码。GitHub「Code → Download ZIP」以及普通 git clone 不包含它们。
