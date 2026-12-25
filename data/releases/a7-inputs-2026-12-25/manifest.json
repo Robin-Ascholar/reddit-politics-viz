@@ -1,0 +1,79 @@
+{
+  "schema_version": 1,
+  "tag": "a7-inputs-2026-12-25",
+  "status": "delivery_verified",
+  "generated_date": "2026-12-25",
+  "code_base_commit": "156317cfe619513ebf7dc9a37ea07fc1aa5b224b",
+  "release_url": "https://github.com/Robin-Ascholar/reddit-politics-viz/releases/tag/a7-inputs-2026-12-25",
+  "assets": [
+    {
+      "asset_name": "A7_input_bundle.zip",
+      "kind": "bundle",
+      "bytes": 642617826,
+      "sha256": "040bfa855d5fbb25a0b9a1d5de40a2501408eccc40e333b91270ce2b4c110415",
+      "download_url": "https://github.com/Robin-Ascholar/reddit-politics-viz/releases/download/a7-inputs-2026-12-25/A7_input_bundle.zip"
+    },
+    {
+      "asset_name": "A7_input_bundle.zip.sha256",
+      "kind": "archive_checksum",
+      "bytes": 86,
+      "sha256": "0f4c3fc52eac20f7ef961f6cdb38b79ed582c7f63eee69008aed1e7b850490a7",
+      "download_url": "https://github.com/Robin-Ascholar/reddit-politics-viz/releases/download/a7-inputs-2026-12-25/A7_input_bundle.zip.sha256"
+    },
+    {
+      "asset_name": "A7_input_bundle_SHA256SUMS.txt",
+      "kind": "member_checksums",
+      "bytes": 416,
+      "sha256": "7d9ca38a02a246d6daca8bffbd7bbfea3ddd701af70e627754c2364061b8fc33",
+      "download_url": "https://github.com/Robin-Ascholar/reddit-politics-viz/releases/download/a7-inputs-2026-12-25/A7_input_bundle_SHA256SUMS.txt"
+    }
+  ],
+  "files": [
+    {
+      "name": "A6_分享实体索引.csv.gz",
+      "required": true,
+      "bytes": 42270983,
+      "sha256": "40d991d3d3a4b695135b9711db384a1a5af29dd4ea52c1b33f9e396a68c8fbee",
+      "role": "A6 E1 share-level entity index with T01-T13, body_hash and body_id"
+    },
+    {
+      "name": "texts.joblib",
+      "required": false,
+      "bytes": 1181409281,
+      "sha256": "67e710315e0fcaef82c6c27c55f4341c441ecaca8ca668f281792a1111252915",
+      "role": "A3 cache: 219851 body texts aligned to sorted hashes and T1 row order"
+    },
+    {
+      "name": "hashes.joblib",
+      "required": false,
+      "bytes": 14732487,
+      "sha256": "878a9f98b35c628ca9ce16d9ff98d76e8a1f017b94fbf6909021c9db6cb5ea4f",
+      "role": "A3 cache: 219851 unique sorted body SHA-256 fingerprints"
+    },
+    {
+      "name": "t1_counts.npz",
+      "required": false,
+      "bytes": 492068217,
+      "sha256": "d6e99dc5f2dc2b1f7887fc1f8db2f68178bdb2e47b1704e4101a257aa9b17cf3",
+      "role": "A3 cache: T1 document-term count matrix in CSR format"
+    },
+    {
+      "name": "t1_vocab.joblib",
+      "required": false,
+      "bytes": 809839,
+      "sha256": "cb9ddf0a0523e6bd04235a5d523587744bf63e7ae6342470194deac5e7f4df40",
+      "role": "A3 cache: 75220 T1 vocabulary terms aligned to matrix columns"
+    }
+  ],
+  "alignment": {
+    "a6_rows": 220832,
+    "a6_columns": 49,
+    "a6_unique_body_hash": 219851,
+    "body_count": 219851,
+    "t1_shape": [219851, 75220],
+    "t1_nnz": 61398444,
+    "body_id_matches_sorted_hash_position": true,
+    "a6_csv_gz_matches_published_a6_sha256": true
+  },
+  "notes": "All five data files were copied byte-for-byte from their local A6 and A3 directories and were not recomputed. The checksum sidecars and ZIP were generated on 2026-12-25. The ZIP contains a top-level A7_input_bundle/ directory with the five data files, SHA256SUMS.txt and a Chinese delivery README."
+}
