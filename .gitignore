@@ -64,3 +64,9 @@ Thumbs.db
 /reports/A3/E5_正式分析与交付/E5_分主题_全部合格词_bootstrap.csv
 /reports/A3/E5_正式分析与交付/E5_总体_全部合格词.csv
 /reports/A3/E5_正式分析与交付/E5_源平衡_全部合格词.csv
+
+# A7 news exploration: generated outputs and local full index (keep placeholders)
+/src/analysis/news_exploration/output/**
+!/src/analysis/news_exploration/output/
+!/src/analysis/news_exploration/output/.gitkeep
+/src/analysis/news_exploration/input/
