@@ -410,6 +410,7 @@ function CourseDashboard({
         </Button>
       </div>
 
+      <a href="?view=explorer" style={{float:"right",marginTop:20,color:"#096c5c"}}>探索新闻摘录 ↗</a>
       <h1
         style={{
           margin: "16px 0 8px",

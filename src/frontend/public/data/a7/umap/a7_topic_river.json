@@ -1,0 +1,3452 @@
+{
+  "schema": "a7-topic-river",
+  "version": "A7-v1.0",
+  "quarters": [
+    "2009Q1",
+    "2009Q2",
+    "2009Q3",
+    "2009Q4",
+    "2010Q1",
+    "2010Q2",
+    "2010Q3",
+    "2010Q4",
+    "2011Q1",
+    "2011Q2",
+    "2011Q3",
+    "2011Q4",
+    "2012Q1",
+    "2012Q2",
+    "2012Q3",
+    "2012Q4",
+    "2013Q1",
+    "2013Q2",
+    "2013Q3",
+    "2013Q4",
+    "2014Q1",
+    "2014Q2",
+    "2014Q3",
+    "2014Q4",
+    "2015Q1",
+    "2015Q2",
+    "2015Q3",
+    "2015Q4",
+    "2016Q1",
+    "2016Q2",
+    "2016Q3",
+    "2016Q4",
+    "2017Q1",
+    "2017Q2",
+    "2017Q3",
+    "2017Q4",
+    "2018Q1",
+    "2018Q2",
+    "2018Q3",
+    "2018Q4",
+    "2019Q1",
+    "2019Q2",
+    "2019Q3",
+    "2019Q4",
+    "2020Q1",
+    "2020Q2",
+    "2020Q3",
+    "2020Q4",
+    "2021Q1",
+    "2021Q2",
+    "2021Q3"
+  ],
+  "topics": [
+    {
+      "topic": "T01",
+      "label": "经济与环境政策",
+      "series": [
+        {
+          "quarter": "2009Q1",
+          "weight": 0.0452,
+          "share": 0.0608
+        },
+        {
+          "quarter": "2009Q2",
+          "weight": 0.067,
+          "share": 0.036
+        },
+        {
+          "quarter": "2009Q3",
+          "weight": 0.3922,
+          "share": 0.0854
+        },
+        {
+          "quarter": "2009Q4",
+          "weight": 3.125,
+          "share": 0.2617
+        },
+        {
+          "quarter": "2010Q1",
+          "weight": 1.8838,
+          "share": 0.2334
+        },
+        {
+          "quarter": "2010Q2",
+          "weight": 0.607,
+          "share": 0.0761
+        },
+        {
+          "quarter": "2010Q3",
+          "weight": 1.8271,
+          "share": 0.1668
+        },
+        {
+          "quarter": "2010Q4",
+          "weight": 3.5467,
+          "share": 0.1923
+        },
+        {
+          "quarter": "2011Q1",
+          "weight": 8.1886,
+          "share": 0.2685
+        },
+        {
+          "quarter": "2011Q2",
+          "weight": 5.6557,
+          "share": 0.2138
+        },
+        {
+          "quarter": "2011Q3",
+          "weight": 7.2136,
+          "share": 0.2339
+        },
+        {
+          "quarter": "2011Q4",
+          "weight": 9.811,
+          "share": 0.1769
+        },
+        {
+          "quarter": "2012Q1",
+          "weight": 7.208,
+          "share": 0.1074
+        },
+        {
+          "quarter": "2012Q2",
+          "weight": 15.9053,
+          "share": 0.1926
+        },
+        {
+          "quarter": "2012Q3",
+          "weight": 25.8228,
+          "share": 0.1547
+        },
+        {
+          "quarter": "2012Q4",
+          "weight": 32.2591,
+          "share": 0.1812
+        },
+        {
+          "quarter": "2013Q1",
+          "weight": 37.0064,
+          "share": 0.2018
+        },
+        {
+          "quarter": "2013Q2",
+          "weight": 30.1774,
+          "share": 0.1315
+        },
+        {
+          "quarter": "2013Q3",
+          "weight": 27.4738,
+          "share": 0.1174
+        },
+        {
+          "quarter": "2013Q4",
+          "weight": 33.8088,
+          "share": 0.132
+        },
+        {
+          "quarter": "2014Q1",
+          "weight": 17.5171,
+          "share": 0.1572
+        },
+        {
+          "quarter": "2014Q2",
+          "weight": 12.6676,
+          "share": 0.1287
+        },
+        {
+          "quarter": "2014Q3",
+          "weight": 15.1348,
+          "share": 0.1227
+        },
+        {
+          "quarter": "2014Q4",
+          "weight": 13.4343,
+          "share": 0.1065
+        },
+        {
+          "quarter": "2015Q1",
+          "weight": 29.179,
+          "share": 0.1206
+        },
+        {
+          "quarter": "2015Q2",
+          "weight": 25.5491,
+          "share": 0.1189
+        },
+        {
+          "quarter": "2015Q3",
+          "weight": 30.3681,
+          "share": 0.1245
+        },
+        {
+          "quarter": "2015Q4",
+          "weight": 34.8865,
+          "share": 0.1058
+        },
+        {
+          "quarter": "2016Q1",
+          "weight": 33.1682,
+          "share": 0.0726
+        },
+        {
+          "quarter": "2016Q2",
+          "weight": 30.5384,
+          "share": 0.0938
+        },
+        {
+          "quarter": "2016Q3",
+          "weight": 23.9075,
+          "share": 0.0903
+        },
+        {
+          "quarter": "2016Q4",
+          "weight": 26.963,
+          "share": 0.088
+        },
+        {
+          "quarter": "2017Q1",
+          "weight": 29.3234,
+          "share": 0.0858
+        },
+        {
+          "quarter": "2017Q2",
+          "weight": 30.5733,
+          "share": 0.0983
+        },
+        {
+          "quarter": "2017Q3",
+          "weight": 29.1909,
+          "share": 0.0917
+        },
+        {
+          "quarter": "2017Q4",
+          "weight": 26.5307,
+          "share": 0.1046
+        },
+        {
+          "quarter": "2018Q1",
+          "weight": 24.5514,
+          "share": 0.0959
+        },
+        {
+          "quarter": "2018Q2",
+          "weight": 24.7464,
+          "share": 0.0892
+        },
+        {
+          "quarter": "2018Q3",
+          "weight": 29.557,
+          "share": 0.0906
+        },
+        {
+          "quarter": "2018Q4",
+          "weight": 35.4651,
+          "share": 0.0992
+        },
+        {
+          "quarter": "2019Q1",
+          "weight": 33.838,
+          "share": 0.1029
+        },
+        {
+          "quarter": "2019Q2",
+          "weight": 29.7831,
+          "share": 0.1003
+        },
+        {
+          "quarter": "2019Q3",
+          "weight": 37.3167,
+          "share": 0.0928
+        },
+        {
+          "quarter": "2019Q4",
+          "weight": 39.2364,
+          "share": 0.1053
+        },
+        {
+          "quarter": "2020Q1",
+          "weight": 34.427,
+          "share": 0.0759
+        },
+        {
+          "quarter": "2020Q2",
+          "weight": 55.03,
+          "share": 0.0827
+        },
+        {
+          "quarter": "2020Q3",
+          "weight": 60.1153,
+          "share": 0.0702
+        },
+        {
+          "quarter": "2020Q4",
+          "weight": 70.4514,
+          "share": 0.0682
+        },
+        {
+          "quarter": "2021Q1",
+          "weight": 68.969,
+          "share": 0.079
+        },
+        {
+          "quarter": "2021Q2",
+          "weight": 90.7669,
+          "share": 0.0859
+        },
+        {
+          "quarter": "2021Q3",
+          "weight": 41.944,
+          "share": 0.0918
+        }
+      ]
+    },
+    {
+      "topic": "T02",
+      "label": "社会与教育",
+      "series": [
+        {
+          "quarter": "2009Q1",
+          "weight": 0.0519,
+          "share": 0.0699
+        },
+        {
+          "quarter": "2009Q2",
+          "weight": 0.048,
+          "share": 0.0258
+        },
+        {
+          "quarter": "2009Q3",
+          "weight": 0.9915,
+          "share": 0.2158
+        },
+        {
+          "quarter": "2009Q4",
+          "weight": 1.3056,
+          "share": 0.1093
+        },
+        {
+          "quarter": "2010Q1",
+          "weight": 1.5963,
+          "share": 0.1978
+        },
+        {
+          "quarter": "2010Q2",
+          "weight": 1.6287,
+          "share": 0.2042
+        },
+        {
+          "quarter": "2010Q3",
+          "weight": 1.7363,
+          "share": 0.1585
+        },
+        {
+          "quarter": "2010Q4",
+          "weight": 2.4409,
+          "share": 0.1324
+        },
+        {
+          "quarter": "2011Q1",
+          "weight": 5.0235,
+          "share": 0.1647
+        },
+        {
+          "quarter": "2011Q2",
+          "weight": 4.0695,
+          "share": 0.1538
+        },
+        {
+          "quarter": "2011Q3",
+          "weight": 5.4619,
+          "share": 0.1771
+        },
+        {
+          "quarter": "2011Q4",
+          "weight": 10.5404,
+          "share": 0.1901
+        },
+        {
+          "quarter": "2012Q1",
+          "weight": 6.5523,
+          "share": 0.0976
+        },
+        {
+          "quarter": "2012Q2",
+          "weight": 8.8066,
+          "share": 0.1067
+        },
+        {
+          "quarter": "2012Q3",
+          "weight": 16.4798,
+          "share": 0.0988
+        },
+        {
+          "quarter": "2012Q4",
+          "weight": 18.0817,
+          "share": 0.1016
+        },
+        {
+          "quarter": "2013Q1",
+          "weight": 19.6822,
+          "share": 0.1073
+        },
+        {
+          "quarter": "2013Q2",
+          "weight": 22.9212,
+          "share": 0.0999
+        },
+        {
+          "quarter": "2013Q3",
+          "weight": 26.7123,
+          "share": 0.1142
+        },
+        {
+          "quarter": "2013Q4",
+          "weight": 25.1558,
+          "share": 0.0982
+        },
+        {
+          "quarter": "2014Q1",
+          "weight": 12.839,
+          "share": 0.1152
+        },
+        {
+          "quarter": "2014Q2",
+          "weight": 13.7175,
+          "share": 0.1394
+        },
+        {
+          "quarter": "2014Q3",
+          "weight": 14.8706,
+          "share": 0.1205
+        },
+        {
+          "quarter": "2014Q4",
+          "weight": 14.436,
+          "share": 0.1145
+        },
+        {
+          "quarter": "2015Q1",
+          "weight": 33.7755,
+          "share": 0.1396
+        },
+        {
+          "quarter": "2015Q2",
+          "weight": 28.1365,
+          "share": 0.131
+        },
+        {
+          "quarter": "2015Q3",
+          "weight": 28.3722,
+          "share": 0.1163
+        },
+        {
+          "quarter": "2015Q4",
+          "weight": 44.5534,
+          "share": 0.1351
+        },
+        {
+          "quarter": "2016Q1",
+          "weight": 41.6644,
+          "share": 0.0912
+        },
+        {
+          "quarter": "2016Q2",
+          "weight": 35.9446,
+          "share": 0.1105
+        },
+        {
+          "quarter": "2016Q3",
+          "weight": 33.5761,
+          "share": 0.1268
+        },
+        {
+          "quarter": "2016Q4",
+          "weight": 37.3203,
+          "share": 0.1218
+        },
+        {
+          "quarter": "2017Q1",
+          "weight": 47.4046,
+          "share": 0.1387
+        },
+        {
+          "quarter": "2017Q2",
+          "weight": 44.0861,
+          "share": 0.1418
+        },
+        {
+          "quarter": "2017Q3",
+          "weight": 46.9975,
+          "share": 0.1477
+        },
+        {
+          "quarter": "2017Q4",
+          "weight": 30.5675,
+          "share": 0.1205
+        },
+        {
+          "quarter": "2018Q1",
+          "weight": 32.9394,
+          "share": 0.1287
+        },
+        {
+          "quarter": "2018Q2",
+          "weight": 39.0209,
+          "share": 0.1406
+        },
+        {
+          "quarter": "2018Q3",
+          "weight": 43.0361,
+          "share": 0.1319
+        },
+        {
+          "quarter": "2018Q4",
+          "weight": 39.7215,
+          "share": 0.1111
+        },
+        {
+          "quarter": "2019Q1",
+          "weight": 40.5777,
+          "share": 0.1234
+        },
+        {
+          "quarter": "2019Q2",
+          "weight": 38.6375,
+          "share": 0.1302
+        },
+        {
+          "quarter": "2019Q3",
+          "weight": 47.1271,
+          "share": 0.1172
+        },
+        {
+          "quarter": "2019Q4",
+          "weight": 40.5988,
+          "share": 0.1089
+        },
+        {
+          "quarter": "2020Q1",
+          "weight": 41.3235,
+          "share": 0.0911
+        },
+        {
+          "quarter": "2020Q2",
+          "weight": 69.9329,
+          "share": 0.1051
+        },
+        {
+          "quarter": "2020Q3",
+          "weight": 108.4379,
+          "share": 0.1267
+        },
+        {
+          "quarter": "2020Q4",
+          "weight": 84.748,
+          "share": 0.082
+        },
+        {
+          "quarter": "2021Q1",
+          "weight": 96.7974,
+          "share": 0.1109
+        },
+        {
+          "quarter": "2021Q2",
+          "weight": 139.3019,
+          "share": 0.1319
+        },
+        {
+          "quarter": "2021Q3",
+          "weight": 60.0498,
+          "share": 0.1315
+        }
+      ]
+    },
+    {
+      "topic": "T03",
+      "label": "国会与政治资金",
+      "series": [
+        {
+          "quarter": "2009Q1",
+          "weight": 0.0338,
+          "share": 0.0455
+        },
+        {
+          "quarter": "2009Q2",
+          "weight": 0.2263,
+          "share": 0.1216
+        },
+        {
+          "quarter": "2009Q3",
+          "weight": 0.4028,
+          "share": 0.0877
+        },
+        {
+          "quarter": "2009Q4",
+          "weight": 2.4928,
+          "share": 0.2088
+        },
+        {
+          "quarter": "2010Q1",
+          "weight": 1.6531,
+          "share": 0.2048
+        },
+        {
+          "quarter": "2010Q2",
+          "weight": 0.8879,
+          "share": 0.1113
+        },
+        {
+          "quarter": "2010Q3",
+          "weight": 1.7793,
+          "share": 0.1624
+        },
+        {
+          "quarter": "2010Q4",
+          "weight": 2.7816,
+          "share": 0.1508
+        },
+        {
+          "quarter": "2011Q1",
+          "weight": 3.7353,
+          "share": 0.1225
+        },
+        {
+          "quarter": "2011Q2",
+          "weight": 2.904,
+          "share": 0.1098
+        },
+        {
+          "quarter": "2011Q3",
+          "weight": 3.4992,
+          "share": 0.1135
+        },
+        {
+          "quarter": "2011Q4",
+          "weight": 4.905,
+          "share": 0.0885
+        },
+        {
+          "quarter": "2012Q1",
+          "weight": 4.8919,
+          "share": 0.0729
+        },
+        {
+          "quarter": "2012Q2",
+          "weight": 8.478,
+          "share": 0.1027
+        },
+        {
+          "quarter": "2012Q3",
+          "weight": 15.5967,
+          "share": 0.0935
+        },
+        {
+          "quarter": "2012Q4",
+          "weight": 15.3783,
+          "share": 0.0864
+        },
+        {
+          "quarter": "2013Q1",
+          "weight": 21.4165,
+          "share": 0.1168
+        },
+        {
+          "quarter": "2013Q2",
+          "weight": 31.5263,
+          "share": 0.1374
+        },
+        {
+          "quarter": "2013Q3",
+          "weight": 30.7682,
+          "share": 0.1315
+        },
+        {
+          "quarter": "2013Q4",
+          "weight": 37.1557,
+          "share": 0.1451
+        },
+        {
+          "quarter": "2014Q1",
+          "weight": 13.71,
+          "share": 0.123
+        },
+        {
+          "quarter": "2014Q2",
+          "weight": 12.2693,
+          "share": 0.1247
+        },
+        {
+          "quarter": "2014Q3",
+          "weight": 14.9485,
+          "share": 0.1212
+        },
+        {
+          "quarter": "2014Q4",
+          "weight": 14.7625,
+          "share": 0.1171
+        },
+        {
+          "quarter": "2015Q1",
+          "weight": 23.3901,
+          "share": 0.0967
+        },
+        {
+          "quarter": "2015Q2",
+          "weight": 21.9961,
+          "share": 0.1024
+        },
+        {
+          "quarter": "2015Q3",
+          "weight": 17.6809,
+          "share": 0.0725
+        },
+        {
+          "quarter": "2015Q4",
+          "weight": 26.1443,
+          "share": 0.0793
+        },
+        {
+          "quarter": "2016Q1",
+          "weight": 32.364,
+          "share": 0.0709
+        },
+        {
+          "quarter": "2016Q2",
+          "weight": 24.4343,
+          "share": 0.0751
+        },
+        {
+          "quarter": "2016Q3",
+          "weight": 17.4593,
+          "share": 0.0659
+        },
+        {
+          "quarter": "2016Q4",
+          "weight": 23.2792,
+          "share": 0.076
+        },
+        {
+          "quarter": "2017Q1",
+          "weight": 32.8492,
+          "share": 0.0961
+        },
+        {
+          "quarter": "2017Q2",
+          "weight": 27.6669,
+          "share": 0.089
+        },
+        {
+          "quarter": "2017Q3",
+          "weight": 28.6911,
+          "share": 0.0901
+        },
+        {
+          "quarter": "2017Q4",
+          "weight": 26.4047,
+          "share": 0.1041
+        },
+        {
+          "quarter": "2018Q1",
+          "weight": 22.4971,
+          "share": 0.0879
+        },
+        {
+          "quarter": "2018Q2",
+          "weight": 23.0286,
+          "share": 0.083
+        },
+        {
+          "quarter": "2018Q3",
+          "weight": 31.728,
+          "share": 0.0972
+        },
+        {
+          "quarter": "2018Q4",
+          "weight": 40.3506,
+          "share": 0.1129
+        },
+        {
+          "quarter": "2019Q1",
+          "weight": 34.5057,
+          "share": 0.1049
+        },
+        {
+          "quarter": "2019Q2",
+          "weight": 24.7132,
+          "share": 0.0833
+        },
+        {
+          "quarter": "2019Q3",
+          "weight": 34.5437,
+          "share": 0.0859
+        },
+        {
+          "quarter": "2019Q4",
+          "weight": 38.8926,
+          "share": 0.1043
+        },
+        {
+          "quarter": "2020Q1",
+          "weight": 39.6492,
+          "share": 0.0874
+        },
+        {
+          "quarter": "2020Q2",
+          "weight": 38.4796,
+          "share": 0.0578
+        },
+        {
+          "quarter": "2020Q3",
+          "weight": 56.7069,
+          "share": 0.0663
+        },
+        {
+          "quarter": "2020Q4",
+          "weight": 85.1426,
+          "share": 0.0824
+        },
+        {
+          "quarter": "2021Q1",
+          "weight": 100.9993,
+          "share": 0.1157
+        },
+        {
+          "quarter": "2021Q2",
+          "weight": 89.5777,
+          "share": 0.0848
+        },
+        {
+          "quarter": "2021Q3",
+          "weight": 40.2802,
+          "share": 0.0882
+        }
+      ]
+    },
+    {
+      "topic": "T04",
+      "label": "外交与移民",
+      "series": [
+        {
+          "quarter": "2009Q1",
+          "weight": 0.0671,
+          "share": 0.0903
+        },
+        {
+          "quarter": "2009Q2",
+          "weight": 0.1271,
+          "share": 0.0683
+        },
+        {
+          "quarter": "2009Q3",
+          "weight": 0.1067,
+          "share": 0.0232
+        },
+        {
+          "quarter": "2009Q4",
+          "weight": 1.1193,
+          "share": 0.0937
+        },
+        {
+          "quarter": "2010Q1",
+          "weight": 0.8003,
+          "share": 0.0992
+        },
+        {
+          "quarter": "2010Q2",
+          "weight": 0.537,
+          "share": 0.0673
+        },
+        {
+          "quarter": "2010Q3",
+          "weight": 1.3139,
+          "share": 0.1199
+        },
+        {
+          "quarter": "2010Q4",
+          "weight": 1.9829,
+          "share": 0.1075
+        },
+        {
+          "quarter": "2011Q1",
+          "weight": 3.1821,
+          "share": 0.1044
+        },
+        {
+          "quarter": "2011Q2",
+          "weight": 4.0855,
+          "share": 0.1545
+        },
+        {
+          "quarter": "2011Q3",
+          "weight": 3.6308,
+          "share": 0.1177
+        },
+        {
+          "quarter": "2011Q4",
+          "weight": 4.9595,
+          "share": 0.0894
+        },
+        {
+          "quarter": "2012Q1",
+          "weight": 4.6371,
+          "share": 0.0691
+        },
+        {
+          "quarter": "2012Q2",
+          "weight": 5.1127,
+          "share": 0.0619
+        },
+        {
+          "quarter": "2012Q3",
+          "weight": 14.5554,
+          "share": 0.0872
+        },
+        {
+          "quarter": "2012Q4",
+          "weight": 16.5161,
+          "share": 0.0928
+        },
+        {
+          "quarter": "2013Q1",
+          "weight": 17.0576,
+          "share": 0.093
+        },
+        {
+          "quarter": "2013Q2",
+          "weight": 29.7759,
+          "share": 0.1297
+        },
+        {
+          "quarter": "2013Q3",
+          "weight": 29.9559,
+          "share": 0.128
+        },
+        {
+          "quarter": "2013Q4",
+          "weight": 22.3743,
+          "share": 0.0874
+        },
+        {
+          "quarter": "2014Q1",
+          "weight": 12.2,
+          "share": 0.1095
+        },
+        {
+          "quarter": "2014Q2",
+          "weight": 12.9406,
+          "share": 0.1315
+        },
+        {
+          "quarter": "2014Q3",
+          "weight": 17.7604,
+          "share": 0.144
+        },
+        {
+          "quarter": "2014Q4",
+          "weight": 16.0625,
+          "share": 0.1274
+        },
+        {
+          "quarter": "2015Q1",
+          "weight": 29.8078,
+          "share": 0.1232
+        },
+        {
+          "quarter": "2015Q2",
+          "weight": 22.2222,
+          "share": 0.1034
+        },
+        {
+          "quarter": "2015Q3",
+          "weight": 29.1855,
+          "share": 0.1196
+        },
+        {
+          "quarter": "2015Q4",
+          "weight": 45.5601,
+          "share": 0.1381
+        },
+        {
+          "quarter": "2016Q1",
+          "weight": 43.4646,
+          "share": 0.0952
+        },
+        {
+          "quarter": "2016Q2",
+          "weight": 28.9924,
+          "share": 0.0891
+        },
+        {
+          "quarter": "2016Q3",
+          "weight": 26.6802,
+          "share": 0.1008
+        },
+        {
+          "quarter": "2016Q4",
+          "weight": 29.671,
+          "share": 0.0969
+        },
+        {
+          "quarter": "2017Q1",
+          "weight": 41.1476,
+          "share": 0.1204
+        },
+        {
+          "quarter": "2017Q2",
+          "weight": 37.0755,
+          "share": 0.1193
+        },
+        {
+          "quarter": "2017Q3",
+          "weight": 37.6427,
+          "share": 0.1183
+        },
+        {
+          "quarter": "2017Q4",
+          "weight": 25.3477,
+          "share": 0.0999
+        },
+        {
+          "quarter": "2018Q1",
+          "weight": 27.7837,
+          "share": 0.1086
+        },
+        {
+          "quarter": "2018Q2",
+          "weight": 39.434,
+          "share": 0.1421
+        },
+        {
+          "quarter": "2018Q3",
+          "weight": 32.6942,
+          "share": 0.1002
+        },
+        {
+          "quarter": "2018Q4",
+          "weight": 41.8504,
+          "share": 0.1171
+        },
+        {
+          "quarter": "2019Q1",
+          "weight": 37.1755,
+          "share": 0.1131
+        },
+        {
+          "quarter": "2019Q2",
+          "weight": 30.4985,
+          "share": 0.1028
+        },
+        {
+          "quarter": "2019Q3",
+          "weight": 45.6038,
+          "share": 0.1134
+        },
+        {
+          "quarter": "2019Q4",
+          "weight": 36.3022,
+          "share": 0.0974
+        },
+        {
+          "quarter": "2020Q1",
+          "weight": 50.0374,
+          "share": 0.1104
+        },
+        {
+          "quarter": "2020Q2",
+          "weight": 41.8144,
+          "share": 0.0629
+        },
+        {
+          "quarter": "2020Q3",
+          "weight": 59.07,
+          "share": 0.069
+        },
+        {
+          "quarter": "2020Q4",
+          "weight": 57.4289,
+          "share": 0.0556
+        },
+        {
+          "quarter": "2021Q1",
+          "weight": 77.6831,
+          "share": 0.089
+        },
+        {
+          "quarter": "2021Q2",
+          "weight": 107.9958,
+          "share": 0.1023
+        },
+        {
+          "quarter": "2021Q3",
+          "weight": 39.3494,
+          "share": 0.0861
+        }
+      ]
+    },
+    {
+      "topic": "T05",
+      "label": "公共安全",
+      "series": [
+        {
+          "quarter": "2009Q1",
+          "weight": 0.0091,
+          "share": 0.0122
+        },
+        {
+          "quarter": "2009Q2",
+          "weight": 0.4879,
+          "share": 0.2622
+        },
+        {
+          "quarter": "2009Q3",
+          "weight": 0.4124,
+          "share": 0.0898
+        },
+        {
+          "quarter": "2009Q4",
+          "weight": 0.2182,
+          "share": 0.0183
+        },
+        {
+          "quarter": "2010Q1",
+          "weight": 0.1297,
+          "share": 0.0161
+        },
+        {
+          "quarter": "2010Q2",
+          "weight": 0.2305,
+          "share": 0.0289
+        },
+        {
+          "quarter": "2010Q3",
+          "weight": 0.3651,
+          "share": 0.0333
+        },
+        {
+          "quarter": "2010Q4",
+          "weight": 0.7424,
+          "share": 0.0403
+        },
+        {
+          "quarter": "2011Q1",
+          "weight": 2.1749,
+          "share": 0.0713
+        },
+        {
+          "quarter": "2011Q2",
+          "weight": 1.1356,
+          "share": 0.0429
+        },
+        {
+          "quarter": "2011Q3",
+          "weight": 1.9917,
+          "share": 0.0646
+        },
+        {
+          "quarter": "2011Q4",
+          "weight": 4.9757,
+          "share": 0.0897
+        },
+        {
+          "quarter": "2012Q1",
+          "weight": 2.2562,
+          "share": 0.0336
+        },
+        {
+          "quarter": "2012Q2",
+          "weight": 5.3944,
+          "share": 0.0653
+        },
+        {
+          "quarter": "2012Q3",
+          "weight": 10.8789,
+          "share": 0.0652
+        },
+        {
+          "quarter": "2012Q4",
+          "weight": 13.1421,
+          "share": 0.0738
+        },
+        {
+          "quarter": "2013Q1",
+          "weight": 24.7766,
+          "share": 0.1351
+        },
+        {
+          "quarter": "2013Q2",
+          "weight": 22.5685,
+          "share": 0.0983
+        },
+        {
+          "quarter": "2013Q3",
+          "weight": 24.5991,
+          "share": 0.1051
+        },
+        {
+          "quarter": "2013Q4",
+          "weight": 11.4856,
+          "share": 0.0449
+        },
+        {
+          "quarter": "2014Q1",
+          "weight": 6.8766,
+          "share": 0.0617
+        },
+        {
+          "quarter": "2014Q2",
+          "weight": 7.5161,
+          "share": 0.0764
+        },
+        {
+          "quarter": "2014Q3",
+          "weight": 10.6417,
+          "share": 0.0863
+        },
+        {
+          "quarter": "2014Q4",
+          "weight": 15.9566,
+          "share": 0.1265
+        },
+        {
+          "quarter": "2015Q1",
+          "weight": 23.1981,
+          "share": 0.0959
+        },
+        {
+          "quarter": "2015Q2",
+          "weight": 21.289,
+          "share": 0.0991
+        },
+        {
+          "quarter": "2015Q3",
+          "weight": 18.2951,
+          "share": 0.075
+        },
+        {
+          "quarter": "2015Q4",
+          "weight": 36.2669,
+          "share": 0.11
+        },
+        {
+          "quarter": "2016Q1",
+          "weight": 37.7601,
+          "share": 0.0827
+        },
+        {
+          "quarter": "2016Q2",
+          "weight": 28.1671,
+          "share": 0.0866
+        },
+        {
+          "quarter": "2016Q3",
+          "weight": 31.7053,
+          "share": 0.1197
+        },
+        {
+          "quarter": "2016Q4",
+          "weight": 19.5345,
+          "share": 0.0638
+        },
+        {
+          "quarter": "2017Q1",
+          "weight": 20.0759,
+          "share": 0.0587
+        },
+        {
+          "quarter": "2017Q2",
+          "weight": 26.5866,
+          "share": 0.0855
+        },
+        {
+          "quarter": "2017Q3",
+          "weight": 32.8708,
+          "share": 0.1033
+        },
+        {
+          "quarter": "2017Q4",
+          "weight": 24.5426,
+          "share": 0.0968
+        },
+        {
+          "quarter": "2018Q1",
+          "weight": 31.2881,
+          "share": 0.1223
+        },
+        {
+          "quarter": "2018Q2",
+          "weight": 26.5288,
+          "share": 0.0956
+        },
+        {
+          "quarter": "2018Q3",
+          "weight": 28.7863,
+          "share": 0.0882
+        },
+        {
+          "quarter": "2018Q4",
+          "weight": 29.4143,
+          "share": 0.0823
+        },
+        {
+          "quarter": "2019Q1",
+          "weight": 28.3103,
+          "share": 0.0861
+        },
+        {
+          "quarter": "2019Q2",
+          "weight": 21.0415,
+          "share": 0.0709
+        },
+        {
+          "quarter": "2019Q3",
+          "weight": 52.856,
+          "share": 0.1315
+        },
+        {
+          "quarter": "2019Q4",
+          "weight": 30.3797,
+          "share": 0.0815
+        },
+        {
+          "quarter": "2020Q1",
+          "weight": 30.7874,
+          "share": 0.0679
+        },
+        {
+          "quarter": "2020Q2",
+          "weight": 109.0506,
+          "share": 0.1639
+        },
+        {
+          "quarter": "2020Q3",
+          "weight": 164.836,
+          "share": 0.1926
+        },
+        {
+          "quarter": "2020Q4",
+          "weight": 82.8753,
+          "share": 0.0802
+        },
+        {
+          "quarter": "2021Q1",
+          "weight": 106.9179,
+          "share": 0.1225
+        },
+        {
+          "quarter": "2021Q2",
+          "weight": 150.1612,
+          "share": 0.1422
+        },
+        {
+          "quarter": "2021Q3",
+          "weight": 53.3734,
+          "share": 0.1168
+        }
+      ]
+    },
+    {
+      "topic": "T06",
+      "label": "选举与民调",
+      "series": [
+        {
+          "quarter": "2009Q1",
+          "weight": 0.0364,
+          "share": 0.049
+        },
+        {
+          "quarter": "2009Q2",
+          "weight": 0.0,
+          "share": 0.0
+        },
+        {
+          "quarter": "2009Q3",
+          "weight": 0.8944,
+          "share": 0.1947
+        },
+        {
+          "quarter": "2009Q4",
+          "weight": 0.3093,
+          "share": 0.0259
+        },
+        {
+          "quarter": "2010Q1",
+          "weight": 0.6118,
+          "share": 0.0758
+        },
+        {
+          "quarter": "2010Q2",
+          "weight": 1.7786,
+          "share": 0.223
+        },
+        {
+          "quarter": "2010Q3",
+          "weight": 0.7328,
+          "share": 0.0669
+        },
+        {
+          "quarter": "2010Q4",
+          "weight": 1.4455,
+          "share": 0.0784
+        },
+        {
+          "quarter": "2011Q1",
+          "weight": 2.2929,
+          "share": 0.0752
+        },
+        {
+          "quarter": "2011Q2",
+          "weight": 2.5514,
+          "share": 0.0965
+        },
+        {
+          "quarter": "2011Q3",
+          "weight": 1.0145,
+          "share": 0.0329
+        },
+        {
+          "quarter": "2011Q4",
+          "weight": 3.6298,
+          "share": 0.0655
+        },
+        {
+          "quarter": "2012Q1",
+          "weight": 8.1056,
+          "share": 0.1208
+        },
+        {
+          "quarter": "2012Q2",
+          "weight": 7.5641,
+          "share": 0.0916
+        },
+        {
+          "quarter": "2012Q3",
+          "weight": 17.4644,
+          "share": 0.1047
+        },
+        {
+          "quarter": "2012Q4",
+          "weight": 21.5361,
+          "share": 0.121
+        },
+        {
+          "quarter": "2013Q1",
+          "weight": 10.3471,
+          "share": 0.0564
+        },
+        {
+          "quarter": "2013Q2",
+          "weight": 16.483,
+          "share": 0.0718
+        },
+        {
+          "quarter": "2013Q3",
+          "weight": 18.4885,
+          "share": 0.079
+        },
+        {
+          "quarter": "2013Q4",
+          "weight": 18.0246,
+          "share": 0.0704
+        },
+        {
+          "quarter": "2014Q1",
+          "weight": 7.0776,
+          "share": 0.0635
+        },
+        {
+          "quarter": "2014Q2",
+          "weight": 5.6746,
+          "share": 0.0577
+        },
+        {
+          "quarter": "2014Q3",
+          "weight": 9.2484,
+          "share": 0.075
+        },
+        {
+          "quarter": "2014Q4",
+          "weight": 12.5767,
+          "share": 0.0997
+        },
+        {
+          "quarter": "2015Q1",
+          "weight": 15.2584,
+          "share": 0.0631
+        },
+        {
+          "quarter": "2015Q2",
+          "weight": 10.8153,
+          "share": 0.0503
+        },
+        {
+          "quarter": "2015Q3",
+          "weight": 13.859,
+          "share": 0.0568
+        },
+        {
+          "quarter": "2015Q4",
+          "weight": 20.5845,
+          "share": 0.0624
+        },
+        {
+          "quarter": "2016Q1",
+          "weight": 31.2165,
+          "share": 0.0684
+        },
+        {
+          "quarter": "2016Q2",
+          "weight": 23.9037,
+          "share": 0.0735
+        },
+        {
+          "quarter": "2016Q3",
+          "weight": 17.7399,
+          "share": 0.067
+        },
+        {
+          "quarter": "2016Q4",
+          "weight": 31.2868,
+          "share": 0.1021
+        },
+        {
+          "quarter": "2017Q1",
+          "weight": 17.3889,
+          "share": 0.0509
+        },
+        {
+          "quarter": "2017Q2",
+          "weight": 14.3826,
+          "share": 0.0463
+        },
+        {
+          "quarter": "2017Q3",
+          "weight": 16.0127,
+          "share": 0.0503
+        },
+        {
+          "quarter": "2017Q4",
+          "weight": 12.676,
+          "share": 0.05
+        },
+        {
+          "quarter": "2018Q1",
+          "weight": 13.8236,
+          "share": 0.054
+        },
+        {
+          "quarter": "2018Q2",
+          "weight": 18.2048,
+          "share": 0.0656
+        },
+        {
+          "quarter": "2018Q3",
+          "weight": 21.1869,
+          "share": 0.0649
+        },
+        {
+          "quarter": "2018Q4",
+          "weight": 32.5508,
+          "share": 0.0911
+        },
+        {
+          "quarter": "2019Q1",
+          "weight": 19.2316,
+          "share": 0.0585
+        },
+        {
+          "quarter": "2019Q2",
+          "weight": 16.7194,
+          "share": 0.0563
+        },
+        {
+          "quarter": "2019Q3",
+          "weight": 20.2892,
+          "share": 0.0505
+        },
+        {
+          "quarter": "2019Q4",
+          "weight": 22.9409,
+          "share": 0.0615
+        },
+        {
+          "quarter": "2020Q1",
+          "weight": 23.1717,
+          "share": 0.0511
+        },
+        {
+          "quarter": "2020Q2",
+          "weight": 34.225,
+          "share": 0.0515
+        },
+        {
+          "quarter": "2020Q3",
+          "weight": 58.3014,
+          "share": 0.0681
+        },
+        {
+          "quarter": "2020Q4",
+          "weight": 173.6184,
+          "share": 0.168
+        },
+        {
+          "quarter": "2021Q1",
+          "weight": 63.7413,
+          "share": 0.073
+        },
+        {
+          "quarter": "2021Q2",
+          "weight": 94.0607,
+          "share": 0.0891
+        },
+        {
+          "quarter": "2021Q3",
+          "weight": 37.0579,
+          "share": 0.0811
+        }
+      ]
+    },
+    {
+      "topic": "T07",
+      "label": "特朗普与拜登",
+      "series": [
+        {
+          "quarter": "2009Q1",
+          "weight": 0.0208,
+          "share": 0.028
+        },
+        {
+          "quarter": "2009Q2",
+          "weight": 0.076,
+          "share": 0.0409
+        },
+        {
+          "quarter": "2009Q3",
+          "weight": 0.0071,
+          "share": 0.0015
+        },
+        {
+          "quarter": "2009Q4",
+          "weight": 0.3624,
+          "share": 0.0303
+        },
+        {
+          "quarter": "2010Q1",
+          "weight": 0.1059,
+          "share": 0.0131
+        },
+        {
+          "quarter": "2010Q2",
+          "weight": 0.0391,
+          "share": 0.0049
+        },
+        {
+          "quarter": "2010Q3",
+          "weight": 0.0613,
+          "share": 0.0056
+        },
+        {
+          "quarter": "2010Q4",
+          "weight": 0.4322,
+          "share": 0.0234
+        },
+        {
+          "quarter": "2011Q1",
+          "weight": 0.3118,
+          "share": 0.0102
+        },
+        {
+          "quarter": "2011Q2",
+          "weight": 0.1134,
+          "share": 0.0043
+        },
+        {
+          "quarter": "2011Q3",
+          "weight": 0.4972,
+          "share": 0.0161
+        },
+        {
+          "quarter": "2011Q4",
+          "weight": 1.3424,
+          "share": 0.0242
+        },
+        {
+          "quarter": "2012Q1",
+          "weight": 0.9678,
+          "share": 0.0144
+        },
+        {
+          "quarter": "2012Q2",
+          "weight": 1.1704,
+          "share": 0.0142
+        },
+        {
+          "quarter": "2012Q3",
+          "weight": 4.1484,
+          "share": 0.0249
+        },
+        {
+          "quarter": "2012Q4",
+          "weight": 4.1943,
+          "share": 0.0236
+        },
+        {
+          "quarter": "2013Q1",
+          "weight": 5.0521,
+          "share": 0.0276
+        },
+        {
+          "quarter": "2013Q2",
+          "weight": 4.3242,
+          "share": 0.0188
+        },
+        {
+          "quarter": "2013Q3",
+          "weight": 3.8298,
+          "share": 0.0164
+        },
+        {
+          "quarter": "2013Q4",
+          "weight": 6.8357,
+          "share": 0.0267
+        },
+        {
+          "quarter": "2014Q1",
+          "weight": 2.1692,
+          "share": 0.0195
+        },
+        {
+          "quarter": "2014Q2",
+          "weight": 1.2265,
+          "share": 0.0125
+        },
+        {
+          "quarter": "2014Q3",
+          "weight": 2.3674,
+          "share": 0.0192
+        },
+        {
+          "quarter": "2014Q4",
+          "weight": 2.6449,
+          "share": 0.021
+        },
+        {
+          "quarter": "2015Q1",
+          "weight": 5.6622,
+          "share": 0.0234
+        },
+        {
+          "quarter": "2015Q2",
+          "weight": 3.4532,
+          "share": 0.0161
+        },
+        {
+          "quarter": "2015Q3",
+          "weight": 11.7815,
+          "share": 0.0483
+        },
+        {
+          "quarter": "2015Q4",
+          "weight": 14.8427,
+          "share": 0.045
+        },
+        {
+          "quarter": "2016Q1",
+          "weight": 44.7095,
+          "share": 0.0979
+        },
+        {
+          "quarter": "2016Q2",
+          "weight": 33.0204,
+          "share": 0.1015
+        },
+        {
+          "quarter": "2016Q3",
+          "weight": 23.0943,
+          "share": 0.0872
+        },
+        {
+          "quarter": "2016Q4",
+          "weight": 40.6493,
+          "share": 0.1327
+        },
+        {
+          "quarter": "2017Q1",
+          "weight": 40.6559,
+          "share": 0.1189
+        },
+        {
+          "quarter": "2017Q2",
+          "weight": 27.2959,
+          "share": 0.0878
+        },
+        {
+          "quarter": "2017Q3",
+          "weight": 32.5214,
+          "share": 0.1022
+        },
+        {
+          "quarter": "2017Q4",
+          "weight": 23.9262,
+          "share": 0.0943
+        },
+        {
+          "quarter": "2018Q1",
+          "weight": 24.588,
+          "share": 0.0961
+        },
+        {
+          "quarter": "2018Q2",
+          "weight": 23.677,
+          "share": 0.0853
+        },
+        {
+          "quarter": "2018Q3",
+          "weight": 28.9565,
+          "share": 0.0887
+        },
+        {
+          "quarter": "2018Q4",
+          "weight": 34.0568,
+          "share": 0.0953
+        },
+        {
+          "quarter": "2019Q1",
+          "weight": 32.3074,
+          "share": 0.0983
+        },
+        {
+          "quarter": "2019Q2",
+          "weight": 29.9956,
+          "share": 0.1011
+        },
+        {
+          "quarter": "2019Q3",
+          "weight": 44.6502,
+          "share": 0.1111
+        },
+        {
+          "quarter": "2019Q4",
+          "weight": 48.147,
+          "share": 0.1292
+        },
+        {
+          "quarter": "2020Q1",
+          "weight": 56.0116,
+          "share": 0.1235
+        },
+        {
+          "quarter": "2020Q2",
+          "weight": 61.9573,
+          "share": 0.0931
+        },
+        {
+          "quarter": "2020Q3",
+          "weight": 96.946,
+          "share": 0.1133
+        },
+        {
+          "quarter": "2020Q4",
+          "weight": 146.5866,
+          "share": 0.1418
+        },
+        {
+          "quarter": "2021Q1",
+          "weight": 128.1687,
+          "share": 0.1468
+        },
+        {
+          "quarter": "2021Q2",
+          "weight": 86.6677,
+          "share": 0.0821
+        },
+        {
+          "quarter": "2021Q3",
+          "weight": 33.6948,
+          "share": 0.0738
+        }
+      ]
+    },
+    {
+      "topic": "T08",
+      "label": "医疗与公共卫生",
+      "series": [
+        {
+          "quarter": "2009Q1",
+          "weight": 0.0136,
+          "share": 0.0183
+        },
+        {
+          "quarter": "2009Q2",
+          "weight": 0.1004,
+          "share": 0.054
+        },
+        {
+          "quarter": "2009Q3",
+          "weight": 0.6822,
+          "share": 0.1485
+        },
+        {
+          "quarter": "2009Q4",
+          "weight": 1.2551,
+          "share": 0.1051
+        },
+        {
+          "quarter": "2010Q1",
+          "weight": 0.3131,
+          "share": 0.0388
+        },
+        {
+          "quarter": "2010Q2",
+          "weight": 0.6561,
+          "share": 0.0823
+        },
+        {
+          "quarter": "2010Q3",
+          "weight": 0.7746,
+          "share": 0.0707
+        },
+        {
+          "quarter": "2010Q4",
+          "weight": 1.0221,
+          "share": 0.0554
+        },
+        {
+          "quarter": "2011Q1",
+          "weight": 1.2347,
+          "share": 0.0405
+        },
+        {
+          "quarter": "2011Q2",
+          "weight": 1.9228,
+          "share": 0.0727
+        },
+        {
+          "quarter": "2011Q3",
+          "weight": 1.602,
+          "share": 0.0519
+        },
+        {
+          "quarter": "2011Q4",
+          "weight": 2.8775,
+          "share": 0.0519
+        },
+        {
+          "quarter": "2012Q1",
+          "weight": 5.893,
+          "share": 0.0878
+        },
+        {
+          "quarter": "2012Q2",
+          "weight": 4.8604,
+          "share": 0.0589
+        },
+        {
+          "quarter": "2012Q3",
+          "weight": 9.207,
+          "share": 0.0552
+        },
+        {
+          "quarter": "2012Q4",
+          "weight": 8.9725,
+          "share": 0.0504
+        },
+        {
+          "quarter": "2013Q1",
+          "weight": 10.7152,
+          "share": 0.0584
+        },
+        {
+          "quarter": "2013Q2",
+          "weight": 14.1981,
+          "share": 0.0619
+        },
+        {
+          "quarter": "2013Q3",
+          "weight": 20.6105,
+          "share": 0.0881
+        },
+        {
+          "quarter": "2013Q4",
+          "weight": 47.1316,
+          "share": 0.1841
+        },
+        {
+          "quarter": "2014Q1",
+          "weight": 10.4618,
+          "share": 0.0939
+        },
+        {
+          "quarter": "2014Q2",
+          "weight": 8.4219,
+          "share": 0.0856
+        },
+        {
+          "quarter": "2014Q3",
+          "weight": 8.7157,
+          "share": 0.0706
+        },
+        {
+          "quarter": "2014Q4",
+          "weight": 9.4147,
+          "share": 0.0747
+        },
+        {
+          "quarter": "2015Q1",
+          "weight": 15.335,
+          "share": 0.0634
+        },
+        {
+          "quarter": "2015Q2",
+          "weight": 9.8679,
+          "share": 0.0459
+        },
+        {
+          "quarter": "2015Q3",
+          "weight": 10.4264,
+          "share": 0.0427
+        },
+        {
+          "quarter": "2015Q4",
+          "weight": 15.4525,
+          "share": 0.0469
+        },
+        {
+          "quarter": "2016Q1",
+          "weight": 14.2658,
+          "share": 0.0312
+        },
+        {
+          "quarter": "2016Q2",
+          "weight": 11.602,
+          "share": 0.0357
+        },
+        {
+          "quarter": "2016Q3",
+          "weight": 10.5627,
+          "share": 0.0399
+        },
+        {
+          "quarter": "2016Q4",
+          "weight": 10.7427,
+          "share": 0.0351
+        },
+        {
+          "quarter": "2017Q1",
+          "weight": 19.5506,
+          "share": 0.0572
+        },
+        {
+          "quarter": "2017Q2",
+          "weight": 17.8666,
+          "share": 0.0575
+        },
+        {
+          "quarter": "2017Q3",
+          "weight": 20.9755,
+          "share": 0.0659
+        },
+        {
+          "quarter": "2017Q4",
+          "weight": 10.8277,
+          "share": 0.0427
+        },
+        {
+          "quarter": "2018Q1",
+          "weight": 10.1812,
+          "share": 0.0398
+        },
+        {
+          "quarter": "2018Q2",
+          "weight": 9.4998,
+          "share": 0.0342
+        },
+        {
+          "quarter": "2018Q3",
+          "weight": 9.3523,
+          "share": 0.0287
+        },
+        {
+          "quarter": "2018Q4",
+          "weight": 12.8965,
+          "share": 0.0361
+        },
+        {
+          "quarter": "2019Q1",
+          "weight": 11.8587,
+          "share": 0.0361
+        },
+        {
+          "quarter": "2019Q2",
+          "weight": 10.5546,
+          "share": 0.0356
+        },
+        {
+          "quarter": "2019Q3",
+          "weight": 19.9515,
+          "share": 0.0496
+        },
+        {
+          "quarter": "2019Q4",
+          "weight": 13.3308,
+          "share": 0.0358
+        },
+        {
+          "quarter": "2020Q1",
+          "weight": 59.0885,
+          "share": 0.1303
+        },
+        {
+          "quarter": "2020Q2",
+          "weight": 144.2461,
+          "share": 0.2168
+        },
+        {
+          "quarter": "2020Q3",
+          "weight": 96.8102,
+          "share": 0.1131
+        },
+        {
+          "quarter": "2020Q4",
+          "weight": 122.5178,
+          "share": 0.1185
+        },
+        {
+          "quarter": "2021Q1",
+          "weight": 94.7225,
+          "share": 0.1085
+        },
+        {
+          "quarter": "2021Q2",
+          "weight": 132.0103,
+          "share": 0.125
+        },
+        {
+          "quarter": "2021Q3",
+          "weight": 74.6951,
+          "share": 0.1635
+        }
+      ]
+    },
+    {
+      "topic": "T09",
+      "label": "社会价值观",
+      "series": [
+        {
+          "quarter": "2009Q1",
+          "weight": 0.3098,
+          "share": 0.4168
+        },
+        {
+          "quarter": "2009Q2",
+          "weight": 0.2698,
+          "share": 0.145
+        },
+        {
+          "quarter": "2009Q3",
+          "weight": 0.3017,
+          "share": 0.0657
+        },
+        {
+          "quarter": "2009Q4",
+          "weight": 0.6161,
+          "share": 0.0516
+        },
+        {
+          "quarter": "2010Q1",
+          "weight": 0.3088,
+          "share": 0.0383
+        },
+        {
+          "quarter": "2010Q2",
+          "weight": 0.6126,
+          "share": 0.0768
+        },
+        {
+          "quarter": "2010Q3",
+          "weight": 0.6545,
+          "share": 0.0597
+        },
+        {
+          "quarter": "2010Q4",
+          "weight": 0.9107,
+          "share": 0.0494
+        },
+        {
+          "quarter": "2011Q1",
+          "weight": 1.954,
+          "share": 0.0641
+        },
+        {
+          "quarter": "2011Q2",
+          "weight": 0.9125,
+          "share": 0.0345
+        },
+        {
+          "quarter": "2011Q3",
+          "weight": 1.923,
+          "share": 0.0623
+        },
+        {
+          "quarter": "2011Q4",
+          "weight": 2.0492,
+          "share": 0.037
+        },
+        {
+          "quarter": "2012Q1",
+          "weight": 5.553,
+          "share": 0.0827
+        },
+        {
+          "quarter": "2012Q2",
+          "weight": 6.2701,
+          "share": 0.0759
+        },
+        {
+          "quarter": "2012Q3",
+          "weight": 13.5866,
+          "share": 0.0814
+        },
+        {
+          "quarter": "2012Q4",
+          "weight": 11.6647,
+          "share": 0.0655
+        },
+        {
+          "quarter": "2013Q1",
+          "weight": 12.1629,
+          "share": 0.0663
+        },
+        {
+          "quarter": "2013Q2",
+          "weight": 16.3422,
+          "share": 0.0712
+        },
+        {
+          "quarter": "2013Q3",
+          "weight": 14.3622,
+          "share": 0.0614
+        },
+        {
+          "quarter": "2013Q4",
+          "weight": 15.4988,
+          "share": 0.0605
+        },
+        {
+          "quarter": "2014Q1",
+          "weight": 8.0236,
+          "share": 0.072
+        },
+        {
+          "quarter": "2014Q2",
+          "weight": 6.3472,
+          "share": 0.0645
+        },
+        {
+          "quarter": "2014Q3",
+          "weight": 7.2594,
+          "share": 0.0588
+        },
+        {
+          "quarter": "2014Q4",
+          "weight": 7.389,
+          "share": 0.0586
+        },
+        {
+          "quarter": "2015Q1",
+          "weight": 20.0275,
+          "share": 0.0828
+        },
+        {
+          "quarter": "2015Q2",
+          "weight": 23.8601,
+          "share": 0.1111
+        },
+        {
+          "quarter": "2015Q3",
+          "weight": 24.9435,
+          "share": 0.1022
+        },
+        {
+          "quarter": "2015Q4",
+          "weight": 18.6317,
+          "share": 0.0565
+        },
+        {
+          "quarter": "2016Q1",
+          "weight": 26.6331,
+          "share": 0.0583
+        },
+        {
+          "quarter": "2016Q2",
+          "weight": 21.8385,
+          "share": 0.0671
+        },
+        {
+          "quarter": "2016Q3",
+          "weight": 15.8611,
+          "share": 0.0599
+        },
+        {
+          "quarter": "2016Q4",
+          "weight": 15.9643,
+          "share": 0.0521
+        },
+        {
+          "quarter": "2017Q1",
+          "weight": 24.1437,
+          "share": 0.0706
+        },
+        {
+          "quarter": "2017Q2",
+          "weight": 18.9494,
+          "share": 0.061
+        },
+        {
+          "quarter": "2017Q3",
+          "weight": 18.3584,
+          "share": 0.0577
+        },
+        {
+          "quarter": "2017Q4",
+          "weight": 19.8773,
+          "share": 0.0784
+        },
+        {
+          "quarter": "2018Q1",
+          "weight": 19.493,
+          "share": 0.0762
+        },
+        {
+          "quarter": "2018Q2",
+          "weight": 16.4291,
+          "share": 0.0592
+        },
+        {
+          "quarter": "2018Q3",
+          "weight": 19.1552,
+          "share": 0.0587
+        },
+        {
+          "quarter": "2018Q4",
+          "weight": 22.7931,
+          "share": 0.0638
+        },
+        {
+          "quarter": "2019Q1",
+          "weight": 29.4934,
+          "share": 0.0897
+        },
+        {
+          "quarter": "2019Q2",
+          "weight": 30.8316,
+          "share": 0.1039
+        },
+        {
+          "quarter": "2019Q3",
+          "weight": 27.1404,
+          "share": 0.0675
+        },
+        {
+          "quarter": "2019Q4",
+          "weight": 23.9059,
+          "share": 0.0641
+        },
+        {
+          "quarter": "2020Q1",
+          "weight": 24.8843,
+          "share": 0.0549
+        },
+        {
+          "quarter": "2020Q2",
+          "weight": 25.4114,
+          "share": 0.0382
+        },
+        {
+          "quarter": "2020Q3",
+          "weight": 35.8541,
+          "share": 0.0419
+        },
+        {
+          "quarter": "2020Q4",
+          "weight": 38.0511,
+          "share": 0.0368
+        },
+        {
+          "quarter": "2021Q1",
+          "weight": 33.0028,
+          "share": 0.0378
+        },
+        {
+          "quarter": "2021Q2",
+          "weight": 55.1519,
+          "share": 0.0522
+        },
+        {
+          "quarter": "2021Q3",
+          "weight": 26.3535,
+          "share": 0.0577
+        }
+      ]
+    },
+    {
+      "topic": "T10",
+      "label": "俄罗斯干预选举调查",
+      "series": [
+        {
+          "quarter": "2009Q1",
+          "weight": 0.0,
+          "share": 0.0
+        },
+        {
+          "quarter": "2009Q2",
+          "weight": 0.0115,
+          "share": 0.0062
+        },
+        {
+          "quarter": "2009Q3",
+          "weight": 0.0393,
+          "share": 0.0086
+        },
+        {
+          "quarter": "2009Q4",
+          "weight": 0.2867,
+          "share": 0.024
+        },
+        {
+          "quarter": "2010Q1",
+          "weight": 0.0653,
+          "share": 0.0081
+        },
+        {
+          "quarter": "2010Q2",
+          "weight": 0.2469,
+          "share": 0.031
+        },
+        {
+          "quarter": "2010Q3",
+          "weight": 0.155,
+          "share": 0.0141
+        },
+        {
+          "quarter": "2010Q4",
+          "weight": 0.7044,
+          "share": 0.0382
+        },
+        {
+          "quarter": "2011Q1",
+          "weight": 0.6034,
+          "share": 0.0198
+        },
+        {
+          "quarter": "2011Q2",
+          "weight": 0.455,
+          "share": 0.0172
+        },
+        {
+          "quarter": "2011Q3",
+          "weight": 1.1417,
+          "share": 0.037
+        },
+        {
+          "quarter": "2011Q4",
+          "weight": 0.7119,
+          "share": 0.0128
+        },
+        {
+          "quarter": "2012Q1",
+          "weight": 1.5579,
+          "share": 0.0232
+        },
+        {
+          "quarter": "2012Q2",
+          "weight": 2.7704,
+          "share": 0.0336
+        },
+        {
+          "quarter": "2012Q3",
+          "weight": 6.5336,
+          "share": 0.0392
+        },
+        {
+          "quarter": "2012Q4",
+          "weight": 5.4387,
+          "share": 0.0305
+        },
+        {
+          "quarter": "2013Q1",
+          "weight": 5.0871,
+          "share": 0.0277
+        },
+        {
+          "quarter": "2013Q2",
+          "weight": 17.7835,
+          "share": 0.0775
+        },
+        {
+          "quarter": "2013Q3",
+          "weight": 8.5638,
+          "share": 0.0366
+        },
+        {
+          "quarter": "2013Q4",
+          "weight": 9.0689,
+          "share": 0.0354
+        },
+        {
+          "quarter": "2014Q1",
+          "weight": 5.098,
+          "share": 0.0457
+        },
+        {
+          "quarter": "2014Q2",
+          "weight": 5.6359,
+          "share": 0.0573
+        },
+        {
+          "quarter": "2014Q3",
+          "weight": 5.0466,
+          "share": 0.0409
+        },
+        {
+          "quarter": "2014Q4",
+          "weight": 4.071,
+          "share": 0.0323
+        },
+        {
+          "quarter": "2015Q1",
+          "weight": 9.5713,
+          "share": 0.0396
+        },
+        {
+          "quarter": "2015Q2",
+          "weight": 7.9682,
+          "share": 0.0371
+        },
+        {
+          "quarter": "2015Q3",
+          "weight": 10.7364,
+          "share": 0.044
+        },
+        {
+          "quarter": "2015Q4",
+          "weight": 10.6699,
+          "share": 0.0324
+        },
+        {
+          "quarter": "2016Q1",
+          "weight": 13.5562,
+          "share": 0.0297
+        },
+        {
+          "quarter": "2016Q2",
+          "weight": 10.2207,
+          "share": 0.0314
+        },
+        {
+          "quarter": "2016Q3",
+          "weight": 16.6046,
+          "share": 0.0627
+        },
+        {
+          "quarter": "2016Q4",
+          "weight": 19.2068,
+          "share": 0.0627
+        },
+        {
+          "quarter": "2017Q1",
+          "weight": 28.5276,
+          "share": 0.0834
+        },
+        {
+          "quarter": "2017Q2",
+          "weight": 33.695,
+          "share": 0.1084
+        },
+        {
+          "quarter": "2017Q3",
+          "weight": 22.811,
+          "share": 0.0717
+        },
+        {
+          "quarter": "2017Q4",
+          "weight": 25.4692,
+          "share": 0.1004
+        },
+        {
+          "quarter": "2018Q1",
+          "weight": 24.6074,
+          "share": 0.0962
+        },
+        {
+          "quarter": "2018Q2",
+          "weight": 28.1424,
+          "share": 0.1014
+        },
+        {
+          "quarter": "2018Q3",
+          "weight": 37.2504,
+          "share": 0.1141
+        },
+        {
+          "quarter": "2018Q4",
+          "weight": 23.2281,
+          "share": 0.065
+        },
+        {
+          "quarter": "2019Q1",
+          "weight": 26.4731,
+          "share": 0.0805
+        },
+        {
+          "quarter": "2019Q2",
+          "weight": 28.3101,
+          "share": 0.0954
+        },
+        {
+          "quarter": "2019Q3",
+          "weight": 30.5491,
+          "share": 0.076
+        },
+        {
+          "quarter": "2019Q4",
+          "weight": 36.4207,
+          "share": 0.0977
+        },
+        {
+          "quarter": "2020Q1",
+          "weight": 25.9277,
+          "share": 0.0572
+        },
+        {
+          "quarter": "2020Q2",
+          "weight": 36.8808,
+          "share": 0.0554
+        },
+        {
+          "quarter": "2020Q3",
+          "weight": 40.4215,
+          "share": 0.0472
+        },
+        {
+          "quarter": "2020Q4",
+          "weight": 57.2063,
+          "share": 0.0553
+        },
+        {
+          "quarter": "2021Q1",
+          "weight": 37.5825,
+          "share": 0.0431
+        },
+        {
+          "quarter": "2021Q2",
+          "weight": 42.0115,
+          "share": 0.0398
+        },
+        {
+          "quarter": "2021Q3",
+          "weight": 17.6736,
+          "share": 0.0387
+        }
+      ]
+    },
+    {
+      "topic": "T11",
+      "label": "司法与法律",
+      "series": [
+        {
+          "quarter": "2009Q1",
+          "weight": 0.0713,
+          "share": 0.0959
+        },
+        {
+          "quarter": "2009Q2",
+          "weight": 0.0,
+          "share": 0.0
+        },
+        {
+          "quarter": "2009Q3",
+          "weight": 0.1705,
+          "share": 0.0371
+        },
+        {
+          "quarter": "2009Q4",
+          "weight": 0.1685,
+          "share": 0.0141
+        },
+        {
+          "quarter": "2010Q1",
+          "weight": 0.1343,
+          "share": 0.0166
+        },
+        {
+          "quarter": "2010Q2",
+          "weight": 0.4186,
+          "share": 0.0525
+        },
+        {
+          "quarter": "2010Q3",
+          "weight": 1.0635,
+          "share": 0.0971
+        },
+        {
+          "quarter": "2010Q4",
+          "weight": 1.4374,
+          "share": 0.0779
+        },
+        {
+          "quarter": "2011Q1",
+          "weight": 0.7625,
+          "share": 0.025
+        },
+        {
+          "quarter": "2011Q2",
+          "weight": 1.0919,
+          "share": 0.0413
+        },
+        {
+          "quarter": "2011Q3",
+          "weight": 0.9215,
+          "share": 0.0299
+        },
+        {
+          "quarter": "2011Q4",
+          "weight": 2.4711,
+          "share": 0.0446
+        },
+        {
+          "quarter": "2012Q1",
+          "weight": 3.2171,
+          "share": 0.0479
+        },
+        {
+          "quarter": "2012Q2",
+          "weight": 5.9905,
+          "share": 0.0726
+        },
+        {
+          "quarter": "2012Q3",
+          "weight": 6.0477,
+          "share": 0.0362
+        },
+        {
+          "quarter": "2012Q4",
+          "weight": 4.111,
+          "share": 0.0231
+        },
+        {
+          "quarter": "2013Q1",
+          "weight": 8.0256,
+          "share": 0.0438
+        },
+        {
+          "quarter": "2013Q2",
+          "weight": 10.2688,
+          "share": 0.0447
+        },
+        {
+          "quarter": "2013Q3",
+          "weight": 11.5854,
+          "share": 0.0495
+        },
+        {
+          "quarter": "2013Q4",
+          "weight": 10.9749,
+          "share": 0.0429
+        },
+        {
+          "quarter": "2014Q1",
+          "weight": 6.7199,
+          "share": 0.0603
+        },
+        {
+          "quarter": "2014Q2",
+          "weight": 5.6475,
+          "share": 0.0574
+        },
+        {
+          "quarter": "2014Q3",
+          "weight": 8.7908,
+          "share": 0.0713
+        },
+        {
+          "quarter": "2014Q4",
+          "weight": 5.8527,
+          "share": 0.0464
+        },
+        {
+          "quarter": "2015Q1",
+          "weight": 10.8529,
+          "share": 0.0449
+        },
+        {
+          "quarter": "2015Q2",
+          "weight": 12.8813,
+          "share": 0.06
+        },
+        {
+          "quarter": "2015Q3",
+          "weight": 11.0807,
+          "share": 0.0454
+        },
+        {
+          "quarter": "2015Q4",
+          "weight": 10.5806,
+          "share": 0.0321
+        },
+        {
+          "quarter": "2016Q1",
+          "weight": 22.9603,
+          "share": 0.0503
+        },
+        {
+          "quarter": "2016Q2",
+          "weight": 15.3259,
+          "share": 0.0471
+        },
+        {
+          "quarter": "2016Q3",
+          "weight": 9.5432,
+          "share": 0.036
+        },
+        {
+          "quarter": "2016Q4",
+          "weight": 12.9177,
+          "share": 0.0422
+        },
+        {
+          "quarter": "2017Q1",
+          "weight": 21.3576,
+          "share": 0.0625
+        },
+        {
+          "quarter": "2017Q2",
+          "weight": 15.3167,
+          "share": 0.0493
+        },
+        {
+          "quarter": "2017Q3",
+          "weight": 13.6387,
+          "share": 0.0429
+        },
+        {
+          "quarter": "2017Q4",
+          "weight": 11.7796,
+          "share": 0.0464
+        },
+        {
+          "quarter": "2018Q1",
+          "weight": 11.3445,
+          "share": 0.0443
+        },
+        {
+          "quarter": "2018Q2",
+          "weight": 15.9168,
+          "share": 0.0574
+        },
+        {
+          "quarter": "2018Q3",
+          "weight": 26.8461,
+          "share": 0.0823
+        },
+        {
+          "quarter": "2018Q4",
+          "weight": 24.2128,
+          "share": 0.0677
+        },
+        {
+          "quarter": "2019Q1",
+          "weight": 16.0163,
+          "share": 0.0487
+        },
+        {
+          "quarter": "2019Q2",
+          "weight": 15.4529,
+          "share": 0.0521
+        },
+        {
+          "quarter": "2019Q3",
+          "weight": 18.7416,
+          "share": 0.0466
+        },
+        {
+          "quarter": "2019Q4",
+          "weight": 18.163,
+          "share": 0.0487
+        },
+        {
+          "quarter": "2020Q1",
+          "weight": 23.7524,
+          "share": 0.0524
+        },
+        {
+          "quarter": "2020Q2",
+          "weight": 25.9772,
+          "share": 0.0391
+        },
+        {
+          "quarter": "2020Q3",
+          "weight": 38.8984,
+          "share": 0.0455
+        },
+        {
+          "quarter": "2020Q4",
+          "weight": 70.9166,
+          "share": 0.0686
+        },
+        {
+          "quarter": "2021Q1",
+          "weight": 39.6139,
+          "share": 0.0454
+        },
+        {
+          "quarter": "2021Q2",
+          "weight": 42.4716,
+          "share": 0.0402
+        },
+        {
+          "quarter": "2021Q3",
+          "weight": 19.0504,
+          "share": 0.0417
+        }
+      ]
+    },
+    {
+      "topic": "T12",
+      "label": "克林顿与桑德斯",
+      "series": [
+        {
+          "quarter": "2009Q1",
+          "weight": 0.0369,
+          "share": 0.0496
+        },
+        {
+          "quarter": "2009Q2",
+          "weight": 0.0224,
+          "share": 0.012
+        },
+        {
+          "quarter": "2009Q3",
+          "weight": 0.0127,
+          "share": 0.0028
+        },
+        {
+          "quarter": "2009Q4",
+          "weight": 0.1349,
+          "share": 0.0113
+        },
+        {
+          "quarter": "2010Q1",
+          "weight": 0.1505,
+          "share": 0.0187
+        },
+        {
+          "quarter": "2010Q2",
+          "weight": 0.1977,
+          "share": 0.0248
+        },
+        {
+          "quarter": "2010Q3",
+          "weight": 0.1727,
+          "share": 0.0158
+        },
+        {
+          "quarter": "2010Q4",
+          "weight": 0.2769,
+          "share": 0.015
+        },
+        {
+          "quarter": "2011Q1",
+          "weight": 0.2728,
+          "share": 0.0089
+        },
+        {
+          "quarter": "2011Q2",
+          "weight": 0.3731,
+          "share": 0.0141
+        },
+        {
+          "quarter": "2011Q3",
+          "weight": 0.4221,
+          "share": 0.0137
+        },
+        {
+          "quarter": "2011Q4",
+          "weight": 1.0164,
+          "share": 0.0183
+        },
+        {
+          "quarter": "2012Q1",
+          "weight": 1.5507,
+          "share": 0.0231
+        },
+        {
+          "quarter": "2012Q2",
+          "weight": 1.3441,
+          "share": 0.0163
+        },
+        {
+          "quarter": "2012Q3",
+          "weight": 3.5085,
+          "share": 0.021
+        },
+        {
+          "quarter": "2012Q4",
+          "weight": 3.5094,
+          "share": 0.0197
+        },
+        {
+          "quarter": "2013Q1",
+          "weight": 3.0689,
+          "share": 0.0167
+        },
+        {
+          "quarter": "2013Q2",
+          "weight": 4.058,
+          "share": 0.0177
+        },
+        {
+          "quarter": "2013Q3",
+          "weight": 4.761,
+          "share": 0.0203
+        },
+        {
+          "quarter": "2013Q4",
+          "weight": 3.4905,
+          "share": 0.0136
+        },
+        {
+          "quarter": "2014Q1",
+          "weight": 2.8419,
+          "share": 0.0255
+        },
+        {
+          "quarter": "2014Q2",
+          "weight": 2.4149,
+          "share": 0.0245
+        },
+        {
+          "quarter": "2014Q3",
+          "weight": 4.1112,
+          "share": 0.0333
+        },
+        {
+          "quarter": "2014Q4",
+          "weight": 3.9871,
+          "share": 0.0316
+        },
+        {
+          "quarter": "2015Q1",
+          "weight": 10.9848,
+          "share": 0.0454
+        },
+        {
+          "quarter": "2015Q2",
+          "weight": 15.681,
+          "share": 0.073
+        },
+        {
+          "quarter": "2015Q3",
+          "weight": 22.5534,
+          "share": 0.0924
+        },
+        {
+          "quarter": "2015Q4",
+          "weight": 28.4072,
+          "share": 0.0861
+        },
+        {
+          "quarter": "2016Q1",
+          "weight": 54.5222,
+          "share": 0.1194
+        },
+        {
+          "quarter": "2016Q2",
+          "weight": 31.2494,
+          "share": 0.096
+        },
+        {
+          "quarter": "2016Q3",
+          "weight": 26.9497,
+          "share": 0.1018
+        },
+        {
+          "quarter": "2016Q4",
+          "weight": 28.15,
+          "share": 0.0919
+        },
+        {
+          "quarter": "2017Q1",
+          "weight": 11.8958,
+          "share": 0.0348
+        },
+        {
+          "quarter": "2017Q2",
+          "weight": 12.8976,
+          "share": 0.0415
+        },
+        {
+          "quarter": "2017Q3",
+          "weight": 12.6965,
+          "share": 0.0399
+        },
+        {
+          "quarter": "2017Q4",
+          "weight": 11.1226,
+          "share": 0.0438
+        },
+        {
+          "quarter": "2018Q1",
+          "weight": 9.3181,
+          "share": 0.0364
+        },
+        {
+          "quarter": "2018Q2",
+          "weight": 8.1438,
+          "share": 0.0293
+        },
+        {
+          "quarter": "2018Q3",
+          "weight": 11.1379,
+          "share": 0.0341
+        },
+        {
+          "quarter": "2018Q4",
+          "weight": 12.6285,
+          "share": 0.0353
+        },
+        {
+          "quarter": "2019Q1",
+          "weight": 12.9917,
+          "share": 0.0395
+        },
+        {
+          "quarter": "2019Q2",
+          "weight": 15.1762,
+          "share": 0.0511
+        },
+        {
+          "quarter": "2019Q3",
+          "weight": 17.1661,
+          "share": 0.0427
+        },
+        {
+          "quarter": "2019Q4",
+          "weight": 17.6503,
+          "share": 0.0473
+        },
+        {
+          "quarter": "2020Q1",
+          "weight": 36.1506,
+          "share": 0.0797
+        },
+        {
+          "quarter": "2020Q2",
+          "weight": 15.1299,
+          "share": 0.0227
+        },
+        {
+          "quarter": "2020Q3",
+          "weight": 24.2889,
+          "share": 0.0284
+        },
+        {
+          "quarter": "2020Q4",
+          "weight": 25.8026,
+          "share": 0.025
+        },
+        {
+          "quarter": "2021Q1",
+          "weight": 11.9998,
+          "share": 0.0137
+        },
+        {
+          "quarter": "2021Q2",
+          "weight": 11.3862,
+          "share": 0.0108
+        },
+        {
+          "quarter": "2021Q3",
+          "weight": 7.5818,
+          "share": 0.0166
+        }
+      ]
+    },
+    {
+      "topic": "T13",
+      "label": "罗姆尼",
+      "series": [
+        {
+          "quarter": "2009Q1",
+          "weight": 0.0475,
+          "share": 0.064
+        },
+        {
+          "quarter": "2009Q2",
+          "weight": 0.4243,
+          "share": 0.228
+        },
+        {
+          "quarter": "2009Q3",
+          "weight": 0.1805,
+          "share": 0.0393
+        },
+        {
+          "quarter": "2009Q4",
+          "weight": 0.5468,
+          "share": 0.0458
+        },
+        {
+          "quarter": "2010Q1",
+          "weight": 0.3174,
+          "share": 0.0393
+        },
+        {
+          "quarter": "2010Q2",
+          "weight": 0.1353,
+          "share": 0.017
+        },
+        {
+          "quarter": "2010Q3",
+          "weight": 0.3181,
+          "share": 0.029
+        },
+        {
+          "quarter": "2010Q4",
+          "weight": 0.7166,
+          "share": 0.0389
+        },
+        {
+          "quarter": "2011Q1",
+          "weight": 0.7575,
+          "share": 0.0248
+        },
+        {
+          "quarter": "2011Q2",
+          "weight": 1.1811,
+          "share": 0.0447
+        },
+        {
+          "quarter": "2011Q3",
+          "weight": 1.5235,
+          "share": 0.0494
+        },
+        {
+          "quarter": "2011Q4",
+          "weight": 6.1609,
+          "share": 0.1111
+        },
+        {
+          "quarter": "2012Q1",
+          "weight": 14.7238,
+          "share": 0.2194
+        },
+        {
+          "quarter": "2012Q2",
+          "weight": 8.899,
+          "share": 0.1078
+        },
+        {
+          "quarter": "2012Q3",
+          "weight": 23.0401,
+          "share": 0.1381
+        },
+        {
+          "quarter": "2012Q4",
+          "weight": 23.2333,
+          "share": 0.1305
+        },
+        {
+          "quarter": "2013Q1",
+          "weight": 8.9552,
+          "share": 0.0488
+        },
+        {
+          "quarter": "2013Q2",
+          "weight": 9.0991,
+          "share": 0.0396
+        },
+        {
+          "quarter": "2013Q3",
+          "weight": 12.2979,
+          "share": 0.0526
+        },
+        {
+          "quarter": "2013Q4",
+          "weight": 15.0483,
+          "share": 0.0588
+        },
+        {
+          "quarter": "2014Q1",
+          "weight": 5.9131,
+          "share": 0.0531
+        },
+        {
+          "quarter": "2014Q2",
+          "weight": 3.9271,
+          "share": 0.0399
+        },
+        {
+          "quarter": "2014Q3",
+          "weight": 4.4804,
+          "share": 0.0363
+        },
+        {
+          "quarter": "2014Q4",
+          "weight": 5.5048,
+          "share": 0.0437
+        },
+        {
+          "quarter": "2015Q1",
+          "weight": 14.8708,
+          "share": 0.0615
+        },
+        {
+          "quarter": "2015Q2",
+          "weight": 11.1133,
+          "share": 0.0517
+        },
+        {
+          "quarter": "2015Q3",
+          "weight": 14.6727,
+          "share": 0.0601
+        },
+        {
+          "quarter": "2015Q4",
+          "weight": 23.2265,
+          "share": 0.0704
+        },
+        {
+          "quarter": "2016Q1",
+          "weight": 60.4009,
+          "share": 0.1323
+        },
+        {
+          "quarter": "2016Q2",
+          "weight": 30.1937,
+          "share": 0.0928
+        },
+        {
+          "quarter": "2016Q3",
+          "weight": 11.1233,
+          "share": 0.042
+        },
+        {
+          "quarter": "2016Q4",
+          "weight": 10.6438,
+          "share": 0.0347
+        },
+        {
+          "quarter": "2017Q1",
+          "weight": 7.5397,
+          "share": 0.0221
+        },
+        {
+          "quarter": "2017Q2",
+          "weight": 4.4951,
+          "share": 0.0145
+        },
+        {
+          "quarter": "2017Q3",
+          "weight": 5.8726,
+          "share": 0.0185
+        },
+        {
+          "quarter": "2017Q4",
+          "weight": 4.5804,
+          "share": 0.0181
+        },
+        {
+          "quarter": "2018Q1",
+          "weight": 3.4773,
+          "share": 0.0136
+        },
+        {
+          "quarter": "2018Q2",
+          "weight": 4.7111,
+          "share": 0.017
+        },
+        {
+          "quarter": "2018Q3",
+          "weight": 6.7023,
+          "share": 0.0205
+        },
+        {
+          "quarter": "2018Q4",
+          "weight": 8.3163,
+          "share": 0.0233
+        },
+        {
+          "quarter": "2019Q1",
+          "weight": 6.0381,
+          "share": 0.0184
+        },
+        {
+          "quarter": "2019Q2",
+          "weight": 5.085,
+          "share": 0.0171
+        },
+        {
+          "quarter": "2019Q3",
+          "weight": 6.1219,
+          "share": 0.0152
+        },
+        {
+          "quarter": "2019Q4",
+          "weight": 6.8136,
+          "share": 0.0183
+        },
+        {
+          "quarter": "2020Q1",
+          "weight": 8.2256,
+          "share": 0.0181
+        },
+        {
+          "quarter": "2020Q2",
+          "weight": 7.0556,
+          "share": 0.0106
+        },
+        {
+          "quarter": "2020Q3",
+          "weight": 15.0746,
+          "share": 0.0176
+        },
+        {
+          "quarter": "2020Q4",
+          "weight": 18.2112,
+          "share": 0.0176
+        },
+        {
+          "quarter": "2021Q1",
+          "weight": 12.6503,
+          "share": 0.0145
+        },
+        {
+          "quarter": "2021Q2",
+          "weight": 14.5406,
+          "share": 0.0138
+        },
+        {
+          "quarter": "2021Q3",
+          "weight": 5.6931,
+          "share": 0.0125
+        }
+      ]
+    }
+  ]
+}
