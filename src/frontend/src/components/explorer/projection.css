@@ -144,3 +144,50 @@ body:has(.proj) {
   color: #075e52;
   padding: 3px 7px;
 }
+.proj .cluster7 {
+  font-size: 13px;
+  overflow-wrap: anywhere;
+  padding: 10px;
+  background: #eef7f5;
+  border-radius: 8px;
+  margin-bottom: 10px;
+}
+.proj .cluster7 summary {
+  cursor: pointer;
+  color: #076957;
+}
+.proj .cluster7 article {
+  margin-top: 10px;
+  border-top: 1px solid #ccdeda;
+  padding-top: 8px;
+}
+.proj .cluster7 details[open] {
+  max-height: 260px;
+  overflow: auto;
+}
+.proj header mark {
+  background: #ddf4ec;
+  color: #075c50;
+}
+.proj .prow span,
+.proj .prow i {
+  flex-shrink: 0;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.proj aside h2 {
+  display: flex;
+  justify-content: space-between;
+  gap: 5px;
+  flex-wrap: wrap;
+  font-size: 17px;
+  margin: 6px 0 10px;
+}
+.proj aside h2 span {
+  white-space: nowrap;
+}
+@media (min-width: 1121px) {
+  .proj main {
+    grid-template-columns: 230px minmax(0, 1fr) 288px;
+  }
+}

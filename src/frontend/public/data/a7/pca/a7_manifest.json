@@ -1,0 +1,65 @@
+{
+  "schema": "a7-manifest",
+  "version": "A7-v1.0",
+  "generatedAt": "2026-12-25T05:19:45.084026+00:00",
+  "source": "index",
+  "isMock": false,
+  "colors": {
+    "liberal": "#1677ff",
+    "conservative": "#cf3339",
+    "unknown": "#8c8c8c"
+  },
+  "config": {
+    "source": "index",
+    "index_path": null,
+    "projection": "pca",
+    "n_clusters": 13,
+    "max_points": 20000,
+    "mock_shares": 2000,
+    "random_state": 20261225,
+    "umap_n_neighbors": 15,
+    "umap_min_dist": 0.1,
+    "umap_metric": "cosine",
+    "n_keywords": 12,
+    "n_exemplars": 3
+  },
+  "files": [
+    "a7_news_points.json",
+    "a7_clusters.json",
+    "a7_topic_river.json",
+    "a7_manifest.json"
+  ],
+  "qualityChecks": {
+    "allPass": true,
+    "checks": {
+      "no_missing_coords": true,
+      "coords_finite": true,
+      "share_counts_consistent": true,
+      "all_shares_positive": true,
+      "cluster_ids_complete": true,
+      "no_empty_clusters": true,
+      "cluster_size_sum_matches_points": true,
+      "summary_size_matches_points": true
+    },
+    "metrics": {
+      "points": 19941,
+      "totalBodies": 219191,
+      "clusters": 13,
+      "timeRange": [
+        "2009-01-25",
+        "2021-08-10"
+      ],
+      "explainedVariance": [
+        0.1543,
+        0.1308
+      ]
+    }
+  },
+  "fieldNotes": {
+    "docRate": "本模块不涉及 docRate；分享次数为非测试集口径。",
+    "keywords": "基于 A3 T1 词频，按簇内/全库份额 lift 提取真实关键词。",
+    "excerpt": "representativeNews.excerpt 为正文开头规范化摘录。",
+    "sampling": "全量 219191 篇超过 max_points，按主主题分层采样。",
+    "imbalance": "数据保守派约 90%、自由派约 10%，群体着色呈不平衡属真实情况。"
+  }
+}

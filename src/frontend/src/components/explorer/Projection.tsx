@@ -16,9 +16,18 @@ type Point = {
 type Cluster = {
   clusterId: number;
   keywords: string[];
+  representativeNews: {
+    bodyId: number;
+    source: string;
+    date: string;
+    url: string;
+    excerpt: string | null;
+  }[];
   topTopics: { label: string }[];
 };
 type Data = {
+  total: number;
+  variance: number;
   points: Point[];
   clusters: Cluster[];
   quarters: string[];
@@ -34,7 +43,7 @@ async function read(method: Method, signal: AbortSignal): Promise<Data> {
     ["manifest", "news_points", "clusters", "topic_river"].map(async (file) => {
       const res = await fetch(
         import.meta.env.BASE_URL +
-          "data/a7-demo/" +
+          "data/a7/" +
           method +
           "/a7_" +
           file +
@@ -46,10 +55,15 @@ async function read(method: Method, signal: AbortSignal): Promise<Data> {
     }),
   );
   if (
-    !manifest.isMock ||
-    news.source !== "mock" ||
+    manifest.isMock !== false ||
+    manifest.source !== "index" ||
+    manifest.config.projection !== method ||
+    news.count !== news.points.length ||
+    manifest.qualityChecks.metrics.totalBodies !== news.totalBodies ||
+    manifest.qualityChecks.metrics.points !== news.count ||
+    news.source !== "index" ||
     news.projection !== method ||
-    news.sampled ||
+    news.sampled !== true ||
     !manifest.qualityChecks.allPass ||
     news.points.some(
       (p: Point) =>
@@ -58,8 +72,14 @@ async function read(method: Method, signal: AbortSignal): Promise<Data> {
         p.shareTotal !== p.shareByGroup.liberal + p.shareByGroup.conservative,
     )
   )
-    throw Error("样例标识或数据校验失败");
+    throw Error("正式数据标识或数据校验失败");
   return {
+    total: news.totalBodies,
+    variance:
+      (manifest.qualityChecks.metrics.explainedVariance ?? []).reduce(
+        (a: number, b: number) => a + b,
+        0,
+      ) * 100,
     points: news.points,
     clusters: groups.clusters,
     quarters: river.quarters,
@@ -95,7 +115,15 @@ export default function Projection() {
           <small>REDDIT　/　V0　/　A7</small>
           <h2>新闻主题投影</h2>
         </div>
-        <mark>模拟数据 · 仅供联调</mark>
+        <mark>
+          {pair
+            ? "A7 正式数据 · " +
+              pair.umap.total.toLocaleString("en-US") +
+              " 篇去重正文中按主主题分层抽取 " +
+              pair.umap.points.length.toLocaleString("en-US") +
+              " 篇"
+            : "A7 正式数据"}
+        </mark>
         <a href="?view=explorer">返回 A6 摘录探索 ↗</a>
       </header>
       {pair ? <Plot pair={pair} /> : err || "正在核对两套投影…"}
@@ -132,6 +160,7 @@ function Plot({ pair }: { pair: Record<Method, Data> }) {
     [hover, over] = useState<Point>(),
     [bounds, box] = useState<number[]>(),
     [w, size] = useState(800);
+  const hits = useRef<number[][]>([]);
   const canvas = useRef<HTMLCanvasElement>(null),
     mini = useRef<HTMLCanvasElement>(null),
     drag = useRef<number[]>();
@@ -304,15 +333,24 @@ function Plot({ pair }: { pair: Record<Method, Data> }) {
       for (const pass of [false, true])
         for (const p of all) {
           if (set.has(p) !== pass) continue;
+          if (
+            !small &&
+            (p.X * k + x < -20 ||
+              p.X * k + x > w + 20 ||
+              p.Y * k + y < -20 ||
+              p.Y * k + y > h + 20)
+          )
+            continue;
           g.fillStyle = ink(p);
-          g.globalAlpha = pass ? 0.84 : 0.075;
+          g.globalAlpha = pass ? Math.min(0.85, 0.51 + 0.09 * k) : 0.052;
           g.beginPath();
           g.arc(
             p.X * k + x,
             p.Y * k + y,
             small
               ? 3
-              : 1.2 + Math.sqrt(p.shareTotal) * Math.min(2, Math.sqrt(k)),
+              : 0.55 +
+                  Math.sqrt(p.shareTotal) * Math.min(2.5, Math.sqrt(k) * 0.78),
             0,
             Math.PI * 2,
           );
@@ -325,52 +363,61 @@ function Plot({ pair }: { pair: Record<Method, Data> }) {
         g.strokeRect(-v.x / v.k, -v.y / v.k, w / v.k, h / v.k);
         continue;
       }
+      hits.current = [];
       if (method === "umap" && k < 2.4) {
-        g.font = "bold 12px system-ui";
-        g.textAlign = "center";
-        const occupied: number[][] = [];
-        for (const c of centers) {
-          const count = c.list.filter((p) => set.has(p)).length;
-          if (!count) continue;
-          const a = c.X * k + x,
-            b = c.Y * k + y;
-          if (a < 0 || a > w || b < 0 || b > h) continue;
-          g.beginPath();
-          g.arc(a, b, 13, 0, Math.PI * 2);
-          g.strokeStyle = "#29455266";
-          g.stroke();
-          const label = c.topTopics[0].label + " · " + count,
-            l = g.measureText(label).width / 2 + 4;
-          for (const [dx, dy] of [
-            [0, 24],
-            [0, -24],
-            [l + 17, 0],
-            [-l - 17, 0],
-            [0, 43],
-            [0, -43],
-          ]) {
-            const X = Math.min(w - l, Math.max(l, a + dx)),
-              Y = b + dy;
-            if (
-              Y < 10 ||
-              Y > h - 10 ||
-              occupied.some(
-                ([u, t, r]) => Math.abs(X - u) < l + r && Math.abs(Y - t) < 19,
-              ) ||
-              centers.some(
-                (o) =>
-                  Math.abs(o.X * k + x - X) < l + 9 &&
-                  Math.abs(o.Y * k + y - Y) < 18,
-              )
-            )
-              continue;
-            occupied.push([X, Y, l]);
-            g.fillStyle = "#ffffffec";
-            g.fillRect(X - l, Y - 9, 2 * l, 18);
-            g.fillStyle = "#193b50";
-            g.fillText(label, X, Y + 4);
-            break;
-          }
+        const visible = centers
+          .map((c) => ({
+            c,
+            a: c.X * k + x,
+            b: c.Y * k + y,
+            count: c.list.filter((p) => set.has(p)).length,
+          }))
+          .filter(
+            (t) => t.count && t.a >= 0 && t.a <= w && t.b >= 0 && t.b <= h,
+          );
+        g.font = "600 12px system-ui";
+        g.lineWidth = 1;
+        for (const side of [-1, 1]) {
+          const rows = visible
+            .filter((t) => (t.a < w / 2 ? -1 : 1) === side)
+            .sort((a, b) => a.b - b.b);
+          let last = -15;
+          rows.forEach(({ c, a, b, count }, i) => {
+            const id = c.clusterId,
+              key = "C" + id;
+            const label =
+              w >= 790
+                ? key +
+                  "  " +
+                  c.topTopics[0].label +
+                  "  " +
+                  count.toLocaleString("en-US")
+                : key + " · " + count;
+            const width = g.measureText(label).width + 18;
+            const left = side < 0 ? 6 : w - width - 6;
+            const Y = Math.min(
+              h - 16 - 28 * (rows.length - i - 1),
+              Math.max(last + 28, b),
+            );
+            last = Y;
+            g.strokeStyle = "#45677788";
+            g.beginPath();
+            g.moveTo(a, b);
+            g.lineTo(side < 0 ? left + width : left, Y);
+            g.stroke();
+            g.fillStyle = "#17394b";
+            g.beginPath();
+            g.arc(a, b, 4, 0, Math.PI * 2);
+            g.fill();
+            g.strokeStyle = "white";
+            g.stroke();
+            g.fillStyle = "#f1f6f9f5";
+            g.fillRect(left, Y - 11, width, 22);
+            g.fillStyle = "#14394a";
+            g.textAlign = "left";
+            g.fillText(label, left + 9, Y + 4);
+            hits.current.push([left, Y, width, id]);
+          });
         }
       }
       if (bounds) {
@@ -384,6 +431,7 @@ function Plot({ pair }: { pair: Record<Method, Data> }) {
   }, [active, v, bounds, color, w]);
   const L = active.reduce((s, p) => s + p.shareByGroup.liberal, 0),
     C = active.reduce((s, p) => s + p.shareByGroup.conservative, 0);
+  const selectedCluster = clusters.find((c) => c.clusterId === cluster);
   const info = hover || active.find((p) => p.bodyHash === detail?.bodyHash);
   return (
     <>
@@ -500,8 +548,10 @@ function Plot({ pair }: { pair: Record<Method, Data> }) {
             {cluster !== undefined
               ? "已聚焦 C" + cluster + " · 全景退出"
               : method === "umap"
-                ? "点击点团放大，放大后点选正文"
-                : "PCA 前两维累计解释 18.22% 方差"}
+                ? "点击两侧簇标签放大 · 数字为匹配篇数 · 点选正文"
+                : "PCA 前两维累计解释 " +
+                  pair.pca.variance.toFixed(2) +
+                  "% 方差"}
           </small>
           <canvas
             className="plot7"
@@ -536,6 +586,14 @@ function Plot({ pair }: { pair: Record<Method, Data> }) {
               if (Math.hypot(a - u, b - t) < 5) {
                 const p = hit(a, b);
                 if (method === "umap" && v.k < 2.4) {
+                  const label = hits.current.find(
+                    ([l, y, width]) =>
+                      a >= l && a <= l + width && Math.abs(b - y) <= 11,
+                  );
+                  if (label) {
+                    jump(label[3]);
+                    return;
+                  }
                   const c = centers.find(
                     (c) =>
                       Math.hypot(c.X * v.k + v.x - a, c.Y * v.k + v.y - b) <
@@ -586,9 +644,10 @@ function Plot({ pair }: { pair: Record<Method, Data> }) {
           />
         </section>
         <aside>
-          <b>当前选区</b>
+          <b>当前选区 · 抽样正文</b>
           <h2>
-            {active.length} 篇 · {L + C} 次分享
+            <span>{active.length.toLocaleString("en-US")} 篇</span>
+            <span>{(L + C).toLocaleString("en-US")} 次分享</span>
           </h2>
           <div style={{ height: 7, background: L + C ? "#cf3339" : "#eee" }}>
             <div
@@ -623,6 +682,28 @@ function Plot({ pair }: { pair: Record<Method, Data> }) {
           </div>
           <small>簇列表为全样本篇数，点击切换至该簇，保留季度范围。</small>
           <hr />
+          {selectedCluster && (
+            <div className="cluster7" key={selectedCluster.clusterId}>
+              <b>C{cluster} · 全簇关键词</b>
+              <p>{selectedCluster.keywords.slice(0, 8).join(" · ")}</p>
+              <details>
+                <summary>全簇代表新闻 · 不随框选变化</summary>
+                {selectedCluster.representativeNews.map((n) => (
+                  <article key={n.bodyId}>
+                    {/^https?:\/\//i.test(n.url) ? (
+                      <a href={n.url} target="_blank" rel="noopener noreferrer">
+                        {n.source} ↗
+                      </a>
+                    ) : (
+                      n.source
+                    )}{" "}
+                    · {n.date}
+                    <p>{n.excerpt || "暂无摘录"}</p>
+                  </article>
+                ))}
+              </details>
+            </div>
+          )}
           {info ? (
             <div>
               <b>
@@ -637,7 +718,7 @@ function Plot({ pair }: { pair: Record<Method, Data> }) {
                 {info.shareByGroup.conservative}
               </p>
               <small>
-                簇示意词 ·{" "}
+                簇关键词 ·{" "}
                 {clusters
                   .find((c) => c.clusterId === info.clusterId)
                   ?.keywords.slice(0, 4)
@@ -667,6 +748,7 @@ function River7({
   topic: string;
   tag: (t: string) => void;
 }) {
+  const [relative, normalize] = useState(false);
   const [start, set] = useState<number>(),
     [hot, highlight] = useState<number>();
   const { quarters: q, topics } = data,
@@ -675,7 +757,7 @@ function River7({
       topics.reduce((s, t) => s + t.series[i].weight, 0),
     ),
     scale = 94 / Math.max(...sum),
-    y = sum.map((n) => 50 - (n * scale) / 2);
+    y = sum.map((n) => (relative && n > 0 ? 3 : 50 - (n * scale) / 2));
   const at = (e: React.PointerEvent<SVGSVGElement>) => {
     const b = e.currentTarget.getBoundingClientRect();
     return Math.min(
@@ -688,7 +770,15 @@ function River7({
     <>
       <hr />
       <header>
-        <b>全样本主题河流 · 季度权重和</b>
+        <b>A7 主题河流</b>
+        <div>
+          <button aria-pressed={!relative} onClick={() => normalize(false)}>
+            季度权重和
+          </button>
+          <button aria-pressed={relative} onClick={() => normalize(true)}>
+            季度占比
+          </button>
+        </div>
         {hot !== undefined && q[hot]}
         <button onClick={() => time()}>
           {range ? q[range[0]] + " – " + q[range[1]] + " ×" : "全部季度"}
@@ -727,7 +817,10 @@ function River7({
         {topics.map((t, j) => {
           const a = y.map((val, i) => (i + 0.5) * w + "," + val),
             b = y.map((val, i) => {
-              y[i] = val + t.series[i].weight * scale;
+              y[i] =
+                val +
+                t.series[i].weight *
+                  (relative ? (sum[i] ? 94 / sum[i] : 0) : scale);
               return (i + 0.5) * w + "," + y[i];
             });
           return (
@@ -759,6 +852,7 @@ function River7({
           ))}
       </header>
       <small>
+        {relative && "各主题权重占当季总权重的比例，低总量季度请谨慎解读。"}
         点击色带筛主主题，横拖按首次分享季度筛点。河流保留全局，右侧显示匹配正文的全期分享量。
       </small>
     </>

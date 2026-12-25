@@ -210,7 +210,7 @@ function EvidenceSpace() {
           <small>REDDIT　 /　 V0　·　A6 非测试集</small>
           <h1>政治新闻摘录探索</h1>
         </div>
-        <a href="?view=explorer&space=a7">A7 主题投影 · 模拟联调 ↗</a>
+        <a href="?view=explorer&space=a7">A7 新闻主题投影 ↗</a>
         <a href="?">返回完整分析 ↗</a>
       </header>
       <Compare

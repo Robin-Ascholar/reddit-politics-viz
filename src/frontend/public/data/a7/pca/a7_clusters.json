@@ -1,0 +1,1138 @@
+{
+  "schema": "a7-clusters",
+  "version": "A7-v1.0",
+  "count": 13,
+  "clusters": [
+    {
+      "clusterId": 0,
+      "size": 1703,
+      "shareCount": 1711,
+      "shareByGroup": {
+        "liberal": 93,
+        "conservative": 1618
+      },
+      "groupSharePct": {
+        "liberal": 0.0544,
+        "conservative": 0.9456
+      },
+      "centroid": {
+        "x": 0.326557,
+        "y": -0.065447
+      },
+      "topTopics": [
+        {
+          "topic": "T05",
+          "label": "公共安全",
+          "meanWeight": 0.4286
+        },
+        {
+          "topic": "T02",
+          "label": "社会与教育",
+          "meanWeight": 0.0506
+        },
+        {
+          "topic": "T04",
+          "label": "外交与移民",
+          "meanWeight": 0.0383
+        },
+        {
+          "topic": "T03",
+          "label": "国会与政治资金",
+          "meanWeight": 0.0302
+        },
+        {
+          "topic": "T07",
+          "label": "特朗普与拜登",
+          "meanWeight": 0.0286
+        }
+      ],
+      "keywords": [
+        "handgun",
+        "firearms",
+        "guns",
+        "shootings",
+        "rifle",
+        "shooter",
+        "gun",
+        "firearm",
+        "looting",
+        "portland",
+        "shooting",
+        "police"
+      ],
+      "representativeNews": [
+        {
+          "bodyId": 69732,
+          "url": "https://bearingarms.com/camedwards/2021/05/17/armed-citizen-rifle-stops-attempted-mass-shooting-n45239",
+          "source": "bearingarms",
+          "date": "2021-05-19",
+          "primaryTopic": "T05",
+          "shareTotal": 2,
+          "excerpt": "A shooting in Fort Smith, Arkansas that left an elderly woman dead could have had many more victims, according to neighbors, if an armed citizen hadn’t stepped up and put down the killer on Saturday morning. Police say that 87-year old Lois Hicks was shot and killed in her apartment by 26-year old Zachary Arnold, who then continued to fire rounds from a rifle at other apartments in the complex on the city’s south sid"
+        },
+        {
+          "bodyId": 98048,
+          "url": "https://adventuresinstatistics.wordpress.com/2016/06/16/mass-shootings-has-there-been-a-point-of-increase-of-incidents/",
+          "source": "wordpress",
+          "date": "2016-06-19",
+          "primaryTopic": "T05",
+          "shareTotal": 2,
+          "excerpt": "After several searches on the web following the terrible mass shooting on Saturday 6/11/16 at the Orlando nightclub I found that there hasn’t been much statistical analysis on the mass shooting phenomenon. Sure media sites will list the dates, rates of occurrences and the guns purchased (also whether or not they were legally purchased) but as I can find, no one has done a rigorous statistical analysis. First, let’s l"
+        },
+        {
+          "bodyId": 112844,
+          "url": "https://www.nytimes.com/2021/07/31/opinion/republicans-police-capitol-riot-trump.html",
+          "source": "nytimes",
+          "date": "2021-08-01",
+          "primaryTopic": "T05",
+          "shareTotal": 2,
+          "excerpt": "Advertisement Supported by Maureen Dowd By Maureen Dowd Opinion Columnist WASHINGTON — It was, I must admit, a virtuoso performance by Sean Hannity. Not since the sheriff in “Blazing Saddles” put a gun to his own head and took himself hostage has anyone executed such a nutty loop de loop. Opening his show Tuesday night, Hannity gave a monologue defending the police (and lacing into the usual suspects: Hunter, Kamala,"
+        }
+      ]
+    },
+    {
+      "clusterId": 1,
+      "size": 1093,
+      "shareCount": 1095,
+      "shareByGroup": {
+        "liberal": 100,
+        "conservative": 995
+      },
+      "groupSharePct": {
+        "liberal": 0.0913,
+        "conservative": 0.9087
+      },
+      "centroid": {
+        "x": 0.025789,
+        "y": 0.069813
+      },
+      "topTopics": [
+        {
+          "topic": "T09",
+          "label": "社会价值观",
+          "meanWeight": 0.3064
+        },
+        {
+          "topic": "T02",
+          "label": "社会与教育",
+          "meanWeight": 0.0872
+        },
+        {
+          "topic": "T11",
+          "label": "司法与法律",
+          "meanWeight": 0.0417
+        },
+        {
+          "topic": "T05",
+          "label": "公共安全",
+          "meanWeight": 0.0395
+        },
+        {
+          "topic": "T04",
+          "label": "外交与移民",
+          "meanWeight": 0.0388
+        }
+      ],
+      "keywords": [
+        "abortions",
+        "pregnancy",
+        "homosexual",
+        "homosexuality",
+        "parenthood",
+        "reproductive",
+        "christians",
+        "couples",
+        "christianity",
+        "lesbian",
+        "clinics",
+        "church"
+      ],
+      "representativeNews": [
+        {
+          "bodyId": 17811,
+          "url": "http://www.huffingtonpost.com/2015/02/26/austria-law-on-islam_n_6754012.html",
+          "source": "huffingtonpost",
+          "date": "2015-03-01",
+          "primaryTopic": "T09",
+          "shareTotal": 2,
+          "excerpt": "Austria's parliament passed a law on Wednesday that seeks to regulate how Islam is administered, singling out its large Muslim minority for treatment not applied to any other religious group. The \"Law on Islam\" bans foreign funding for Islamic organizations and requires any group claiming to represent Austrian Muslims to submit and use a standardized German translation of the Koran. The law met with little opposition"
+        },
+        {
+          "bodyId": 123814,
+          "url": "https://www.change.org/p/2016-ann%C3%A9e-internationale-de-la-coparentalit%C3%A9-international-year-of-co-parenting",
+          "source": "change",
+          "date": "2015-12-06",
+          "primaryTopic": "T09",
+          "shareTotal": 2,
+          "excerpt": "[English follow - Deutsch unten - Español abajo - čeština - Gaeilge - Italiano - Nederlands - Português] FRANÇAIS 2017 : Année internationale de la coparentalité Après l'année internationale de la famille en 1994 comme occasion de se rappeler que la famille constitue la cellule de base de la société et mérite donc une attention particulière, Suite à la résolution adoptée par l’Assemblée générale des Nations Unies int"
+        },
+        {
+          "bodyId": 134,
+          "url": "https://jonathanturley.org/2021/08/06/biden-administration-drops-lawsuit-protecting-pro-life-nurses/",
+          "source": "jonathanturley",
+          "date": "2021-08-06",
+          "primaryTopic": "T09",
+          "shareTotal": 1,
+          "excerpt": "The Biden Administration took a little discussed but significant action this month in dropping a lawsuit against the University of Vermont Medical Center for allegedly forcing pro-life nurses to participate in abortions. It is not clear if the Biden Administration believes that pro-life nurses can be forced to participate in procedures that they consider to be immoral. However, it is clear that they are not willing t"
+        }
+      ]
+    },
+    {
+      "clusterId": 2,
+      "size": 4090,
+      "shareCount": 4104,
+      "shareByGroup": {
+        "liberal": 359,
+        "conservative": 3745
+      },
+      "groupSharePct": {
+        "liberal": 0.0875,
+        "conservative": 0.9125
+      },
+      "centroid": {
+        "x": 0.005615,
+        "y": 0.001499
+      },
+      "topTopics": [
+        {
+          "topic": "T02",
+          "label": "社会与教育",
+          "meanWeight": 0.0646
+        },
+        {
+          "topic": "T05",
+          "label": "公共安全",
+          "meanWeight": 0.0524
+        },
+        {
+          "topic": "T03",
+          "label": "国会与政治资金",
+          "meanWeight": 0.0433
+        },
+        {
+          "topic": "T04",
+          "label": "外交与移民",
+          "meanWeight": 0.0432
+        },
+        {
+          "topic": "T01",
+          "label": "经济与环境政策",
+          "meanWeight": 0.0428
+        }
+      ],
+      "keywords": [
+        "deniers",
+        "illiteracy",
+        "gateway",
+        "pundit",
+        "newsweek",
+        "loop",
+        "biology",
+        "fails",
+        "npr",
+        "advertisement",
+        "logged",
+        "stars"
+      ],
+      "representativeNews": [
+        {
+          "bodyId": 13430,
+          "url": "http://www.esquire.com/news-politics/politics/news/a41941/ted-cruz-victoria-coates-national-security-advisor/",
+          "source": "esquire",
+          "date": "2016-02-09",
+          "primaryTopic": "T13",
+          "shareTotal": 2,
+          "excerpt": "Every product was carefully curated by an editor. We may earn a commission from these links. In fact, she's an art historian. After listening to Ted Cruz talk about his ISIS strategy during the December 15 Republican debate—\"making the sand glow\" and \"carpet bombing\" Syria—I asked, somewhat rhetorically, who could possibly be filling his head with such ridiculous notions. But now that Cruz has won Iowa, and he may wi"
+        },
+        {
+          "bodyId": 30049,
+          "url": "http://www.rightwingwatch.org/content/beck-hillary-clinton-will-be-having-sex-woman-white-house-desk-if-it-becomes-popular",
+          "source": "rightwingwatch",
+          "date": "2014-04-30",
+          "primaryTopic": "T12",
+          "shareTotal": 2,
+          "excerpt": "Browse our archive of posts by topic Browse our archive of posts on key right-wing groups Browse our archive of posts on key right-wing figures Read in-depth reports on key people, organizations and issues on the Right On the radio broadcast today, Glenn Beck and his co-hosts spent a segment attacking politicians who are now announcing their support for gay marriage after having publicly opposed it just a few years a"
+        },
+        {
+          "bodyId": 54164,
+          "url": "http://www.slate.com/articles/news_and_politics/politics/2015/12/the_uncanny_similarities_between_rob_ford_s_mayoral_candidacy_and_donald.single.html",
+          "source": "slate",
+          "date": "2015-12-28",
+          "primaryTopic": "T02",
+          "shareTotal": 2,
+          "excerpt": "Photo illustration by . Rob Ford by Geoff Robins/AFP/Getty Images. Donald Trump by Photo by Scott Olson/Getty Images. Excerpted from The Only Average Guy: Inside the Uncommon World of Rob Ford by John Filion. Out now from Random House Canada. Anger came easily to Rob Ford. So did the resentment, the mistrust, the gnawing in the gut that you weren’t getting something you deserved. Those same feelings festered across t"
+        }
+      ]
+    },
+    {
+      "clusterId": 3,
+      "size": 1069,
+      "shareCount": 1076,
+      "shareByGroup": {
+        "liberal": 114,
+        "conservative": 962
+      },
+      "groupSharePct": {
+        "liberal": 0.1059,
+        "conservative": 0.8941
+      },
+      "centroid": {
+        "x": -0.079279,
+        "y": -0.100502
+      },
+      "topTopics": [
+        {
+          "topic": "T06",
+          "label": "选举与民调",
+          "meanWeight": 0.4101
+        },
+        {
+          "topic": "T07",
+          "label": "特朗普与拜登",
+          "meanWeight": 0.0728
+        },
+        {
+          "topic": "T03",
+          "label": "国会与政治资金",
+          "meanWeight": 0.05
+        },
+        {
+          "topic": "T13",
+          "label": "罗姆尼",
+          "meanWeight": 0.0412
+        },
+        {
+          "topic": "T11",
+          "label": "司法与法律",
+          "meanWeight": 0.0376
+        }
+      ],
+      "keywords": [
+        "recount",
+        "rasmussen",
+        "electors",
+        "ballots",
+        "sampling",
+        "absentee",
+        "irregularities",
+        "turnout",
+        "nov",
+        "methodology",
+        "ballot",
+        "margin"
+      ],
+      "representativeNews": [
+        {
+          "bodyId": 9723,
+          "url": "http://www.southernminn.com/faribault_daily_news/opinion/article_69d7686a-f6f1-5427-8402-34410fd0580f.html",
+          "source": "southernminn",
+          "date": "2016-11-02",
+          "primaryTopic": "T06",
+          "shareTotal": 2,
+          "excerpt": "Please log in, or sign up for a new account and purchase a subscription to continue reading. Please purchase a subscription to continue reading. Your current subscription does not provide access to this content. ✓ Premium digital subscription ✓ Complete access to southernmin.com on your desktop, tablet and phone ✓ E-Editions of ALL print editions ✓ Cancel anytime ✓ Digital access on your desktop, tablet and phone ✓ F"
+        },
+        {
+          "bodyId": 44194,
+          "url": "http://www.rasmussenreports.com/public_content/lifestyle/general_lifestyle/july_2013/more_americans_view_blacks_as_racist_than_whites_hispanics",
+          "source": "rasmussenreports",
+          "date": "2013-07-03",
+          "primaryTopic": "T06",
+          "shareTotal": 2,
+          "excerpt": "Wednesday, July 03, 2013 Americans consider blacks more likely to be racist than whites and Hispanics in this country. Thirty-seven percent (37%) of American Adults think most black Americans are racist, according to a new Rasmussen Reports national telephone survey. Just 15% consider most white Americans racist, while 18% say the same of most Hispanic Americans. (To see survey question wording, click here.) There is"
+        },
+        {
+          "bodyId": 54844,
+          "url": "http://www.nytimes.com/2015/09/02/opinion/what-donald-trump-understands-about-republicans.html?ref=opinion",
+          "source": "nytimes",
+          "date": "2015-09-02",
+          "primaryTopic": "T06",
+          "shareTotal": 2,
+          "excerpt": "Advertisement Supported by By Thomas B. Edsall Donald Trump’s success is no surprise. The public and the press have focused on his defiant rejection of mannerly rhetoric, his putting into words of what others think privately. But the more important truth is that a half-century of Republican policies on race and immigration have made the party the home of an often angry and resentful white constituency — a constituenc"
+        }
+      ]
+    },
+    {
+      "clusterId": 4,
+      "size": 689,
+      "shareCount": 698,
+      "shareByGroup": {
+        "liberal": 169,
+        "conservative": 529
+      },
+      "groupSharePct": {
+        "liberal": 0.2421,
+        "conservative": 0.7579
+      },
+      "centroid": {
+        "x": -0.039104,
+        "y": -0.043937
+      },
+      "topTopics": [
+        {
+          "topic": "T12",
+          "label": "克林顿与桑德斯",
+          "meanWeight": 0.2829
+        },
+        {
+          "topic": "T07",
+          "label": "特朗普与拜登",
+          "meanWeight": 0.0741
+        },
+        {
+          "topic": "T03",
+          "label": "国会与政治资金",
+          "meanWeight": 0.0658
+        },
+        {
+          "topic": "T06",
+          "label": "选举与民调",
+          "meanWeight": 0.0552
+        },
+        {
+          "topic": "T13",
+          "label": "罗姆尼",
+          "meanWeight": 0.0506
+        }
+      ],
+      "keywords": [
+        "sanders",
+        "caucuses",
+        "bernie",
+        "vt",
+        "buttigieg",
+        "clinton",
+        "vermont",
+        "hillary",
+        "frontrunner",
+        "warren",
+        "dnc",
+        "iowa"
+      ],
+      "representativeNews": [
+        {
+          "bodyId": 1723,
+          "url": "http://www.nytimes.com/2016/03/18/us/politics/obama-hillary-clinton-bernie-sanders.html",
+          "source": "nytimes",
+          "date": "2016-03-17",
+          "primaryTopic": "T12",
+          "shareTotal": 2,
+          "excerpt": "Advertisement Supported by By Maggie Haberman and Michael D. Shear In unusually candid remarks, President Obama privately told a group of Democratic donors last Friday that Senator Bernie Sanders of Vermont was nearing the point at which his campaign against Hillary Clinton would end, and that the party must soon come together to back her. Mr. Obama acknowledged that Mrs. Clinton was perceived to have weaknesses as a"
+        },
+        {
+          "bodyId": 20360,
+          "url": "https://www.politico.com/story/2018/10/19/tulsi-gabbard-2020-presidential-bid-917418",
+          "source": "politico",
+          "date": "2018-10-19",
+          "primaryTopic": "T12",
+          "shareTotal": 2,
+          "excerpt": "Rep. Tulsi Gabbard has distinguished herself with an anti-interventionist approach to foreign policy and the Middle East. | Alex Wong/Getty Images Elections By ALEX THOMPSON 10/19/2018 05:02 PM EDT Democratic Rep. Tulsi Gabbard of Hawaii is considering running for president in 2020, a source with direct knowledge of her deliberations told . Rania Batrice, an adviser to the progressive congresswoman and deputy campaig"
+        },
+        {
+          "bodyId": 28908,
+          "url": "http://www.politico.com/story/2016/01/how-donald-trump-defeats-hillary-clinton-217868",
+          "source": "politico",
+          "date": "2016-01-19",
+          "primaryTopic": "T06",
+          "shareTotal": 2,
+          "excerpt": "2016 Obama’s black supporters are crucial to a Trump win, and pollsters say he has a chance with this bloc. By BEN SCHRECKINGER 01/19/2016 05:17 AM EST While few if any Republicans view Donald Trump as the party’s most electable nominee, some say he would bring unique assets to a general election. | AP Photo If Donald Trump becomes the next president of the United States, there will be plenty of surprises along the w"
+        }
+      ]
+    },
+    {
+      "clusterId": 5,
+      "size": 844,
+      "shareCount": 854,
+      "shareByGroup": {
+        "liberal": 89,
+        "conservative": 765
+      },
+      "groupSharePct": {
+        "liberal": 0.1042,
+        "conservative": 0.8958
+      },
+      "centroid": {
+        "x": -0.01338,
+        "y": -0.125621
+      },
+      "topTopics": [
+        {
+          "topic": "T10",
+          "label": "俄罗斯干预选举调查",
+          "meanWeight": 0.392
+        },
+        {
+          "topic": "T07",
+          "label": "特朗普与拜登",
+          "meanWeight": 0.079
+        },
+        {
+          "topic": "T03",
+          "label": "国会与政治资金",
+          "meanWeight": 0.0613
+        },
+        {
+          "topic": "T12",
+          "label": "克林顿与桑德斯",
+          "meanWeight": 0.0405
+        },
+        {
+          "topic": "T04",
+          "label": "外交与移民",
+          "meanWeight": 0.0404
+        }
+      ],
+      "keywords": [
+        "comey",
+        "strzok",
+        "yates",
+        "fisa",
+        "dossier",
+        "flynn",
+        "ig",
+        "mueller",
+        "steele",
+        "clapper",
+        "mccabe",
+        "classified"
+      ],
+      "representativeNews": [
+        {
+          "bodyId": 18760,
+          "url": "https://www.salon.com/2018/07/09/russian-bots-are-back-walkaway-attack-on-democrats-is-a-likely-kremlin-operation/",
+          "source": "salon",
+          "date": "2018-07-09",
+          "primaryTopic": "T10",
+          "shareTotal": 2,
+          "excerpt": "A little more than a year ago, I posted and pinned the following predictive tweet: “Get ready. A year from right now we'll be up to our asses in Russian fake news, malware, hacks, mayhem aimed at the midterms. Pinning this.” Granted, it wasn’t a difficult forecast knowing what we knew at the time. Today, in addition to prior intelligence community assessments indicating that Russia attacked the presidential election "
+        },
+        {
+          "bodyId": 33544,
+          "url": "https://lawandcrime.com/high-profile/federal-judge-who-slammed-ag-barr-obtains-unredacted-version-of-mueller-report/",
+          "source": "lawandcrime",
+          "date": "2020-03-31",
+          "primaryTopic": "T10",
+          "shareTotal": 2,
+          "excerpt": "A federal judge obtained the full and unredacted report on election interference and obstruction of justice prepared by former special counsel Robert Mueller on Monday. A two-page filing submitted by U.S. Department of Justice (DOJ) attorneys with the U.S. District Court for the District of Columbia notified Judge Reggie Walton of the delivery of the documents in question. The filing also noted DOJ’s compliance with "
+        },
+        {
+          "bodyId": 80630,
+          "url": "http://www.breitbart.com/big-government/2017/06/23/republican-lawmakers-call-for-investigation-into-james-comey-and-robert-mueller/",
+          "source": "breitbart",
+          "date": "2017-06-24",
+          "primaryTopic": "T10",
+          "shareTotal": 2,
+          "excerpt": "Three Republican House Oversight Committee members on Friday called for an investigation into former FBI Director James Comey and Special Counsel Robert Mueller for acting in a partisan manner and applying double standards when it came to the Obama and Trump administrations. Reps. Jim Jordan (OH), Mark Meadows (NC), and Jody Hice (GA) said Comey misled the American people last year when he agreed to then-Attorney Gen"
+        }
+      ]
+    },
+    {
+      "clusterId": 6,
+      "size": 732,
+      "shareCount": 736,
+      "shareByGroup": {
+        "liberal": 67,
+        "conservative": 669
+      },
+      "groupSharePct": {
+        "liberal": 0.091,
+        "conservative": 0.909
+      },
+      "centroid": {
+        "x": 0.007492,
+        "y": -0.018532
+      },
+      "topTopics": [
+        {
+          "topic": "T11",
+          "label": "司法与法律",
+          "meanWeight": 0.3058
+        },
+        {
+          "topic": "T03",
+          "label": "国会与政治资金",
+          "meanWeight": 0.0641
+        },
+        {
+          "topic": "T02",
+          "label": "社会与教育",
+          "meanWeight": 0.0568
+        },
+        {
+          "topic": "T07",
+          "label": "特朗普与拜登",
+          "meanWeight": 0.0472
+        },
+        {
+          "topic": "T09",
+          "label": "社会价值观",
+          "meanWeight": 0.0465
+        }
+      ],
+      "keywords": [
+        "appellate",
+        "ginsburg",
+        "circuit",
+        "justices",
+        "barrett",
+        "gorsuch",
+        "injunction",
+        "bader",
+        "judges",
+        "plaintiff",
+        "appeals",
+        "antonin"
+      ],
+      "representativeNews": [
+        {
+          "bodyId": 40151,
+          "url": "http://cliffkang.com/2016/01/16/should-businesses-have-stronger-trade-secret-protections-hr3326/",
+          "source": "cliffkang",
+          "date": "2016-01-16",
+          "primaryTopic": "T11",
+          "shareTotal": 2,
+          "excerpt": "Summary for Congressional bill HR 3326 (114th): In Depth: Vote Yet if you believe: Vote No if you believe: Congress.gov link to HR 3326 (This is the 1st draft of the summary for a bill in Polinav. Summary & In-Depth is non-partisan & Vote yes/no reasons are fact-checked. if you think something is wrong, should be added or deleted, comment below!) This one is fairly nonsensical to an average Joe, but it’s still import"
+        },
+        {
+          "bodyId": 48301,
+          "url": "http://www.cnn.com/2015/12/09/politics/alabama-dmv-closures-voting-rights/",
+          "source": "cnn",
+          "date": "2015-12-09",
+          "primaryTopic": "T06",
+          "shareTotal": 2,
+          "excerpt": "The U.S. Department of Transportation has just launched an investigation into Alabama The case revolves around the closing of Department of Motor Vehicle offices and whether that discriminates against African-Americans The U.S. Department of Transportation has just launched an investigation into whether Alabama is discriminating against African-American residents after announcing plans to shut down or reduce service "
+        },
+        {
+          "bodyId": 150585,
+          "url": "https://slate.com/news-and-politics/2021/01/biden-michael-pack-kathleen-kraninger-peter-robb.html",
+          "source": "slate",
+          "date": "2021-01-21",
+          "primaryTopic": "T11",
+          "shareTotal": 2,
+          "excerpt": "Many of Donald Trump’s most notorious appointees, including his Cabinet secretaries, resigned shortly before Joe Biden took office. But myriad officials whom Trump installed in the executive branch remained in spite of their antagonism toward the new president’s agenda. Hours into his presidency, Biden has already ousted three of his predecessors’ most unqualified and corrupt appointees. This clean break sends a clea"
+        }
+      ]
+    },
+    {
+      "clusterId": 7,
+      "size": 1847,
+      "shareCount": 1853,
+      "shareByGroup": {
+        "liberal": 156,
+        "conservative": 1697
+      },
+      "groupSharePct": {
+        "liberal": 0.0842,
+        "conservative": 0.9158
+      },
+      "centroid": {
+        "x": -0.019795,
+        "y": -0.061383
+      },
+      "topTopics": [
+        {
+          "topic": "T07",
+          "label": "特朗普与拜登",
+          "meanWeight": 0.2321
+        },
+        {
+          "topic": "T03",
+          "label": "国会与政治资金",
+          "meanWeight": 0.0585
+        },
+        {
+          "topic": "T13",
+          "label": "罗姆尼",
+          "meanWeight": 0.0504
+        },
+        {
+          "topic": "T02",
+          "label": "社会与教育",
+          "meanWeight": 0.0488
+        },
+        {
+          "topic": "T06",
+          "label": "选举与民调",
+          "meanWeight": 0.0412
+        }
+      ],
+      "keywords": [
+        "realdonaldtrump",
+        "pence",
+        "donald",
+        "kamala",
+        "elect",
+        "trump",
+        "joe",
+        "impeachment",
+        "vice",
+        "tweeted",
+        "biden",
+        "rally"
+      ],
+      "representativeNews": [
+        {
+          "bodyId": 69192,
+          "url": "http://www.dailymail.co.uk/~/article-4067376/index.html",
+          "source": "dailymail",
+          "date": "2016-12-28",
+          "primaryTopic": "T07",
+          "shareTotal": 2,
+          "excerpt": "By .com Reporter Published: 21:56 EDT, 26 December 2016 | Updated: 08:48 EDT, 27 December 2016 1.4k View comments A motorist boasted that he had refused to help a woman whose car was stuck in the snow after he spotted her Trump bumper sticker. Troy Brown took a picture of a stranded vehicle in the snow and posted it on Facebook with the caption: 'I was going to help her but she has a #Trump sticker on her car #CallYo"
+        },
+        {
+          "bodyId": 69277,
+          "url": "http://www.independent.co.uk/news/world/americas/us-politics/donald-trump-us-constitution-archaic-really-bad-fox-news-100-days-trump-popularity-ratings-barack-a7710781.html",
+          "source": "independent",
+          "date": "2017-04-30",
+          "primaryTopic": "T07",
+          "shareTotal": 2,
+          "excerpt": "Your account has been created Republican claims the checks and balances on power woven into the US system is to blame for his problems Find your bookmarks in your Premium section, under my profile Donald Trump has blamed the US constitution for the problems he has encountered during his first 100 days in office. In an interview with Fox News to mark the milestone, the Republican called the system of checks and balanc"
+        },
+        {
+          "bodyId": 101894,
+          "url": "http://www.cbsnews.com/news/more-unearthed-footage-trump-says-of-10-year-old-i-am-going-to-be-dating-her-in-10-years/",
+          "source": "cbsnews",
+          "date": "2016-10-13",
+          "primaryTopic": "T07",
+          "shareTotal": 2,
+          "excerpt": "Watch CBSN Live By Emily Schultheis Updated on: October 13, 2016 / 1:32 AM / CBS News As Republican nominee Donald Trump’s campaign tries to move past a recently released 2005 tape of his lewd remarks about women, more video of similar comments made by Trump is surfacing. In an “Entertainment Tonight” Christmas feature in 1992, Trump looked at a group of young girls and said he would be dating one of them in ten year"
+        }
+      ]
+    },
+    {
+      "clusterId": 8,
+      "size": 1438,
+      "shareCount": 1441,
+      "shareByGroup": {
+        "liberal": 90,
+        "conservative": 1351
+      },
+      "groupSharePct": {
+        "liberal": 0.0625,
+        "conservative": 0.9375
+      },
+      "centroid": {
+        "x": -0.113875,
+        "y": -0.013736
+      },
+      "topTopics": [
+        {
+          "topic": "T08",
+          "label": "医疗与公共卫生",
+          "meanWeight": 0.3902
+        },
+        {
+          "topic": "T01",
+          "label": "经济与环境政策",
+          "meanWeight": 0.0637
+        },
+        {
+          "topic": "T07",
+          "label": "特朗普与拜登",
+          "meanWeight": 0.0399
+        },
+        {
+          "topic": "T03",
+          "label": "国会与政治资金",
+          "meanWeight": 0.039
+        },
+        {
+          "topic": "T02",
+          "label": "社会与教育",
+          "meanWeight": 0.0374
+        }
+      ],
+      "keywords": [
+        "sars",
+        "insurers",
+        "premiums",
+        "fauci",
+        "infections",
+        "infectious",
+        "wuhan",
+        "flu",
+        "infection",
+        "diseases",
+        "vaccines",
+        "immunity"
+      ],
+      "representativeNews": [
+        {
+          "bodyId": 45120,
+          "url": "http://dailycaller.com/2013/11/05/obama-denies-you-can-keep-it-videotaped-promises/",
+          "source": "dailycaller",
+          "date": "2013-11-05",
+          "primaryTopic": "T08",
+          "shareTotal": 2,
+          "excerpt": "President Barack Obama told his enthusiastic supporters Monday night that he never promised what video recordings show him promising at least 29 times. The videos show Obama promising 300 million Americans that “if you like your health-care plan, you will be able to keep your health-care plan, period.” But that’s not what he really said, Obama announced Monday in a speech to about 200 Organizing for Action supporters"
+        },
+        {
+          "bodyId": 47155,
+          "url": "https://www.theguardian.com/us-news/2020/mar/28/trump-coronavirus-politics-us-health-disaster",
+          "source": "theguardian",
+          "date": "2020-03-28",
+          "primaryTopic": "T08",
+          "shareTotal": 2,
+          "excerpt": "The president was aware of the danger from the coronavirus – but a lack of leadership has created an emergency of epic proportions Last modified on Wed 6 Jan 2021 18.56 EST When the definitive history of the coronavirus pandemic is written, the date 20 January 2020 is certain to feature prominently. It was on that day that a 35-year-old man in Washington state, recently returned from visiting family in Wuhan in China"
+        },
+        {
+          "bodyId": 211139,
+          "url": "https://www.flashnewspk.com/2020/12/joe-biden-ready-to-get-publicly.html",
+          "source": "flashnewspk",
+          "date": "2020-12-16",
+          "primaryTopic": "T08",
+          "shareTotal": 2,
+          "excerpt": "Joe Biden ready to get publicly vaccinated Joe Biden ready to get publicly vaccinated The 78-year-old president-elect is among those at risk After former U.S. Presidents Barack Obama, George W. Bush and Bill Clinton, it's the turn of a president-elect to advertise the Covid-19 vaccine. Biden said Tuesday he was ready to get vaccinated \"in public\" as soon as he can, a day after the United States launched a massive nat"
+        }
+      ]
+    },
+    {
+      "clusterId": 9,
+      "size": 1819,
+      "shareCount": 1827,
+      "shareByGroup": {
+        "liberal": 138,
+        "conservative": 1689
+      },
+      "groupSharePct": {
+        "liberal": 0.0755,
+        "conservative": 0.9245
+      },
+      "centroid": {
+        "x": 0.063874,
+        "y": 0.28736
+      },
+      "topTopics": [
+        {
+          "topic": "T02",
+          "label": "社会与教育",
+          "meanWeight": 0.3827
+        },
+        {
+          "topic": "T05",
+          "label": "公共安全",
+          "meanWeight": 0.0533
+        },
+        {
+          "topic": "T09",
+          "label": "社会价值观",
+          "meanWeight": 0.0502
+        },
+        {
+          "topic": "T01",
+          "label": "经济与环境政策",
+          "meanWeight": 0.048
+        },
+        {
+          "topic": "T04",
+          "label": "外交与移民",
+          "meanWeight": 0.038
+        }
+      ],
+      "keywords": [
+        "campus",
+        "professors",
+        "campuses",
+        "classroom",
+        "students",
+        "colleges",
+        "curriculum",
+        "faculty",
+        "administrators",
+        "universities",
+        "marginalized",
+        "teachers"
+      ],
+      "representativeNews": [
+        {
+          "bodyId": 7628,
+          "url": "https://objectivismforintellectuals.wordpress.com/2015/07/18/other-people-as-egoistic-values-versus-other-people-as-objects-of-self-sacrifice-in-ayn-rands-philosophy/",
+          "source": "wordpress",
+          "date": "2015-07-19",
+          "primaryTopic": "T02",
+          "shareTotal": 2,
+          "excerpt": "Ayn Rand Objectivism, the philosophy of the novelist and philosopher, Ayn Rand, is well known for advocating the pursuit of your own self-interest. Many people take this to mean that Ayn Rand thought that you should ignore the well-being of other people. But this is not what Ayn Rand thought, and this is not what Objectivism says. Objectivism holds that contributing to other people’s well-being can be in your self-in"
+        },
+        {
+          "bodyId": 21355,
+          "url": "http://www.independentsentinel.com/saudi-sheikh-establishes-a-sharia-law-school-at-yale-for-10-million/",
+          "source": "independentsentinel",
+          "date": "2015-09-14",
+          "primaryTopic": "T02",
+          "shareTotal": 2,
+          "excerpt": "A Saudi Arabian banking and real estate CEO Abdallah S. Kamel, aka HE Sheikh Saleh Abdullah Kamel, gave a $10 million gift to create the Abdallah S. Kamel Center for the Study of Islamic Law and Civilization at Yale Law School. Yale will allegedly ensure the center’s work is integrated into the life of the law school. Since Islamic law and Sharia are in direct conflict with U.S. law and our constitution, it is unclea"
+        },
+        {
+          "bodyId": 32216,
+          "url": "http://www.breitbart.com/california/2015/02/24/california-public-school-promotes-white-space-to-unlearn-racism/",
+          "source": "breitbart",
+          "date": "2015-02-25",
+          "primaryTopic": "T02",
+          "shareTotal": 2,
+          "excerpt": "In a state where leftists use the public schools to promote their socialist ideology with impunity, imagine my surprise when a teacher handed out a flyer promoting racism. A parent of a high schooler sent me the following flyer that was handed out in one of her son’s classes at El Camino Real High School in Woodland Hills, California. I had no idea that it was acceptable in public high schools in California to promot"
+        }
+      ]
+    },
+    {
+      "clusterId": 10,
+      "size": 1392,
+      "shareCount": 1400,
+      "shareByGroup": {
+        "liberal": 159,
+        "conservative": 1241
+      },
+      "groupSharePct": {
+        "liberal": 0.1136,
+        "conservative": 0.8864
+      },
+      "centroid": {
+        "x": -0.070372,
+        "y": -0.074423
+      },
+      "topTopics": [
+        {
+          "topic": "T03",
+          "label": "国会与政治资金",
+          "meanWeight": 0.2968
+        },
+        {
+          "topic": "T07",
+          "label": "特朗普与拜登",
+          "meanWeight": 0.0592
+        },
+        {
+          "topic": "T01",
+          "label": "经济与环境政策",
+          "meanWeight": 0.0588
+        },
+        {
+          "topic": "T06",
+          "label": "选举与民调",
+          "meanWeight": 0.0501
+        },
+        {
+          "topic": "T04",
+          "label": "外交与移民",
+          "meanWeight": 0.0418
+        }
+      ],
+      "keywords": [
+        "boehner",
+        "filibuster",
+        "mcconnell",
+        "pac",
+        "donor",
+        "donors",
+        "caucus",
+        "mitch",
+        "shutdown",
+        "donations",
+        "reid",
+        "schumer"
+      ],
+      "representativeNews": [
+        {
+          "bodyId": 60631,
+          "url": "http://www.saintpetersblog.com/archives/236488",
+          "source": "saintpetersblog",
+          "date": "2015-07-29",
+          "primaryTopic": "T03",
+          "shareTotal": 2,
+          "excerpt": "Nancy Watkins, the South Tampa CPA who has served as campaign treasurer for hundreds of local and national Republicans, will not run for the Florida House District 60 seat being vacated this fall by Dana Young. Watkins, who has never run for public office before, had been rumored to be seriously considering running for the seat, which encompasses South Tampa, northwest Hillsborough County, and a slice of South Hillsb"
+        },
+        {
+          "bodyId": 64981,
+          "url": "https://www.nbcnews.com/politics/congress/house-democrats-draw-line-no-bipartisan-cooperation-republicans-who-questioned-n1261015",
+          "source": "nbcnews",
+          "date": "2021-03-14",
+          "primaryTopic": "T03",
+          "shareTotal": 2,
+          "excerpt": "Sections TV Featured More from NBC Follow NBC News WASHINGTON – Freshman Rep. Jake Auchincloss, a Democrat, has begun turning to an unusual source when trying to decide whether he wants to work with a Republican he thinks makes a good point during committee hearings: Google. The Massachusetts lawmaker says he knows his constituents want him to work across the aisle, but he's drawing “a sharp red line” at working with"
+        },
+        {
+          "bodyId": 90296,
+          "url": "https://www.politico.com/story/2019/01/16/pelosi-asks-trump-to-reschedule-state-of-the-union-address-1103047",
+          "source": "politico",
+          "date": "2019-01-16",
+          "primaryTopic": "T03",
+          "shareTotal": 2,
+          "excerpt": "\"I suggest that we work together to determine another suitable date after government has re-opened for this address or for you to consider delivering your State of the Union address in writing to the Congress on January 29th,\" Nancy Pelosi wrote in a letter to President Donald Trump. | M. Scott Mahaskey/ Government Shutdown The House speaker is citing security concerns, but Democrats also don't want to give Trump a p"
+        }
+      ]
+    },
+    {
+      "clusterId": 11,
+      "size": 1713,
+      "shareCount": 1722,
+      "shareByGroup": {
+        "liberal": 127,
+        "conservative": 1595
+      },
+      "groupSharePct": {
+        "liberal": 0.0738,
+        "conservative": 0.9262
+      },
+      "centroid": {
+        "x": -0.008291,
+        "y": -0.07063
+      },
+      "topTopics": [
+        {
+          "topic": "T04",
+          "label": "外交与移民",
+          "meanWeight": 0.3745
+        },
+        {
+          "topic": "T07",
+          "label": "特朗普与拜登",
+          "meanWeight": 0.06
+        },
+        {
+          "topic": "T02",
+          "label": "社会与教育",
+          "meanWeight": 0.0464
+        },
+        {
+          "topic": "T05",
+          "label": "公共安全",
+          "meanWeight": 0.0462
+        },
+        {
+          "topic": "T01",
+          "label": "经济与环境政策",
+          "meanWeight": 0.0458
+        }
+      ],
+      "keywords": [
+        "assad",
+        "arab",
+        "migrants",
+        "missile",
+        "syria",
+        "palestinian",
+        "syrian",
+        "refugees",
+        "missiles",
+        "migrant",
+        "refugee",
+        "iran"
+      ],
+      "representativeNews": [
+        {
+          "bodyId": 7142,
+          "url": "https://www.theperspective.com/perspectives/politics/west-intervene-syria/",
+          "source": "theperspective",
+          "date": "2018-04-10",
+          "primaryTopic": "T04",
+          "shareTotal": 2,
+          "excerpt": "More results... A US-led joint strike in Syria is the best reaction to the recent chemical attack by Assad’s regime, holds David A. Andelman of CNN. France has pushed hard for this option, publicly commenting that a red line has been crossed. President Trump, who is ultimately the biggest decision-maker, would do well to follow through with this plan. If he refrains from stronger military intervention, he risks mirro"
+        },
+        {
+          "bodyId": 12707,
+          "url": "https://www.thedailybeast.com/trump-authorized-strikes-on-iran-but-called-it-off-abruptly-when-planes-were-already-preparing-to-hit-nyt?via=twitter_page",
+          "source": "thedailybeast",
+          "date": "2019-06-21",
+          "primaryTopic": "T04",
+          "shareTotal": 2,
+          "excerpt": "SEARCH The president gave approval to strike multiple sites and planes were in the air when he decided against it. News Editor News Correspondent President Trump says he abruptly canceled a planned military strike on Iran on Thursday night. He confirmed media reports that he had a last-minute change of heart by saying that the U.S. military was “cocked and loaded” before he changed his mind. Trump approved U.S. strik"
+        },
+        {
+          "bodyId": 83885,
+          "url": "https://mobile-reuters-com.cdn.ampproject.org/v/s/mobile.reuters.com/article/amp/idUSKBN1JJ176?amp_js_v=a2&amp_gsa=1&usqp=mq331AQECAE4AQ%3D%3D#referrer=https://www.google.com&amp_tf=From%20%251%24s&ampshare=https%3A%2F%2Fwww.reuters.com%2Farticle%2Fus-europe-migrants-summit%2Fdivided-eu-leaders-convene-for-emergency-talks-on-migration-idUSKBN1JJ176",
+          "source": "ampproject",
+          "date": "2018-06-24",
+          "primaryTopic": "T04",
+          "shareTotal": 2,
+          "excerpt": "BRUSSELSBRUSSELS (Reuters) - German Chancellor Angela Merkel said on Sunday she would seek direct deals with separate European Union states on migration, conceding the bloc had failed to find a joint solution to the issue threatening her government. Since Mediterranean arrivals spiked in 2015, when more than a million refugees and migrants reached the bloc, EU leaders have been at odds over how to handle them. The fe"
+        }
+      ]
+    },
+    {
+      "clusterId": 12,
+      "size": 1512,
+      "shareCount": 1524,
+      "shareByGroup": {
+        "liberal": 226,
+        "conservative": 1298
+      },
+      "groupSharePct": {
+        "liberal": 0.1483,
+        "conservative": 0.8517
+      },
+      "centroid": {
+        "x": -0.194108,
+        "y": 0.080241
+      },
+      "topTopics": [
+        {
+          "topic": "T01",
+          "label": "经济与环境政策",
+          "meanWeight": 0.4119
+        },
+        {
+          "topic": "T08",
+          "label": "医疗与公共卫生",
+          "meanWeight": 0.0589
+        },
+        {
+          "topic": "T03",
+          "label": "国会与政治资金",
+          "meanWeight": 0.0577
+        },
+        {
+          "topic": "T02",
+          "label": "社会与教育",
+          "meanWeight": 0.0539
+        },
+        {
+          "topic": "T04",
+          "label": "外交与移民",
+          "meanWeight": 0.0435
+        }
+      ],
+      "keywords": [
+        "emissions",
+        "carbon",
+        "greenhouse",
+        "wages",
+        "recession",
+        "gdp",
+        "warming",
+        "deficits",
+        "solar",
+        "climate",
+        "wage",
+        "electric"
+      ],
+      "representativeNews": [
+        {
+          "bodyId": 22910,
+          "url": "http://www.breitbart.com/big-government/2016/01/17/poor-hurt-walmart-closes-la-stores-over-15-minimum-wage/",
+          "source": "breitbart",
+          "date": "2016-01-18",
+          "primaryTopic": "T01",
+          "shareTotal": 2,
+          "excerpt": "Los Angeles residents of impoverished Chinatown were shocked to learn on January 17 that the Walmart they pleaded for years to get would be shut down at 7 p.m. Sunday evening due to the city’s new $15 minimum wage ordinance, and union harassment. (Update: The closure was described by the company as one of 154 closures “that took into account a number of factors, including financial performance as well as strategic al"
+        },
+        {
+          "bodyId": 26983,
+          "url": "http://www.forbes.com/sites/ryanellis/2015/01/19/obamas-new-state-of-the-union-tax-hike-on-middle-class-529-college-savers/",
+          "source": "forbes",
+          "date": "2015-01-22",
+          "primaryTopic": "T01",
+          "shareTotal": 2,
+          "excerpt": "Hoping to dominate the narrative on a holiday weekend and on the eve of the annual \"State of the Union\" speech, the Obama White House late Saturday night leaked some of the new tax ideas in their upcoming budget. Thankfully, those of us with several kids and no life were home at the time, so I penned Americans for Tax Reform's analysis of the major tax hikes in the leak before the stroke of midnight. If the intention"
+        },
+        {
+          "bodyId": 47040,
+          "url": "https://michaelfeuerstein.medium.com/housing-market-tenants-rent-and-evictions-oh-d30ff3eef6c5",
+          "source": "medium",
+          "date": "2021-08-03",
+          "primaryTopic": "T01",
+          "shareTotal": 2,
+          "excerpt": "Sign in Joesph Feuerstein Aug 3·13 min read By Joseph Feuerstein In most major cities and outlining major counties throughout the United States regardless of political affiliation, one third owns houses, two-thirds rent, pointing to a silent sign of further gentrification and classism. Let’s talk about houses, the cost of living Generationally, and its possible Trends moving Forward over the next 30–40 yrs. First Let"
+        }
+      ]
+    }
+  ]
+}
