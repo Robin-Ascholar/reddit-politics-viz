@@ -1,3 +1,4 @@
+import { decode } from "../../services/a6";
 import { useEffect, useMemo, useRef, useState } from "react";
 import "./projection.css";
 type Point = {
@@ -47,11 +48,11 @@ async function read(method: Method, signal: AbortSignal): Promise<Data> {
           method +
           "/a7_" +
           file +
-          ".json",
+          (file === "news_points" ? ".json.gz" : ".json"),
         { signal },
       );
       if (!res.ok) throw Error(file + " 加载失败");
-      return res.json();
+      return file === "news_points" ? decode(await res.arrayBuffer()) : res.json();
     }),
   );
   if (

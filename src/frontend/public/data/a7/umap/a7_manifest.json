@@ -24,7 +24,7 @@
     "n_exemplars": 3
   },
   "files": [
-    "a7_news_points.json",
+    "a7_news_points.json.gz",
     "a7_clusters.json",
     "a7_topic_river.json",
     "a7_manifest.json"
