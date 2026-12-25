@@ -43,7 +43,9 @@ function arrange(rows: Entry[], width: number) {
   });
 }
 type Dot = ReturnType<typeof arrange>[number]["dots"][number];
-export default function Explorer() {
+import Projection from "./Projection";
+export default function Explorer(){return new URLSearchParams(location.search).get("space")==="a7"?<Projection/>:<EvidenceSpace/>}
+function EvidenceSpace() {
   const [rows, setRows] = useState<Entry[]>([]),
     [error, fail] = useState(""),
     [tag, select] = useState(""),
@@ -208,6 +210,7 @@ export default function Explorer() {
           <small>REDDIT　 /　 V0　·　A6 非测试集</small>
           <h1>政治新闻摘录探索</h1>
         </div>
+        <a href="?view=explorer&space=a7">A7 主题投影 · 模拟联调 ↗</a>
         <a href="?">返回完整分析 ↗</a>
       </header>
       <Compare
