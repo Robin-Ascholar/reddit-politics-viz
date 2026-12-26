@@ -771,6 +771,16 @@ const currentView =
 // 真实课程数据页面
 
 if (!currentView || currentView === "atlas" || (currentView === "explorer" && new URLSearchParams(location.search).get("space") !== "a7")) {
+  // Honor explicit links on first visit. Reload always starts on the cover.
+  const navigation = performance.getEntriesByType("navigation")[0] as PerformanceNavigationTiming | undefined;
+  if (navigation?.type === "reload") {
+    history.scrollRestoration = "manual";
+    const url = new URL(location.href);
+    if (currentView === "explorer") url.searchParams.delete("view");
+    if (url.hash === "#desk") url.hash = "";
+    if (url.href !== location.href) history.replaceState(history.state, "", url);
+    window.scrollTo({ top: 0, left: 0, behavior: "instant" });
+  }
   const Atlas = lazy(() => import("./Atlas"));
   root.render(<Suspense fallback="加载主题空间…"><Atlas /></Suspense>);
 } else if (currentView === "explorer") {

@@ -943,6 +943,376 @@ body:has(#atlas) {
   color: var(--edge);
   margin: 14px 0 6px;
 }
+#desk .mapTools,
+#desk .foldTools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 5px;
+  margin-bottom: 6px;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+#desk .foldTools strong {
+  margin-right: auto;
+  color: #b7daf9;
+}
+#desk .mapTools output {
+  min-width: 46px;
+  text-align: center;
+}
+#desk .mapTools button,
+#desk .foldTools button {
+  padding: 4px 9px;
+  font-size: 12px;
+}
+#desk .mapTools button:disabled {
+  opacity: 0.46;
+}
+#desk .mapTools button:nth-child(5) {
+  margin-left: auto;
+}
+@media (min-width: 1100px) {
+  #desk main.atlasRails {
+    position: relative;
+    display: block;
+    --rail: 19%;
+    --left: var(--rail);
+    --right: var(--rail);
+    height: 100%;
+    min-height: 0;
+  }
+  #desk main.atlasRails:is(.fold1, .fold3) {
+    --left: 0%;
+  }
+  #desk main.atlasRails:is(.fold2, .fold3) {
+    --right: 0%;
+  }
+  #desk main.atlasRails > :is(article, section) {
+    height: 100%;
+    padding-left: calc(var(--left) + 18px);
+    padding-right: calc(var(--right) + 18px);
+    background:
+      radial-gradient(ellipse at left, #12325980, transparent 45%),
+      radial-gradient(ellipse at right, #572b4744, transparent 45%), #09172b;
+  }
+  #desk main.atlasRails aside {
+    position: absolute;
+    top: 9px;
+    bottom: 9px;
+    width: var(--rail);
+    z-index: 2;
+    background: #10213ac9;
+    backdrop-filter: blur(14px);
+    box-shadow: 0 10px 22px #0004;
+    overscroll-behavior: contain;
+  }
+  #desk main.atlasRails aside:first-child {
+    left: 9px;
+  }
+  #desk main.atlasRails aside:last-child {
+    right: 9px;
+  }
+}
+@media (max-width: 1099px) {
+  #desk main.floatMap:is(.fold1, .fold3) aside:first-child,
+  #desk main.floatMap:is(.fold2, .fold3) aside:last-child {
+    display: none;
+  }
+}
+#desk nav button {
+  border: 0;
+  border-radius: 6px;
+  font: inherit;
+  cursor: pointer;
+}
+#desk .railGrip {
+  display: none;
+}
+#desk .floatMap .asplit section {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  grid-template-rows: auto minmax(190px, 1fr);
+  gap: 5px 14px;
+}
+#desk .floatMap .amap {
+  grid-column: 1/-1;
+}
+#desk .floatMap :is(.mapTools, .foldTools) {
+  margin: 0;
+  gap: 4px;
+}
+#desk .floatMap .mapTools {
+  border-radius: 9px;
+  padding: 4px;
+  background: #102642cc;
+  box-shadow: 0 4px 14px #02071733;
+}
+@media (max-width: 1240px) {
+  #desk .floatMap .asplit section {
+    display: flex;
+  }
+}
+@media (min-width: 1100px) {
+  #desk main.atlasRails {
+    overflow: hidden;
+    border-radius: 14px;
+    background:
+      radial-gradient(#7095c026 1px, transparent 1px) 0 0/18px 18px,
+      linear-gradient(105deg, #10294a, #08182e 45%, #221c33);
+  }
+  #desk main.atlasRails > :is(article, section) {
+    background: transparent;
+    animation: none;
+    padding-inline: calc(var(--left) + 33px) calc(var(--right) + 33px);
+    transition: padding 0.3s ease;
+  }
+  #desk main.atlasRails aside {
+    background: linear-gradient(145deg, #193354b8, #091425bb);
+    border-color: #9bc9ed40;
+    backdrop-filter: blur(16px);
+    transition:
+      transform 0.3s ease,
+      visibility 0.3s;
+    box-shadow: 0 9px 30px #02091266;
+  }
+  #desk main.atlasRails:is(.fold1, .fold3) aside:first-child {
+    transform: translateX(-110%);
+    visibility: hidden;
+  }
+  #desk main.atlasRails:is(.fold2, .fold3) aside:last-child {
+    transform: translateX(110%);
+    visibility: hidden;
+  }
+  #desk .floatMap .foldTools button:is(:first-child, :last-child) {
+    display: none;
+  }
+  #desk main.atlasRails .railGrip {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    z-index: 4;
+    display: grid;
+    place-items: center;
+    width: 24px;
+    height: 70px;
+    color: #ace0ff;
+    background: #173757;
+    border: 1px solid #699ace80;
+    box-shadow: 0 5px 18px #03091788;
+    border-radius: 12px;
+    font: 24px Arial;
+    padding: 0;
+    transition:
+      left 0.3s ease,
+      right 0.3s ease;
+  }
+  #desk .railGrip.west {
+    left: calc(var(--left) + 5px);
+  }
+  #desk .railGrip.east {
+    right: calc(var(--right) + 5px);
+    color: #ffc1bb;
+    background: #402839;
+    border-color: #fb8d8566;
+  }
+  #desk .railGrip:hover {
+    filter: brightness(1.45);
+  }
+}
+@media (min-width: 1100px) {
+  #desk .atlas main.atlasRails {
+    height: auto;
+    --rail: 20%;
+  }
+  #desk main.atlasRails > aside {
+    border-radius: 13px;
+  }
+  #desk main.atlasRails > aside:first-child {
+    border-top-color: #579cf5;
+  }
+  #desk main.atlasRails > aside:last-child {
+    border-top-color: #fb8980;
+  }
+  #desk main.atlasRails > .railGrip:focus-visible {
+    outline: 2px solid white;
+  }
+}
+#desk .clouds section {
+  --accent: #80c6ff;
+}
+#desk .clouds section + section {
+  --accent: #ff998c;
+}
+#desk .clouds mark,
+#desk .atlas mark {
+  background: var(--accent, #9fdfff);
+  color: #071326;
+  border-radius: 3px;
+  font-weight: bold;
+  padding: 0 3px;
+}
+#desk .clouds .aquote {
+  position: relative;
+  line-height: 1.65;
+  padding: 6px 9px;
+  border-left: 2px solid var(--accent);
+}
+#desk .contexts {
+  margin-top: 12px;
+  overflow: auto;
+  scrollbar-width: thin;
+  font-size: 13px;
+}
+#desk .contexts button {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  gap: 6px;
+  width: 100%;
+  padding: 10px 4px;
+  border-radius: 0;
+  background: transparent;
+  border-bottom: 1px solid #263953;
+  color: #dfeafa;
+  font: 13px/1.5 Arial;
+  text-align: left;
+}
+#desk .contexts button:hover {
+  background: #203854;
+}
+.contexts span {
+  white-space: pre;
+  overflow: hidden;
+}
+.contexts span:first-child {
+  display: flex;
+  justify-content: flex-end;
+}
+#desk .clouds .aquote mark.hitFocus {
+  outline: 1px solid white;
+  outline-offset: 1px;
+}
+#desk .axesChoice {
+  display: inline-flex;
+  gap: 2px;
+  background: #071526;
+  border: 1px solid #304969;
+  border-radius: 8px;
+  padding: 2px;
+}
+#desk .axesChoice button {
+  font-size: 12px;
+  padding: 4px 11px;
+  background: transparent;
+  color: #adc4df;
+}
+#desk .axesChoice button[aria-pressed="true"] {
+  background: #285079;
+  color: white;
+  box-shadow: inset 0 -2px #85d5ff;
+}
+html.atlasSwap #desk > main,
+html.atlasSwap #desk > .atlas {
+  view-transition-name: atlas-content;
+}
+html.atlasSwap::view-transition-group(atlas-content) {
+  animation-duration: 280ms;
+  animation-timing-function: ease-out;
+}
+html.atlasSwap::view-transition-old(root) {
+  animation: none;
+  opacity: 0;
+}
+html.atlasSwap::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+html.atlasSwap::view-transition-new(atlas-content) {
+  animation: none;
+  mix-blend-mode: normal;
+  z-index: 1;
+}
+html.atlasSwap::view-transition-old(atlas-content) {
+  mix-blend-mode: normal;
+  z-index: 2;
+  animation: atlasDissolve 280ms ease-in-out both;
+  transform-origin: var(--atlas-origin, center);
+}
+html.atlasSwap.atlasZoom::view-transition-old(atlas-content) {
+  animation: atlasFocus 390ms cubic-bezier(0.3, 0.05, 0.25, 1) both;
+}
+@keyframes atlasDissolve {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+@keyframes atlasFocus {
+  from {
+    opacity: 1;
+    transform: scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: scale(1.1);
+  }
+}
+#desk nav.atlasTabs {
+  position: relative;
+  isolation: isolate;
+}
+#desk nav.atlasTabs:before {
+  content: "";
+  pointer-events: none;
+  position: absolute;
+  left: 0;
+  top: 0;
+  transform: translate3d(var(--tab-x, 0px), var(--tab-y, 0px), 0);
+  width: var(--tab-w, 0px);
+  height: var(--tab-h, 0px);
+  border-radius: 7px;
+  background: linear-gradient(115deg, #264c78, #203858);
+  box-shadow:
+    inset 0 -2px #8fd7ff,
+    inset 0 0 0 1px #81c6ff26,
+    0 3px 14px #338dff20;
+  z-index: -1;
+}
+#desk nav.atlasTabs button.on {
+  background: transparent;
+  box-shadow: none;
+  color: #f2faff;
+}
+#desk nav.atlasTabs button:hover {
+  color: white;
+  background: #a4d7ff10;
+}
+#desk > main > article,
+#desk .replay section,
+#desk .study2 .cloud {
+  animation: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  #desk nav.atlasTabs:before {
+    transition:
+      transform 0.32s cubic-bezier(0.2, 0.78, 0.24, 1),
+      width 0.28s ease,
+      height 0.18s ease;
+  }
+  #desk nav.atlasTabs button {
+    transition:
+      color 0.18s,
+      background-color 0.18s;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  #desk main.atlasRails * {
+    transition: none !important;
+  }
+}
+
 .coverage {
   background: #263957;
   height: 7px;
