@@ -17,6 +17,7 @@ import {
   type CoActivityData,
   type CoActivityPair,
 } from './coActivityStats';
+import CrossParticipation from './CrossParticipation';
 
 // ============================================================
 // 视觉配置区（接口文档未规定、由 B 设定，A 有统一规范时在此修改）
@@ -722,6 +723,7 @@ export default function CommunityMatrix({
           )}
         </div>
         {realScopeAlert}
+        <CrossParticipation />
       </div>
     );
   }

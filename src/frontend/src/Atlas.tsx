@@ -1,4 +1,5 @@
 import { EvidenceSpace } from "./components/explorer/Explorer";
+import AtlasCrossParticipation from "./components/AtlasCrossParticipation";
 import { useEffect, useState, useRef, useMemo } from "react";
 import "./atlas.css";
 type Point = {
@@ -1976,18 +1977,21 @@ function Desk({
                       {...{ topics, low, high, topic, rows: replies, save }}
                     />
                   ) : (
-                    <Orbit
-                      ranked={
-                        ranked.includes(active)
-                          ? ranked
-                          : [...ranked.slice(0, 11), active]
-                      }
-                      active={active}
-                      pick={B}
-                      common={common}
-                      topics={topics}
-                      select={select}
-                    />
+                    <>
+                      <Orbit
+                        ranked={
+                          ranked.includes(active)
+                            ? ranked
+                            : [...ranked.slice(0, 11), active]
+                        }
+                        active={active}
+                        pick={B}
+                        common={common}
+                        topics={topics}
+                        select={select}
+                      />
+                      <AtlasCrossParticipation />
+                    </>
                   )}
                 </>
               )}

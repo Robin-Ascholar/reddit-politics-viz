@@ -53,6 +53,16 @@ python src/analysis/community_relations/review_messages.py --second ../a5-review
 
 第二人只接收本地盲审表及编码手册，按随机顺序填写 topics 和 reason。部分复核时另存仅包含已完成行的文件。最后一条命令返回标签集合完全一致比例及分歧指纹。原文和上下文仅供本地复核。
 
+## 前端导出
+
+复核结果已由 [`export_cross_participation.py`](../../../src/analysis/community_relations/export_cross_participation.py) 对接为前端 JSON。脚本重建 173 条消息指纹，逐项核对本目录的 `summary.csv`、`communities.csv` 与 A5 社区对表，只输出聚合计数、主题代码和社区证据，不输出消息正文、作者、指纹或判断依据。
+
+```bash
+python src/analysis/community_relations/export_cross_participation.py
+```
+
+输出写到 `src/frontend/public/data/cross_participation_2024.json`，并由 V5 的跨倾向互动视图读取。`socialism`（左翼非两党）和 `progressive`（低置信进步派候选）保留为方向线索，但不并入两党方向跨阵营对照。
+
 ## 回复匹配
 
 [状态](status.json) 中 `direct_replies: null` 表示缺失原生关系。2024 年源文件没有评论、帖子和父节点 ID。尝试连接 Arctic Shift 时请求超时，未取得可核验的新记录。可从同一时期另行取得含父评论的 JSONL，每行包含 id、subreddit、author、created_utc、body、parent_id 和 link_id。

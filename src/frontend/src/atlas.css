@@ -1027,3 +1027,345 @@ body:has(#atlas) {
     line-height: 1.5;
   }
 }
+
+/* 2024 V5 跨阵营共同参与：逐条复核的补充视图（独立于 A7 时间/主题筛选） */
+.xatlas {
+  margin-top: 18px;
+  padding-top: 14px;
+  border-top: 1px solid #253a55;
+  color: #dcecff;
+}
+.xhead {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px 8px;
+  margin-bottom: 8px;
+}
+.xhead strong {
+  font-size: 16px;
+  color: #f1f8ff;
+}
+.xhead small {
+  margin-left: auto;
+}
+.xtag {
+  display: inline-block;
+  padding: 1px 7px;
+  border: 1px solid #435879;
+  border-radius: 5px;
+  background: #142642;
+  color: #c7dbf4;
+  font-size: 11px;
+  line-height: 1.6;
+}
+.xnotice {
+  padding: 9px 12px;
+  border: 1px solid #66552f;
+  border-radius: 9px;
+  background: #2a2418;
+  color: #f1dfb8;
+  font-size: 12px;
+  line-height: 1.75;
+}
+.xnotice b {
+  color: #ffe7ae;
+}
+.xpairs {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 11px;
+}
+.xpairs small {
+  margin-right: 3px;
+}
+#atlas .xpairs button,
+#atlas .xday-tools button {
+  padding: 5px 9px;
+  border: 1px solid #2a4363;
+  border-radius: 6px;
+  background: #14274a;
+  color: #d5e5f8;
+  font-size: 12px;
+  cursor: pointer;
+}
+#atlas .xpairs button:hover,
+#atlas .xday-tools button:hover {
+  box-shadow: inset 0 0 0 1px var(--mint);
+}
+#atlas .xpairs button.on,
+#atlas .xday-tools button.on {
+  background: var(--mint);
+  border-color: var(--mint);
+  color: #06222c;
+}
+.xlow {
+  margin-top: 9px;
+  padding: 6px 10px;
+  border-radius: 7px;
+  background: #392b1e;
+  color: #ffd99b;
+  font-size: 12px;
+}
+.xloading {
+  padding: 12px 0;
+  color: #98b3d1;
+  font-size: 12px;
+}
+.xmetrics {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 8px;
+  margin-top: 11px;
+}
+.xmetric {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  padding: 8px 11px;
+  border: 1px solid #203650;
+  border-radius: 9px;
+  background: #0a172b;
+}
+#atlas .xmetric small {
+  color: #8fa9c8;
+  font-size: 11px;
+}
+.xmetric b {
+  color: #fff;
+  font-size: 22px;
+  line-height: 1.25;
+  font-variant-numeric: tabular-nums;
+}
+.xmetric span {
+  color: #8fa9c8;
+  font-size: 11px;
+  line-height: 1.5;
+}
+.xcharts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+  gap: 12px;
+  margin-top: 12px;
+}
+.xcard {
+  min-width: 0;
+  padding: 10px 12px;
+  border: 1px solid #203650;
+  border-radius: 10px;
+  background: #0a172b;
+}
+.xcard h4 {
+  margin: 0 0 8px;
+  color: #e8f3ff;
+  font-size: 13px;
+  font-weight: 650;
+}
+.xbars {
+  display: grid;
+  gap: 5px;
+}
+.xbar {
+  display: grid;
+  grid-template-columns: 86px minmax(0, 1fr) 32px;
+  align-items: center;
+  gap: 8px;
+  color: #cfe2f8;
+  font-size: 12px;
+  line-height: 1.45;
+}
+.xbar-label {
+  white-space: nowrap;
+}
+.xbar-label small {
+  margin-left: 4px;
+  color: #7691b2;
+  font-size: 10px;
+  font-family: ui-monospace, monospace;
+}
+.xbar-track {
+  display: block;
+  height: 10px;
+  min-width: 0;
+  border-radius: 4px;
+  overflow: hidden;
+  background: #172e49;
+}
+.xbar-fill {
+  display: block;
+  height: 100%;
+  min-width: 2px;
+  border-radius: 4px;
+}
+.xbar > b {
+  text-align: right;
+  color: #edf6ff;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+.xcap {
+  display: block;
+  margin-top: 8px;
+  color: #8fa8c5;
+  font-size: 11px;
+  line-height: 1.55;
+}
+.xday-tools {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.xday-tools h4 {
+  margin: 0;
+}
+.xday-tools > div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+#atlas .xday-tools button {
+  padding: 3px 7px;
+  font-size: 11px;
+}
+.xlegend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 3px 10px;
+  min-height: 18px;
+  margin: 8px 0 5px;
+  color: #b5cae3;
+  font-size: 11px;
+}
+#atlas .xlegend span {
+  white-space: nowrap;
+}
+#atlas .xlegend i {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  margin-right: 4px;
+  border-radius: 2px;
+  vertical-align: middle;
+}
+.xday-scroll {
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding-bottom: 3px;
+  scrollbar-width: thin;
+  scrollbar-color: #35506e transparent;
+}
+.xday-plot {
+  display: flex;
+  align-items: flex-end;
+  gap: 2px;
+  height: 196px;
+  padding-top: 4px;
+}
+.xday-col {
+  flex: 1 0 10px;
+  min-width: 10px;
+  max-width: 22px;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  align-items: center;
+  border-radius: 3px;
+}
+.xday-col:hover {
+  background: #122b47;
+}
+.xday-stack {
+  display: flex;
+  flex-direction: column-reverse;
+  flex: none;
+  width: 100%;
+  height: 168px;
+  overflow: hidden;
+  border-radius: 2px 2px 0 0;
+}
+.xday-seg {
+  display: block;
+  flex: none;
+  width: 100%;
+}
+.xday-date {
+  display: block;
+  height: 22px;
+  color: #7d96b5;
+  font-size: 9px;
+  line-height: 22px;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.xdetails {
+  margin-top: 13px;
+  padding-top: 10px;
+  border-top: 1px solid #203650;
+  color: #aec4dd;
+  font-size: 12px;
+  line-height: 1.72;
+}
+.xdetails summary {
+  color: #8fd7ff;
+  cursor: pointer;
+}
+.xdetails p {
+  margin: 6px 0;
+}
+.xdefs {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+  gap: 4px 12px;
+  margin: 8px 0;
+  font-size: 11.5px;
+}
+.xdefs b {
+  color: #dcecff;
+}
+.xtable-wrap {
+  margin-top: 8px;
+  border: 1px solid #203650;
+  border-radius: 8px;
+  overflow-x: auto;
+  scrollbar-width: thin;
+  scrollbar-color: #35506e transparent;
+}
+.xtable {
+  width: 100%;
+  min-width: 760px;
+  border-collapse: collapse;
+  font-size: 11px;
+  line-height: 1.55;
+}
+.xtable th {
+  padding: 6px 8px;
+  background: #0c1c32;
+  color: #9fc4e8;
+  font-weight: 600;
+  text-align: left;
+  white-space: nowrap;
+}
+.xtable td {
+  padding: 6px 8px;
+  border-top: 1px solid #1d324b;
+  color: #bcd1e7;
+  vertical-align: top;
+}
+.xtable td:first-child {
+  color: #e2efff;
+  white-space: nowrap;
+}
+@media (max-width: 1100px) {
+  .xbar {
+    grid-template-columns: 76px minmax(0, 1fr) 28px;
+  }
+  .xcharts {
+    grid-template-columns: 1fr;
+  }
+}

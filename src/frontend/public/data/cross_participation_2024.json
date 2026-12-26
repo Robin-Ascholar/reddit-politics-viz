@@ -1,0 +1,1400 @@
+{
+  "schema_version": 2,
+  "source": "A5 supplementary_reference",
+  "period_utc": [
+    "2024-07-01",
+    "2024-12-01"
+  ],
+  "method": "2024 补充参考层。社区方向仅采用方向证据置信度为高/中的 3/23 个候选：保守方向 conservative、republican；自由派方向 democrats。socialism（左翼非两党，高）与 progressive（进步派候选，低）不并入两党方向对照；其余 18 个未分类。全部方向与逐条主题均为待独立复核的候选，不代表成员个人立场。话题由 AI 辅助逐条阅读正文、标题及同串前文进行语境多标签编码（独立复核待完成）。",
+  "counting": "共同活跃账号为全期在两社区均发过消息的主样本账号；消息为这些账号在两社区的去重消息，日期为消息 UTC 日期。话题按逐条编码的代码多标签计数，每条每类最多一次；O（其他）与 U（语境不足）互斥，均单独使用。跨类别、跨社区对不可直接相加。",
+  "direct_replies": null,
+  "limitation": "社区方向候选待独立复核，不代表成员个人立场；仅 conservative↔democrats 达到 A5 支持门槛，democrats↔republican 为低支持仅供探索。原始语料缺少原生父节点 ID，尝试从 Arctic Shift 补采未取得可核验记录；direct_replies 不可观测，共同参与账号与消息不是直接回复。",
+  "review": {
+    "source_id": "supplementary_binghamton_2024_election",
+    "source_role": "supplementary_reference",
+    "period_utc": [
+      "2024-07-01",
+      "2024-12-01"
+    ],
+    "period_end_exclusive": true,
+    "unit": "unique_message_fingerprint",
+    "relation": "cross_community_participation",
+    "direct_replies": null,
+    "direct_replies_status": "missing_native_ids_and_parent_links",
+    "sample_status": "reconstructed_from_a5",
+    "annotation_method": "ai_assisted_contextual_multilabel",
+    "independent_review": "pending",
+    "original_keyword_labels": null,
+    "community_ideology_status": "provisional",
+    "summary": "summary.csv"
+  },
+  "classification": {
+    "status": "provisional_pending_second_review",
+    "included_directions": [
+      "自由派方向",
+      "保守方向"
+    ],
+    "included_communities": [
+      "conservative",
+      "democrats",
+      "republican"
+    ],
+    "included_count": 3,
+    "candidate_count": 5,
+    "unclassified_count": 18,
+    "rule": "仅纳入高/中置信的两党方向候选；其他方向线索和未分类社区不参与跨阵营组合。"
+  },
+  "topic_taxonomy": {
+    "E": "选举与竞选",
+    "P": "政策与治理",
+    "I": "意识形态与身份",
+    "M": "媒体与社区",
+    "S": "社会与文化",
+    "F": "外交与国际",
+    "J": "司法与执法",
+    "V": "政治暴力与安保",
+    "O": "其他",
+    "U": "语境不足"
+  },
+  "topic_definitions": {
+    "E": "选举、竞选、民调、投票、候选人形象、提名、竞选资金",
+    "P": "经济与民生、税收、住房、教育贷款、移民政策、公共治理",
+    "I": "意识形态、党派认同、民主制度、性别、族群及身份争议",
+    "M": "媒体报道、消息可信度、平台审核、传播与社区规则",
+    "S": "社会文化、生活方式、群体行为和社会规范",
+    "F": "外交、国际冲突、外国干预",
+    "J": "法律责任、司法程序、判例与执法合法性",
+    "V": "政治暴力、枪击、威胁、安保与应对",
+    "O": "明确的闲聊、致谢或其他非主题内容，单独使用",
+    "U": "指代或含义无法确定，单独使用"
+  },
+  "labels": {
+    "conservative": "保守方向",
+    "republican": "保守方向",
+    "democrats": "自由派方向",
+    "socialism": "左翼非两党",
+    "progressive": "进步派候选",
+    "benshapiro": "未分类",
+    "daverubin": "未分类",
+    "destiny": "未分类",
+    "economics": "未分类",
+    "hasan_piker": "未分类",
+    "joerogan": "未分类",
+    "jordanpeterson": "未分类",
+    "libertarian": "未分类",
+    "millenials": "未分类",
+    "neoliberal": "未分类",
+    "news": "未分类",
+    "politics": "未分类",
+    "samharris": "未分类",
+    "seculartalk": "未分类",
+    "thedavidpakmanshow": "未分类",
+    "themajorityreport": "未分类",
+    "vaushv": "未分类",
+    "worldnews": "未分类"
+  },
+  "communities": [
+    {
+      "community": "conservative",
+      "candidate": "保守方向",
+      "confidence": "中",
+      "evidence_2024": "9月11日自动版务通知列出仅限保守派的讨论区及身份标记要求",
+      "source": "本地2024对话 AutoModerator 2024-09-11",
+      "distinct_titles": 1353,
+      "trump_titles": 387,
+      "harris_titles": 162,
+      "review_status": "pending",
+      "in_directional_comparison": true
+    },
+    {
+      "community": "republican",
+      "candidate": "保守方向",
+      "confidence": "高",
+      "evidence_2024": "9月11日自动版务声明明确为共和党人讨论空间",
+      "source": "https://www.reddit.com/r/Republican/comments/1feki1h/",
+      "distinct_titles": 346,
+      "trump_titles": 102,
+      "harris_titles": 23,
+      "review_status": "pending",
+      "in_directional_comparison": true
+    },
+    {
+      "community": "democrats",
+      "candidate": "自由派方向",
+      "confidence": "中",
+      "evidence_2024": "8月8日自动版务引导加入哈里斯和沃尔兹竞选社区",
+      "source": "https://www.reddit.com/r/democrats/comments/1enednn/",
+      "distinct_titles": 1145,
+      "trump_titles": 363,
+      "harris_titles": 161,
+      "review_status": "pending",
+      "in_directional_comparison": true
+    },
+    {
+      "community": "socialism",
+      "candidate": "左翼非两党",
+      "confidence": "高",
+      "evidence_2024": "7月3日版务声明明确社会主义和反资本主义视角",
+      "source": "https://www.reddit.com/r/socialism/comments/1duow2i/",
+      "distinct_titles": 166,
+      "trump_titles": 10,
+      "harris_titles": 2,
+      "review_status": "pending",
+      "in_directional_comparison": false
+    },
+    {
+      "community": "progressive",
+      "candidate": "进步派候选",
+      "confidence": "低",
+      "evidence_2024": "9月24日反对森林法案的动员帖仅提供单项议题线索",
+      "source": "本地2024帖子 2024-09-24 Fix Our Forests Act",
+      "distinct_titles": 6,
+      "trump_titles": 1,
+      "harris_titles": 1,
+      "review_status": "pending",
+      "in_directional_comparison": false
+    },
+    {
+      "community": "benshapiro",
+      "candidate": "未分类",
+      "confidence": "不足",
+      "evidence_2024": "节目相关标题涉及保守派媒体与参选人，尚缺社区定位",
+      "source": "",
+      "distinct_titles": 34,
+      "trump_titles": 7,
+      "harris_titles": 4,
+      "review_status": "pending",
+      "in_directional_comparison": false
+    },
+    {
+      "community": "daverubin",
+      "candidate": "未分类",
+      "confidence": "不足",
+      "evidence_2024": "人物讨论，缺少社区政治定位证据",
+      "source": "",
+      "distinct_titles": 18,
+      "trump_titles": 0,
+      "harris_titles": 0,
+      "review_status": "pending",
+      "in_directional_comparison": false
+    },
+    {
+      "community": "destiny",
+      "candidate": "未分类",
+      "confidence": "不足",
+      "evidence_2024": "创作者与候选人讨论，缺少社区政治定位证据",
+      "source": "",
+      "distinct_titles": 3273,
+      "trump_titles": 340,
+      "harris_titles": 92,
+      "review_status": "pending",
+      "in_directional_comparison": false
+    },
+    {
+      "community": "economics",
+      "candidate": "未分类",
+      "confidence": "不足",
+      "evidence_2024": "经济新闻与政策争议，缺少党派定位",
+      "source": "",
+      "distinct_titles": 55,
+      "trump_titles": 2,
+      "harris_titles": 0,
+      "review_status": "pending",
+      "in_directional_comparison": false
+    },
+    {
+      "community": "hasan_piker",
+      "candidate": "未分类",
+      "confidence": "不足",
+      "evidence_2024": "创作者与国际新闻讨论，缺少社区自述",
+      "source": "",
+      "distinct_titles": 525,
+      "trump_titles": 34,
+      "harris_titles": 20,
+      "review_status": "pending",
+      "in_directional_comparison": false
+    },
+    {
+      "community": "joerogan",
+      "candidate": "未分类",
+      "confidence": "不足",
+      "evidence_2024": "播客讨论，不能用嘉宾观点代替社区定位",
+      "source": "",
+      "distinct_titles": 76,
+      "trump_titles": 0,
+      "harris_titles": 0,
+      "review_status": "pending",
+      "in_directional_comparison": false
+    },
+    {
+      "community": "jordanpeterson",
+      "candidate": "未分类",
+      "confidence": "不足",
+      "evidence_2024": "人物与政治辩论，缺少社区自述",
+      "source": "",
+      "distinct_titles": 410,
+      "trump_titles": 34,
+      "harris_titles": 9,
+      "review_status": "pending",
+      "in_directional_comparison": false
+    },
+    {
+      "community": "libertarian",
+      "candidate": "未分类",
+      "confidence": "不足",
+      "evidence_2024": "自由意志主义与美国两党方向无法直接对应",
+      "source": "",
+      "distinct_titles": 322,
+      "trump_titles": 8,
+      "harris_titles": 3,
+      "review_status": "pending",
+      "in_directional_comparison": false
+    },
+    {
+      "community": "millenials",
+      "candidate": "未分类",
+      "confidence": "不足",
+      "evidence_2024": "世代话题与候选人讨论，缺少社区定位证据",
+      "source": "",
+      "distinct_titles": 69,
+      "trump_titles": 8,
+      "harris_titles": 1,
+      "review_status": "pending",
+      "in_directional_comparison": false
+    },
+    {
+      "community": "neoliberal",
+      "candidate": "未分类",
+      "confidence": "不足",
+      "evidence_2024": "经济政策与党派立场存在不同维度，缺少明确映射",
+      "source": "",
+      "distinct_titles": 1647,
+      "trump_titles": 99,
+      "harris_titles": 135,
+      "review_status": "pending",
+      "in_directional_comparison": false
+    },
+    {
+      "community": "news",
+      "candidate": "未分类",
+      "confidence": "不足",
+      "evidence_2024": "多国新闻报道，缺少党派定位",
+      "source": "",
+      "distinct_titles": 94,
+      "trump_titles": 1,
+      "harris_titles": 1,
+      "review_status": "pending",
+      "in_directional_comparison": false
+    },
+    {
+      "community": "politics",
+      "candidate": "未分类",
+      "confidence": "不足",
+      "evidence_2024": "综合政治新闻，缺少可核对的社区立场规则",
+      "source": "",
+      "distinct_titles": 5358,
+      "trump_titles": 2924,
+      "harris_titles": 1482,
+      "review_status": "pending",
+      "in_directional_comparison": false
+    },
+    {
+      "community": "samharris",
+      "candidate": "未分类",
+      "confidence": "不足",
+      "evidence_2024": "人物与播客讨论，缺少社区自述",
+      "source": "",
+      "distinct_titles": 242,
+      "trump_titles": 34,
+      "harris_titles": 25,
+      "review_status": "pending",
+      "in_directional_comparison": false
+    },
+    {
+      "community": "seculartalk",
+      "candidate": "未分类",
+      "confidence": "不足",
+      "evidence_2024": "节目与竞选报道，缺少社区定位证据",
+      "source": "",
+      "distinct_titles": 170,
+      "trump_titles": 15,
+      "harris_titles": 19,
+      "review_status": "pending",
+      "in_directional_comparison": false
+    },
+    {
+      "community": "thedavidpakmanshow",
+      "candidate": "未分类",
+      "confidence": "不足",
+      "evidence_2024": "节目与民调报道，缺少社区定位证据",
+      "source": "",
+      "distinct_titles": 701,
+      "trump_titles": 217,
+      "harris_titles": 48,
+      "review_status": "pending",
+      "in_directional_comparison": false
+    },
+    {
+      "community": "themajorityreport",
+      "candidate": "未分类",
+      "confidence": "不足",
+      "evidence_2024": "节目与政策报道，缺少社区定位证据",
+      "source": "",
+      "distinct_titles": 243,
+      "trump_titles": 33,
+      "harris_titles": 26,
+      "review_status": "pending",
+      "in_directional_comparison": false
+    },
+    {
+      "community": "vaushv",
+      "candidate": "未分类",
+      "confidence": "不足",
+      "evidence_2024": "创作者与选举讨论，缺少社区定位证据",
+      "source": "",
+      "distinct_titles": 618,
+      "trump_titles": 79,
+      "harris_titles": 38,
+      "review_status": "pending",
+      "in_directional_comparison": false
+    },
+    {
+      "community": "worldnews",
+      "candidate": "未分类",
+      "confidence": "不足",
+      "evidence_2024": "国际新闻，缺少美国党派定位",
+      "source": "",
+      "distinct_titles": 219,
+      "trump_titles": 0,
+      "harris_titles": 0,
+      "review_status": "pending",
+      "in_directional_comparison": false
+    }
+  ],
+  "unique_shared_accounts": 21,
+  "pairs": [
+    {
+      "pair": "conservative--democrats",
+      "a": "conservative",
+      "b": "democrats",
+      "shared_accounts": 17,
+      "jaccard": 0.0068054443554843875,
+      "support": "supported",
+      "messages": 140,
+      "title_matches": 8,
+      "multi_label_messages": 54,
+      "topics": {
+        "E": 86,
+        "P": 19,
+        "I": 31,
+        "M": 32,
+        "S": 7,
+        "F": 1,
+        "J": 7,
+        "V": 14,
+        "O": 6,
+        "U": 4
+      },
+      "by_community": [
+        {
+          "community": "conservative",
+          "messages": 43,
+          "accounts": 17,
+          "title_matches": 1,
+          "multi_label_messages": 19,
+          "topics": {
+            "E": 24,
+            "P": 4,
+            "I": 11,
+            "M": 14,
+            "S": 3,
+            "J": 3,
+            "V": 6,
+            "O": 1
+          }
+        },
+        {
+          "community": "democrats",
+          "messages": 97,
+          "accounts": 17,
+          "title_matches": 7,
+          "multi_label_messages": 35,
+          "topics": {
+            "E": 62,
+            "P": 15,
+            "I": 20,
+            "M": 18,
+            "S": 4,
+            "F": 1,
+            "J": 4,
+            "V": 8,
+            "O": 5,
+            "U": 4
+          }
+        }
+      ],
+      "daily": [
+        {
+          "date": "2024-07-07",
+          "community": "conservative",
+          "topic": "M",
+          "message_count": 1
+        },
+        {
+          "date": "2024-07-07",
+          "community": "democrats",
+          "topic": "E",
+          "message_count": 6
+        },
+        {
+          "date": "2024-07-07",
+          "community": "democrats",
+          "topic": "I",
+          "message_count": 2
+        },
+        {
+          "date": "2024-07-07",
+          "community": "democrats",
+          "topic": "J",
+          "message_count": 1
+        },
+        {
+          "date": "2024-07-07",
+          "community": "democrats",
+          "topic": "M",
+          "message_count": 3
+        },
+        {
+          "date": "2024-07-07",
+          "community": "democrats",
+          "topic": "U",
+          "message_count": 1
+        },
+        {
+          "date": "2024-07-08",
+          "community": "conservative",
+          "topic": "E",
+          "message_count": 1
+        },
+        {
+          "date": "2024-07-08",
+          "community": "conservative",
+          "topic": "M",
+          "message_count": 1
+        },
+        {
+          "date": "2024-07-08",
+          "community": "conservative",
+          "topic": "P",
+          "message_count": 2
+        },
+        {
+          "date": "2024-07-08",
+          "community": "democrats",
+          "topic": "E",
+          "message_count": 4
+        },
+        {
+          "date": "2024-07-08",
+          "community": "democrats",
+          "topic": "I",
+          "message_count": 1
+        },
+        {
+          "date": "2024-07-09",
+          "community": "conservative",
+          "topic": "E",
+          "message_count": 1
+        },
+        {
+          "date": "2024-07-09",
+          "community": "conservative",
+          "topic": "P",
+          "message_count": 1
+        },
+        {
+          "date": "2024-07-09",
+          "community": "democrats",
+          "topic": "E",
+          "message_count": 2
+        },
+        {
+          "date": "2024-07-09",
+          "community": "democrats",
+          "topic": "M",
+          "message_count": 2
+        },
+        {
+          "date": "2024-07-09",
+          "community": "democrats",
+          "topic": "P",
+          "message_count": 1
+        },
+        {
+          "date": "2024-07-10",
+          "community": "conservative",
+          "topic": "E",
+          "message_count": 1
+        },
+        {
+          "date": "2024-07-10",
+          "community": "conservative",
+          "topic": "I",
+          "message_count": 1
+        },
+        {
+          "date": "2024-07-10",
+          "community": "democrats",
+          "topic": "E",
+          "message_count": 4
+        },
+        {
+          "date": "2024-07-10",
+          "community": "democrats",
+          "topic": "P",
+          "message_count": 2
+        },
+        {
+          "date": "2024-07-11",
+          "community": "conservative",
+          "topic": "E",
+          "message_count": 1
+        },
+        {
+          "date": "2024-07-11",
+          "community": "conservative",
+          "topic": "M",
+          "message_count": 1
+        },
+        {
+          "date": "2024-07-11",
+          "community": "democrats",
+          "topic": "E",
+          "message_count": 4
+        },
+        {
+          "date": "2024-07-11",
+          "community": "democrats",
+          "topic": "I",
+          "message_count": 1
+        },
+        {
+          "date": "2024-07-11",
+          "community": "democrats",
+          "topic": "J",
+          "message_count": 1
+        },
+        {
+          "date": "2024-07-11",
+          "community": "democrats",
+          "topic": "M",
+          "message_count": 4
+        },
+        {
+          "date": "2024-07-11",
+          "community": "democrats",
+          "topic": "P",
+          "message_count": 5
+        },
+        {
+          "date": "2024-07-12",
+          "community": "conservative",
+          "topic": "E",
+          "message_count": 4
+        },
+        {
+          "date": "2024-07-12",
+          "community": "conservative",
+          "topic": "I",
+          "message_count": 1
+        },
+        {
+          "date": "2024-07-12",
+          "community": "conservative",
+          "topic": "M",
+          "message_count": 1
+        },
+        {
+          "date": "2024-07-12",
+          "community": "democrats",
+          "topic": "E",
+          "message_count": 10
+        },
+        {
+          "date": "2024-07-12",
+          "community": "democrats",
+          "topic": "F",
+          "message_count": 1
+        },
+        {
+          "date": "2024-07-12",
+          "community": "democrats",
+          "topic": "I",
+          "message_count": 1
+        },
+        {
+          "date": "2024-07-12",
+          "community": "democrats",
+          "topic": "M",
+          "message_count": 2
+        },
+        {
+          "date": "2024-07-12",
+          "community": "democrats",
+          "topic": "P",
+          "message_count": 1
+        },
+        {
+          "date": "2024-07-12",
+          "community": "democrats",
+          "topic": "V",
+          "message_count": 1
+        },
+        {
+          "date": "2024-07-14",
+          "community": "conservative",
+          "topic": "E",
+          "message_count": 1
+        },
+        {
+          "date": "2024-07-14",
+          "community": "conservative",
+          "topic": "I",
+          "message_count": 2
+        },
+        {
+          "date": "2024-07-14",
+          "community": "conservative",
+          "topic": "M",
+          "message_count": 4
+        },
+        {
+          "date": "2024-07-14",
+          "community": "conservative",
+          "topic": "V",
+          "message_count": 3
+        },
+        {
+          "date": "2024-07-14",
+          "community": "democrats",
+          "topic": "E",
+          "message_count": 4
+        },
+        {
+          "date": "2024-07-14",
+          "community": "democrats",
+          "topic": "I",
+          "message_count": 1
+        },
+        {
+          "date": "2024-07-14",
+          "community": "democrats",
+          "topic": "M",
+          "message_count": 2
+        },
+        {
+          "date": "2024-07-14",
+          "community": "democrats",
+          "topic": "S",
+          "message_count": 1
+        },
+        {
+          "date": "2024-07-14",
+          "community": "democrats",
+          "topic": "V",
+          "message_count": 5
+        },
+        {
+          "date": "2024-07-15",
+          "community": "democrats",
+          "topic": "E",
+          "message_count": 1
+        },
+        {
+          "date": "2024-07-15",
+          "community": "democrats",
+          "topic": "I",
+          "message_count": 1
+        },
+        {
+          "date": "2024-07-15",
+          "community": "democrats",
+          "topic": "M",
+          "message_count": 1
+        },
+        {
+          "date": "2024-07-15",
+          "community": "democrats",
+          "topic": "S",
+          "message_count": 1
+        },
+        {
+          "date": "2024-07-16",
+          "community": "conservative",
+          "topic": "V",
+          "message_count": 1
+        },
+        {
+          "date": "2024-07-16",
+          "community": "democrats",
+          "topic": "E",
+          "message_count": 4
+        },
+        {
+          "date": "2024-07-16",
+          "community": "democrats",
+          "topic": "I",
+          "message_count": 1
+        },
+        {
+          "date": "2024-07-16",
+          "community": "democrats",
+          "topic": "J",
+          "message_count": 1
+        },
+        {
+          "date": "2024-07-16",
+          "community": "democrats",
+          "topic": "P",
+          "message_count": 1
+        },
+        {
+          "date": "2024-07-16",
+          "community": "democrats",
+          "topic": "V",
+          "message_count": 1
+        },
+        {
+          "date": "2024-07-17",
+          "community": "democrats",
+          "topic": "S",
+          "message_count": 1
+        },
+        {
+          "date": "2024-07-18",
+          "community": "democrats",
+          "topic": "E",
+          "message_count": 4
+        },
+        {
+          "date": "2024-07-18",
+          "community": "democrats",
+          "topic": "I",
+          "message_count": 3
+        },
+        {
+          "date": "2024-07-18",
+          "community": "democrats",
+          "topic": "M",
+          "message_count": 1
+        },
+        {
+          "date": "2024-07-18",
+          "community": "democrats",
+          "topic": "P",
+          "message_count": 1
+        },
+        {
+          "date": "2024-07-19",
+          "community": "conservative",
+          "topic": "S",
+          "message_count": 1
+        },
+        {
+          "date": "2024-07-19",
+          "community": "democrats",
+          "topic": "E",
+          "message_count": 3
+        },
+        {
+          "date": "2024-07-19",
+          "community": "democrats",
+          "topic": "I",
+          "message_count": 1
+        },
+        {
+          "date": "2024-07-20",
+          "community": "conservative",
+          "topic": "M",
+          "message_count": 2
+        },
+        {
+          "date": "2024-07-20",
+          "community": "conservative",
+          "topic": "O",
+          "message_count": 1
+        },
+        {
+          "date": "2024-07-20",
+          "community": "conservative",
+          "topic": "V",
+          "message_count": 1
+        },
+        {
+          "date": "2024-07-20",
+          "community": "democrats",
+          "topic": "E",
+          "message_count": 6
+        },
+        {
+          "date": "2024-07-20",
+          "community": "democrats",
+          "topic": "I",
+          "message_count": 1
+        },
+        {
+          "date": "2024-07-20",
+          "community": "democrats",
+          "topic": "M",
+          "message_count": 1
+        },
+        {
+          "date": "2024-07-20",
+          "community": "democrats",
+          "topic": "O",
+          "message_count": 1
+        },
+        {
+          "date": "2024-07-20",
+          "community": "democrats",
+          "topic": "P",
+          "message_count": 2
+        },
+        {
+          "date": "2024-07-21",
+          "community": "conservative",
+          "topic": "E",
+          "message_count": 3
+        },
+        {
+          "date": "2024-07-21",
+          "community": "conservative",
+          "topic": "I",
+          "message_count": 3
+        },
+        {
+          "date": "2024-07-21",
+          "community": "conservative",
+          "topic": "M",
+          "message_count": 2
+        },
+        {
+          "date": "2024-07-21",
+          "community": "conservative",
+          "topic": "S",
+          "message_count": 2
+        },
+        {
+          "date": "2024-07-21",
+          "community": "conservative",
+          "topic": "V",
+          "message_count": 1
+        },
+        {
+          "date": "2024-07-21",
+          "community": "democrats",
+          "topic": "E",
+          "message_count": 3
+        },
+        {
+          "date": "2024-07-21",
+          "community": "democrats",
+          "topic": "I",
+          "message_count": 2
+        },
+        {
+          "date": "2024-07-21",
+          "community": "democrats",
+          "topic": "M",
+          "message_count": 2
+        },
+        {
+          "date": "2024-07-22",
+          "community": "conservative",
+          "topic": "E",
+          "message_count": 4
+        },
+        {
+          "date": "2024-07-22",
+          "community": "conservative",
+          "topic": "I",
+          "message_count": 2
+        },
+        {
+          "date": "2024-07-22",
+          "community": "democrats",
+          "topic": "E",
+          "message_count": 1
+        },
+        {
+          "date": "2024-07-23",
+          "community": "conservative",
+          "topic": "E",
+          "message_count": 5
+        },
+        {
+          "date": "2024-07-23",
+          "community": "conservative",
+          "topic": "I",
+          "message_count": 2
+        },
+        {
+          "date": "2024-07-23",
+          "community": "conservative",
+          "topic": "J",
+          "message_count": 3
+        },
+        {
+          "date": "2024-07-24",
+          "community": "democrats",
+          "topic": "E",
+          "message_count": 1
+        },
+        {
+          "date": "2024-07-26",
+          "community": "democrats",
+          "topic": "E",
+          "message_count": 1
+        },
+        {
+          "date": "2024-07-27",
+          "community": "democrats",
+          "topic": "V",
+          "message_count": 1
+        },
+        {
+          "date": "2024-07-30",
+          "community": "democrats",
+          "topic": "E",
+          "message_count": 1
+        },
+        {
+          "date": "2024-07-30",
+          "community": "democrats",
+          "topic": "O",
+          "message_count": 1
+        },
+        {
+          "date": "2024-07-30",
+          "community": "democrats",
+          "topic": "P",
+          "message_count": 1
+        },
+        {
+          "date": "2024-08-15",
+          "community": "democrats",
+          "topic": "U",
+          "message_count": 1
+        },
+        {
+          "date": "2024-08-27",
+          "community": "democrats",
+          "topic": "O",
+          "message_count": 3
+        },
+        {
+          "date": "2024-09-03",
+          "community": "democrats",
+          "topic": "E",
+          "message_count": 1
+        },
+        {
+          "date": "2024-09-03",
+          "community": "democrats",
+          "topic": "U",
+          "message_count": 1
+        },
+        {
+          "date": "2024-09-11",
+          "community": "democrats",
+          "topic": "U",
+          "message_count": 1
+        },
+        {
+          "date": "2024-10-05",
+          "community": "democrats",
+          "topic": "E",
+          "message_count": 1
+        },
+        {
+          "date": "2024-10-10",
+          "community": "democrats",
+          "topic": "I",
+          "message_count": 1
+        },
+        {
+          "date": "2024-10-10",
+          "community": "democrats",
+          "topic": "S",
+          "message_count": 1
+        },
+        {
+          "date": "2024-10-19",
+          "community": "democrats",
+          "topic": "E",
+          "message_count": 1
+        },
+        {
+          "date": "2024-10-19",
+          "community": "democrats",
+          "topic": "I",
+          "message_count": 2
+        },
+        {
+          "date": "2024-10-19",
+          "community": "democrats",
+          "topic": "P",
+          "message_count": 1
+        },
+        {
+          "date": "2024-10-28",
+          "community": "conservative",
+          "topic": "E",
+          "message_count": 1
+        },
+        {
+          "date": "2024-10-28",
+          "community": "conservative",
+          "topic": "M",
+          "message_count": 1
+        },
+        {
+          "date": "2024-10-28",
+          "community": "conservative",
+          "topic": "P",
+          "message_count": 1
+        },
+        {
+          "date": "2024-11-06",
+          "community": "conservative",
+          "topic": "E",
+          "message_count": 2
+        },
+        {
+          "date": "2024-11-06",
+          "community": "conservative",
+          "topic": "M",
+          "message_count": 1
+        },
+        {
+          "date": "2024-11-06",
+          "community": "democrats",
+          "topic": "I",
+          "message_count": 2
+        },
+        {
+          "date": "2024-11-06",
+          "community": "democrats",
+          "topic": "J",
+          "message_count": 1
+        }
+      ]
+    },
+    {
+      "pair": "democrats--republican",
+      "a": "democrats",
+      "b": "republican",
+      "shared_accounts": 4,
+      "jaccard": 0.0027303754266211604,
+      "support": "low_support",
+      "messages": 33,
+      "title_matches": 7,
+      "multi_label_messages": 13,
+      "topics": {
+        "E": 13,
+        "P": 4,
+        "I": 16,
+        "M": 7,
+        "S": 1,
+        "F": 2,
+        "J": 1,
+        "V": 5,
+        "O": 1,
+        "U": 1
+      },
+      "by_community": [
+        {
+          "community": "democrats",
+          "messages": 22,
+          "accounts": 4,
+          "title_matches": 7,
+          "multi_label_messages": 8,
+          "topics": {
+            "E": 11,
+            "P": 3,
+            "I": 9,
+            "M": 1,
+            "S": 1,
+            "F": 2,
+            "J": 1,
+            "V": 2,
+            "O": 1,
+            "U": 1
+          }
+        },
+        {
+          "community": "republican",
+          "messages": 11,
+          "accounts": 4,
+          "title_matches": 0,
+          "multi_label_messages": 5,
+          "topics": {
+            "E": 2,
+            "P": 1,
+            "I": 7,
+            "M": 6,
+            "V": 3
+          }
+        }
+      ],
+      "daily": [
+        {
+          "date": "2024-07-14",
+          "community": "republican",
+          "topic": "E",
+          "message_count": 1
+        },
+        {
+          "date": "2024-07-14",
+          "community": "republican",
+          "topic": "I",
+          "message_count": 2
+        },
+        {
+          "date": "2024-07-14",
+          "community": "republican",
+          "topic": "M",
+          "message_count": 3
+        },
+        {
+          "date": "2024-07-14",
+          "community": "republican",
+          "topic": "V",
+          "message_count": 1
+        },
+        {
+          "date": "2024-07-17",
+          "community": "republican",
+          "topic": "E",
+          "message_count": 1
+        },
+        {
+          "date": "2024-07-17",
+          "community": "republican",
+          "topic": "I",
+          "message_count": 1
+        },
+        {
+          "date": "2024-07-17",
+          "community": "republican",
+          "topic": "M",
+          "message_count": 1
+        },
+        {
+          "date": "2024-07-21",
+          "community": "republican",
+          "topic": "I",
+          "message_count": 1
+        },
+        {
+          "date": "2024-07-21",
+          "community": "republican",
+          "topic": "M",
+          "message_count": 1
+        },
+        {
+          "date": "2024-07-21",
+          "community": "republican",
+          "topic": "V",
+          "message_count": 1
+        },
+        {
+          "date": "2024-07-22",
+          "community": "republican",
+          "topic": "I",
+          "message_count": 2
+        },
+        {
+          "date": "2024-07-22",
+          "community": "republican",
+          "topic": "M",
+          "message_count": 1
+        },
+        {
+          "date": "2024-07-23",
+          "community": "republican",
+          "topic": "V",
+          "message_count": 1
+        },
+        {
+          "date": "2024-07-31",
+          "community": "democrats",
+          "topic": "E",
+          "message_count": 2
+        },
+        {
+          "date": "2024-08-11",
+          "community": "democrats",
+          "topic": "E",
+          "message_count": 2
+        },
+        {
+          "date": "2024-08-12",
+          "community": "democrats",
+          "topic": "E",
+          "message_count": 1
+        },
+        {
+          "date": "2024-08-12",
+          "community": "democrats",
+          "topic": "V",
+          "message_count": 1
+        },
+        {
+          "date": "2024-08-22",
+          "community": "republican",
+          "topic": "P",
+          "message_count": 1
+        },
+        {
+          "date": "2024-08-29",
+          "community": "democrats",
+          "topic": "I",
+          "message_count": 1
+        },
+        {
+          "date": "2024-08-29",
+          "community": "democrats",
+          "topic": "M",
+          "message_count": 1
+        },
+        {
+          "date": "2024-08-29",
+          "community": "democrats",
+          "topic": "O",
+          "message_count": 1
+        },
+        {
+          "date": "2024-09-01",
+          "community": "democrats",
+          "topic": "I",
+          "message_count": 1
+        },
+        {
+          "date": "2024-09-01",
+          "community": "democrats",
+          "topic": "S",
+          "message_count": 1
+        },
+        {
+          "date": "2024-09-02",
+          "community": "democrats",
+          "topic": "I",
+          "message_count": 1
+        },
+        {
+          "date": "2024-09-07",
+          "community": "democrats",
+          "topic": "F",
+          "message_count": 1
+        },
+        {
+          "date": "2024-09-07",
+          "community": "democrats",
+          "topic": "I",
+          "message_count": 3
+        },
+        {
+          "date": "2024-09-07",
+          "community": "democrats",
+          "topic": "P",
+          "message_count": 2
+        },
+        {
+          "date": "2024-09-07",
+          "community": "democrats",
+          "topic": "U",
+          "message_count": 1
+        },
+        {
+          "date": "2024-09-08",
+          "community": "democrats",
+          "topic": "E",
+          "message_count": 1
+        },
+        {
+          "date": "2024-09-08",
+          "community": "democrats",
+          "topic": "F",
+          "message_count": 1
+        },
+        {
+          "date": "2024-09-08",
+          "community": "democrats",
+          "topic": "I",
+          "message_count": 1
+        },
+        {
+          "date": "2024-09-08",
+          "community": "democrats",
+          "topic": "P",
+          "message_count": 1
+        },
+        {
+          "date": "2024-10-24",
+          "community": "democrats",
+          "topic": "E",
+          "message_count": 1
+        },
+        {
+          "date": "2024-10-24",
+          "community": "democrats",
+          "topic": "I",
+          "message_count": 1
+        },
+        {
+          "date": "2024-10-24",
+          "community": "democrats",
+          "topic": "J",
+          "message_count": 1
+        },
+        {
+          "date": "2024-11-02",
+          "community": "democrats",
+          "topic": "E",
+          "message_count": 2
+        },
+        {
+          "date": "2024-11-02",
+          "community": "republican",
+          "topic": "I",
+          "message_count": 1
+        },
+        {
+          "date": "2024-11-03",
+          "community": "democrats",
+          "topic": "E",
+          "message_count": 1
+        },
+        {
+          "date": "2024-11-03",
+          "community": "democrats",
+          "topic": "V",
+          "message_count": 1
+        },
+        {
+          "date": "2024-11-07",
+          "community": "democrats",
+          "topic": "E",
+          "message_count": 1
+        },
+        {
+          "date": "2024-11-07",
+          "community": "democrats",
+          "topic": "I",
+          "message_count": 1
+        }
+      ]
+    }
+  ]
+}
