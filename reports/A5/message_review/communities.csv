@@ -1,0 +1,24 @@
+community,candidate,confidence,evidence_2024,source,distinct_titles,trump_titles,harris_titles,review_status
+conservative,保守方向,中,9月11日自动版务通知列出仅限保守派的讨论区及身份标记要求,本地2024对话 AutoModerator 2024-09-11,1353,387,162,pending
+republican,保守方向,高,9月11日自动版务声明明确为共和党人讨论空间,https://www.reddit.com/r/Republican/comments/1feki1h/,346,102,23,pending
+democrats,自由派方向,中,8月8日自动版务引导加入哈里斯和沃尔兹竞选社区,https://www.reddit.com/r/democrats/comments/1enednn/,1145,363,161,pending
+socialism,左翼非两党,高,7月3日版务声明明确社会主义和反资本主义视角,https://www.reddit.com/r/socialism/comments/1duow2i/,166,10,2,pending
+progressive,进步派候选,低,9月24日反对森林法案的动员帖仅提供单项议题线索,本地2024帖子 2024-09-24 Fix Our Forests Act,6,1,1,pending
+benshapiro,未分类,不足,节目相关标题涉及保守派媒体与参选人，尚缺社区定位,,34,7,4,pending
+daverubin,未分类,不足,人物讨论，缺少社区政治定位证据,,18,0,0,pending
+destiny,未分类,不足,创作者与候选人讨论，缺少社区政治定位证据,,3273,340,92,pending
+economics,未分类,不足,经济新闻与政策争议，缺少党派定位,,55,2,0,pending
+hasan_piker,未分类,不足,创作者与国际新闻讨论，缺少社区自述,,525,34,20,pending
+joerogan,未分类,不足,播客讨论，不能用嘉宾观点代替社区定位,,76,0,0,pending
+jordanpeterson,未分类,不足,人物与政治辩论，缺少社区自述,,410,34,9,pending
+libertarian,未分类,不足,自由意志主义与美国两党方向无法直接对应,,322,8,3,pending
+millenials,未分类,不足,世代话题与候选人讨论，缺少社区定位证据,,69,8,1,pending
+neoliberal,未分类,不足,经济政策与党派立场存在不同维度，缺少明确映射,,1647,99,135,pending
+news,未分类,不足,多国新闻报道，缺少党派定位,,94,1,1,pending
+politics,未分类,不足,综合政治新闻，缺少可核对的社区立场规则,,5358,2924,1482,pending
+samharris,未分类,不足,人物与播客讨论，缺少社区自述,,242,34,25,pending
+seculartalk,未分类,不足,节目与竞选报道，缺少社区定位证据,,170,15,19,pending
+thedavidpakmanshow,未分类,不足,节目与民调报道，缺少社区定位证据,,701,217,48,pending
+themajorityreport,未分类,不足,节目与政策报道，缺少社区定位证据,,243,33,26,pending
+vaushv,未分类,不足,创作者与选举讨论，缺少社区定位证据,,618,79,38,pending
+worldnews,未分类,不足,国际新闻，缺少美国党派定位,,219,0,0,pending

@@ -1,0 +1,19 @@
+{
+  "source_id": "supplementary_binghamton_2024_election",
+  "source_role": "supplementary_reference",
+  "period_utc": [
+    "2024-07-01",
+    "2024-12-01"
+  ],
+  "period_end_exclusive": true,
+  "unit": "unique_message_fingerprint",
+  "relation": "cross_community_participation",
+  "direct_replies": null,
+  "direct_replies_status": "missing_native_ids_and_parent_links",
+  "sample_status": "reconstructed_from_a5",
+  "annotation_method": "ai_assisted_contextual_multilabel",
+  "independent_review": "pending",
+  "original_keyword_labels": null,
+  "community_ideology_status": "provisional",
+  "summary": "summary.csv"
+}
