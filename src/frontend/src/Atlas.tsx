@@ -2,8 +2,11 @@ import { EvidenceSpace } from "./components/explorer/Explorer";
 import AtlasCrossParticipation from "./components/AtlasCrossParticipation";
 import { useEffect, useState, useRef, useMemo } from "react";
 import "./atlas.css";
+import { useLayoutEffect } from "react";
+import { flushSync } from "react-dom";
 type Point = {
   bodyId: number;
+  sentiment?: string;
   x: number;
   y: number;
   date: string;
@@ -86,7 +89,13 @@ async function get(path: string) {
       ).json()
     : JSON.parse(new TextDecoder().decode(b));
 }
+type Brush = {
+  ids: Set<number> | null;
+  change: (v: Set<number> | null) => void;
+};
 function MapView({
+  method,
+  brush,
   today,
   topics,
   all,
@@ -94,6 +103,8 @@ function MapView({
   topic,
   pick,
 }: {
+  method?: string;
+  brush?: Brush;
   today?: string;
   all: Point[];
   points: Point[];
@@ -101,13 +112,20 @@ function MapView({
   topics: Topic[];
   pick: (id: string) => void;
 }) {
+  const [tool, setTool] = useState("平移");
+  const lastMethod = useRef(method);
+  const positions = useRef(new Map<number, { x: number; y: number }>());
+  const camera = useRef({ k: 1, x: 0, y: 0 });
+  const percent = useRef<HTMLOutputElement>(null);
+  const dragged = useRef(false);
+  const zoom = useRef((_factor: number) => {});
   const [lens, L] = useState(false),
     [terrain, D] = useState(true),
     [labels, N] = useState(true);
   const halo = useRef<HTMLDivElement>(null),
     ref = useRef<HTMLCanvasElement>(null),
     tip = useRef<HTMLDivElement>(null);
-  useEffect(() => {
+  useLayoutEffect(() => {
     const el = ref.current!,
       info = tip.current!,
       c = el.getContext("2d")!;
@@ -117,22 +135,55 @@ function MapView({
       x1 = Math.max(...xs),
       y0 = Math.min(...ys),
       y1 = Math.max(...ys);
-    let raf = 0;
+    let raf = 0,
+      timer = 0,
+      single = 0;
+    let flight = 0;
+    const cam = camera.current;
+    let path: number[][] = [],
+      action = "",
+      moved = false;
     function draw() {
       cancelAnimationFrame(raf);
       const w = el.clientWidth,
         h = el.clientHeight;
       if (!w || !h) return;
-      const scale = 0.92 * Math.min(w / (x1 - x0), h / (y1 - y0));
+      cancelAnimationFrame(flight);
+      flight = 0;
+      const switching = method !== lastMethod.current;
+      lastMethod.current = method;
+      if (switching) Object.assign(cam, { k: 1, x: 0, y: 0 });
+      const animate =
+        switching &&
+        positions.current.size &&
+        !matchMedia("(prefers-reduced-motion: reduce)").matches;
+      el.style.transform = "";
+      if (percent.current)
+        percent.current.textContent = Math.round(cam.k * 100) + "%";
+      const scale = cam.k * 0.92 * Math.min(w / (x1 - x0), h / (y1 - y0));
       el.width = 2 * w;
       el.height = 2 * h;
       c.scale(2, 2);
       const dots = points.map((p) => ({
         p,
-        x: w / 2 + scale * (p.x - (x1 + x0) / 2),
-        y: h / 2 - scale * (p.y - (y1 + y0) / 2),
-        on: !topic || topic === p.primaryTopic,
+        x: w / 2 + cam.x * w + scale * (p.x - (x1 + x0) / 2),
+        y: h / 2 + cam.y * h - scale * (p.y - (y1 + y0) / 2),
+        on:
+          (!topic || topic === p.primaryTopic) &&
+          (!brush?.ids || brush.ids.has(p.bodyId)),
       }));
+      if (brush) {
+        // Use projected coordinates so the transition respects pan and zoom.
+        const centers: Record<string, number[]> = {};
+        for (const { p, x, y } of dots) {
+          if (x < 0 || y < 0 || x > w || y > h) continue;
+          const sum = (centers[p.primaryTopic] ??= [0, 0, 0]);
+          sum[0] += x;
+          sum[1] += y;
+          sum[2]++;
+        }
+        el.dataset.centers = JSON.stringify(centers);
+      }
       const chosen = dots.filter((d) => d.on);
       if (today && halo.current) {
         halo.current.replaceChildren(
@@ -161,7 +212,11 @@ function MapView({
         name: string;
       }[] = [];
       for (const t of topics) {
-        const group = chosen.filter((d) => d.p.primaryTopic === t.topic);
+        const group = chosen.filter(
+          (d) =>
+            d.p.primaryTopic === t.topic &&
+            (!brush || (d.x >= 0 && d.x < w && d.y >= 0 && d.y < h)),
+        );
         if (!group.length) continue;
         const x = group.reduce((s, d) => s + d.x, 0) / group.length,
           y = group.reduce((s, d) => s + d.y, 0) / group.length;
@@ -227,10 +282,15 @@ function MapView({
       }
       c.globalAlpha = 1;
       const tags: { id: string; x: number; y: number }[] = [];
+      anchors.sort((a, b) => a.x - b.x);
+      const split =
+        anchors.length < 4
+          ? anchors.filter((a) => a.x < w / 2).length
+          : Math.ceil(anchors.length / 2);
       if (labels && w > 660 && h > 260)
         for (const left of [true, false]) {
           const side = anchors
-            .filter((a) => a.x < w / 2 === left)
+            .filter((_, i) => i < split === left)
             .sort((a, b) => a.y - b.y);
           const gap = Math.min(31, (h - 40) / side.length);
           let prev = 12;
@@ -259,7 +319,7 @@ function MapView({
             c.stroke();
             c.font = "600 12px system-ui";
             c.textAlign = left ? "left" : "right";
-            c.fillText(a.name, x + (left ? 4 : -4), y + 4, 110);
+            c.fillText(a.name, x + (left ? 4 : -4), y + 4, 98);
             c.textAlign = left ? "right" : "left";
             c.fillText(
               a.count.toLocaleString(),
@@ -342,16 +402,48 @@ function MapView({
             "　保守派 " +
             red +
             "（可重叠）"
-          : topics.find((t) => t.topic === near?.primaryTopic)?.label +
-            " · " +
-            near?.source +
+          : "";
+        info.style.borderColor = "#6196cb";
+        if (near && !lens) {
+          const color = ink(near.primaryTopic);
+          const title = document.createElement("strong");
+          title.style.color = color;
+          title.textContent =
+            (topics.find((t) => t.topic === near?.primaryTopic)?.label ??
+              near.primaryTopic) +
+            "  ·  #" +
+            near.bodyId;
+          const tone =
+            (
+              { positive: "正向", neutral: "中性", negative: "负向" } as Record<
+                string,
+                string
+              >
+            )[near.sentiment ?? ""] ?? "未标注";
+          info.style.borderColor = color;
+          info.replaceChildren(
+            title,
             "\n" +
-            near?.date +
-            "　自由派 " +
-            near?.shareByGroup.liberal +
-            " / 保守派 " +
-            near?.shareByGroup.conservative +
-            " 次分享";
+              near.source +
+              "  ·  " +
+              near.date +
+              "\n正文情感  " +
+              tone +
+              "\n自由派 " +
+              near.shareByGroup.liberal +
+              " 次分享　保守派 " +
+              near.shareByGroup.conservative +
+              " 次分享",
+          );
+          const hit = dots.find((d) => d.p === near);
+          if (hit) {
+            c.beginPath();
+            c.arc(hit.x, hit.y, 5, 0, 2 * Math.PI);
+            c.strokeStyle = "#fff";
+            c.lineWidth = 1.4;
+            c.stroke();
+          }
+        }
         info.hidden = false;
         info.style.left =
           Math.max(
@@ -369,46 +461,294 @@ function MapView({
               : Math.min(h - info.offsetHeight, y + (lens ? 82 : 16)),
           ) + "px";
       }
+      const initial = { ...cam };
+      function preview() {
+        info.hidden = true;
+        const ratio = cam.k / initial.k;
+        el.style.transform =
+          "translate(" +
+          (cam.x - initial.x * ratio) * w +
+          "px," +
+          (cam.y - initial.y * ratio) * h +
+          "px) scale(" +
+          ratio +
+          ")";
+        if (percent.current)
+          percent.current.textContent = Math.round(cam.k * 100) + "%";
+      }
+      function adjust(f: number, x = w / 2, y = h / 2) {
+        if (action) return;
+        window.clearTimeout(single);
+        cancelAnimationFrame(raf);
+        const k = Math.min(16, Math.max(1, cam.k * f)),
+          ratio = k / cam.k;
+        cam.x = k === 1 ? 0 : cam.x * ratio + (x / w - 0.5) * (1 - ratio);
+        cam.y = k === 1 ? 0 : cam.y * ratio + (y / h - 0.5) * (1 - ratio);
+        cam.k = k;
+        preview();
+        window.clearTimeout(timer);
+        timer = window.setTimeout(draw, 90);
+      }
+      zoom.current = adjust;
+      if (brush) {
+        el.onwheel = (e) => {
+          if (e.ctrlKey || e.metaKey) return;
+          e.preventDefault();
+          e.stopPropagation();
+          const r = el.parentElement!.getBoundingClientRect();
+          adjust(
+            Math.exp(
+              -Math.max(
+                -180,
+                Math.min(180, e.deltaY * (e.deltaMode ? 16 : 1)),
+              ) * 0.0025,
+            ),
+            e.clientX - r.left,
+            e.clientY - r.top,
+          );
+        };
+        function pos(e: PointerEvent) {
+          const r = el.parentElement!.getBoundingClientRect();
+          return [e.clientX - r.left, e.clientY - r.top];
+        }
+        el.onpointerdown = (e) => {
+          if (e.button !== 0 || action) return;
+          if (el.style.transform) {
+            window.clearTimeout(timer);
+            draw();
+            el.onpointerdown!.call(el, e);
+            return;
+          }
+          cancelAnimationFrame(raf);
+          cancelAnimationFrame(flight);
+          flight = 0;
+          clear();
+          moved = dragged.current = false;
+          action = e.shiftKey ? "框选" : e.altKey ? "套索" : tool;
+          path = [pos(e)];
+          el.setPointerCapture(e.pointerId);
+        };
+        el.onpointermove = (e) => {
+          if (!action) return;
+          const [x, y] = pos(e),
+            [a, b] = path[0];
+          if (!moved && Math.hypot(x - a, y - b) < 4) return;
+          moved = dragged.current = true;
+          if (action === "平移") {
+            cam.x = initial.x + (x - a) / w;
+            cam.y = initial.y + (y - b) / h;
+            preview();
+            return;
+          }
+          clear();
+          c.beginPath();
+          if (action === "框选") c.rect(a, b, x - a, y - b);
+          else {
+            path.push([x, y]);
+            for (const pt of path) c.lineTo(pt[0], pt[1]);
+            c.closePath();
+          }
+          c.fillStyle = "#6bdcff26";
+          c.strokeStyle = "#85eaff";
+          c.lineWidth = 1.5;
+          c.fill();
+          c.stroke();
+        };
+        el.onpointerup = (e) => {
+          if (!action) return;
+          const pan = action === "平移";
+          action = "";
+          el.releasePointerCapture(e.pointerId);
+          if (!moved) return;
+          if (pan) {
+            draw();
+            return;
+          }
+          const ids = new Set<number>();
+          for (const d of dots)
+            if (
+              d.x >= 0 &&
+              d.x <= w &&
+              d.y >= 0 &&
+              d.y <= h &&
+              (!topic || topic === d.p.primaryTopic) &&
+              c.isPointInPath(d.x * 2, d.y * 2)
+            )
+              ids.add(d.p.bodyId);
+          clear();
+          brush.change(ids);
+        };
+        el.onpointercancel = () => {
+          action = "";
+          draw();
+        };
+        el.ondblclick = (e) => {
+          window.clearTimeout(single);
+          const hit = dots.some(
+            (d) => d.on && Math.hypot(d.x - e.offsetX, d.y - e.offsetY) < 16,
+          );
+          if (!hit) {
+            adjust(0);
+            return;
+          }
+          const k = Math.min(16, cam.k * 2.4);
+          cam.x = ((cam.x + 0.5 - e.offsetX / w) * k) / cam.k;
+          cam.y = ((cam.y + 0.5 - e.offsetY / h) * k) / cam.k;
+          cam.k = k;
+          draw();
+        };
+      }
       el.onmousemove = (e) => {
+        if (flight || action || el.style.transform) return;
         cancelAnimationFrame(raf);
         raf = requestAnimationFrame(() => inspect(e.offsetX, e.offsetY));
       };
       el.onmouseleave = () => {
         cancelAnimationFrame(raf);
-        clear();
+        if (!flight && !action) clear();
       };
-      el.onclick = (e) => inspect(e.offsetX, e.offsetY, true);
+      el.onclick = (e) => {
+        if (!brush) {
+          inspect(e.offsetX, e.offsetY, true);
+          return;
+        }
+        if (moved || dragged.current) return;
+        window.clearTimeout(single);
+        const x = e.offsetX,
+          y = e.offsetY;
+        if (e.detail < 2)
+          single = window.setTimeout(() => inspect(x, y, true), 260);
+      };
       clear();
+      if (!method) return;
+      const previous = positions.current;
+      const target = new Map(dots.map((d) => [d.p.bodyId, { x: d.x, y: d.y }]));
+      positions.current = target;
+      if (!animate || !dots.length) return;
+      // Keep the displayed positions for a reversal mid-flight.
+      const tracks = dots.map((d) => {
+        const start = previous.get(d.p.bodyId) ?? d;
+        return {
+          start,
+          end: d,
+          current: target.get(d.p.bodyId)!,
+          color: ink(d.p.primaryTopic),
+        };
+      });
+      const began = performance.now();
+      const size = points.length > 5000 ? 2 : 3.6;
+      function frame() {
+        const t = Math.min(1, (performance.now() - began) / 640);
+        const k = t * t * (3 - 2 * t);
+        c.clearRect(0, 0, w, h);
+        for (const { start, end, current, color } of tracks) {
+          current.x = start.x + (end.x - start.x) * k;
+          current.y = start.y + (end.y - start.y) * k;
+          if (t === 1) continue;
+          c.fillStyle = color;
+          c.globalAlpha = end.on ? (size === 2 ? 0.69 : 0.9) : 0.08;
+          c.fillRect(current.x - size / 2, current.y - size / 2, size, size);
+        }
+        c.globalAlpha = 1;
+        if (t === 1) {
+          flight = 0;
+          clear();
+          return;
+        }
+        if (t > 0.84) {
+          c.globalAlpha = (t - 0.84) / 0.16;
+          c.drawImage(base, 0, 0, w, h);
+          c.globalAlpha = 1;
+        }
+        flight = requestAnimationFrame(frame);
+      }
+      frame();
     }
-    const obs = new ResizeObserver(draw);
+    draw();
+    const obs = new ResizeObserver(() => {
+      if (el.width !== 2 * el.clientWidth || el.height !== 2 * el.clientHeight)
+        draw();
+    });
     obs.observe(el);
     return () => {
+      window.clearTimeout(timer);
+      window.clearTimeout(single);
       obs.disconnect();
+      cancelAnimationFrame(flight);
       cancelAnimationFrame(raf);
     };
-  }, [today, all, points, topics, topic, pick, labels, lens, terrain]);
+  }, [
+    method,
+    tool,
+    brush,
+    today,
+    all,
+    points,
+    topics,
+    topic,
+    pick,
+    labels,
+    lens,
+    terrain,
+  ]);
   return (
-    <div className="amap">
-      <canvas ref={ref} />
-      {today && <div className="dayGlow" ref={halo} />}
-      <div className="lensInfo" ref={tip} hidden />
-      {!points.length && <small>该窗口无抽样正文</small>}
-      <div className="layers">
-        <button
-          aria-pressed={terrain}
-          title="相对密度按当前视图峰值归一化"
-          onClick={() => D(!terrain)}
-        >
-          等高线
-        </button>
-        <button aria-pressed={lens} onClick={() => L(!lens)}>
-          放大镜
-        </button>
-        <button aria-pressed={labels} onClick={() => N(!labels)}>
-          标注
-        </button>
+    <>
+      {brush && (
+        <div className="mapTools">
+          {["平移", "框选", "套索"].map((t) => (
+            <button
+              key={t}
+              className={tool === t ? "on" : ""}
+              onClick={() => setTool(t)}
+            >
+              {t}
+            </button>
+          ))}
+          <button disabled={!brush.ids} onClick={() => brush.change(null)}>
+            清除选区
+          </button>
+          <button aria-label="缩小" onClick={() => zoom.current(0.8)}>
+            −
+          </button>
+          <output ref={percent}>100%</output>
+          <button aria-label="放大" onClick={() => zoom.current(1.25)}>
+            ＋
+          </button>
+          <button onClick={() => zoom.current(0)}>全景</button>
+        </div>
+      )}
+      <div className="amap">
+        <canvas
+          ref={ref}
+          style={
+            brush
+              ? {
+                  touchAction: "none",
+                  cursor: tool === "平移" ? "grab" : "crosshair",
+                }
+              : undefined
+          }
+        />
+        {today && <div className="dayGlow" ref={halo} />}
+        <div className="lensInfo" ref={tip} hidden />
+        {!points.length && <small>该窗口无抽样正文</small>}
+        <div className="layers">
+          <button
+            aria-pressed={terrain}
+            title="相对密度按当前视图峰值归一化"
+            onClick={() => D(!terrain)}
+          >
+            等高线
+          </button>
+          <button aria-pressed={lens} onClick={() => L(!lens)}>
+            放大镜
+          </button>
+          <button aria-pressed={labels} onClick={() => N(!labels)}>
+            标注
+          </button>
+        </div>
       </div>
-    </div>
+    </>
   );
 }
 function Constellation({ points }: { points?: Point[] }) {
@@ -964,16 +1304,64 @@ function Replies({
     </>
   );
 }
+function ContextLines({
+  rows,
+  term,
+  open,
+}: {
+  rows: Row[];
+  term: string;
+  open: (n: number, occurrence: number) => void;
+}) {
+  const lines = rows.flatMap((r, index) =>
+    Array.from(r.excerpt.matchAll(/[a-z]+/gi))
+      .filter((m) => m[0].toLowerCase() === term)
+      .map((m, occurrence) => ({
+        r,
+        index,
+        occurrence,
+        start: m.index!,
+        text: m[0],
+      })),
+  );
+  return (
+    <div className="contexts">
+      <b>
+        {term} · {rows.length} 篇 / {lines.length} 处
+      </b>
+      {lines.length === 0 && <p>本组无匹配摘录</p>}
+      {lines.map(({ r, index, occurrence, start, text }, i) => (
+        <button
+          key={i}
+          onClick={() => open(index, occurrence)}
+          title={r.source + " · " + r.date_utc + " · 查看原文摘录"}
+        >
+          <span>{r.excerpt.slice(Math.max(0, start - 60), start)}</span>
+          <mark>{text}</mark>
+          <span>
+            {r.excerpt.slice(start + text.length, start + text.length + 60)}
+          </span>
+        </button>
+      ))}
+    </div>
+  );
+}
 function Words({
+  contexts,
+  close,
   rows,
   word,
   choose,
 }: {
+  contexts: boolean;
+  close: () => void;
   rows: Row[];
   word: string;
   choose: (w: string) => void;
 }) {
   const [page, set] = useState(0);
+  const matchIndex = useRef(0);
+  const quote = useRef<HTMLAnchorElement>(null);
   const counts = new Map<string, number>();
   for (const r of rows)
     for (const w of new Set(tokens(r))) counts.set(w, (counts.get(w) || 0) + 1);
@@ -1031,6 +1419,27 @@ function Words({
   const hits = rows.filter((r) => !word || tokens(r).includes(word)),
     i = page % Math.max(1, hits.length),
     r = hits[i];
+  useEffect(() => {
+    const el = quote.current;
+    if (!el) return;
+    const mark = el.querySelectorAll("mark")[matchIndex.current];
+    matchIndex.current = 0;
+    el.querySelector(".hitFocus")?.classList.remove("hitFocus");
+    mark?.classList.add("hitFocus");
+    el.scrollTop = mark ? Math.max(0, mark.offsetTop - el.clientHeight / 3) : 0;
+  }, [r, word, contexts]);
+  if (contexts && word)
+    return (
+      <ContextLines
+        rows={hits}
+        term={word}
+        open={(n, occurrence) => {
+          matchIndex.current = occurrence;
+          set(n);
+          close();
+        }}
+      />
+    );
   return (
     <>
       <svg className="cloud" viewBox="0 0 480 278">
@@ -1047,6 +1456,7 @@ function Words({
             {r.source} · {r.date_utc}
             <a
               className="aquote"
+              ref={quote}
               href={/^https?:\/\//i.test(r.url) ? r.url : undefined}
               target="_blank"
               rel="noreferrer"
@@ -1335,7 +1745,151 @@ function Desk({
       ),
     [low, high, group, points],
   );
-  const selected = visible.filter((p) => !topic || p.primaryTopic === topic);
+  const [ids, change] = useState<Set<number> | null>(null);
+  const [fold, F] = useState(0);
+  const grips = [1, 2].map((bit) => {
+    const hidden = !!(fold & bit),
+      left = bit === 1;
+    const hint = (hidden ? "展开" : "收起") + (left ? "左栏" : "右栏");
+    return (
+      <button
+        key={bit}
+        className={"railGrip " + (left ? "west" : "east")}
+        title={hint}
+        aria-label={hint}
+        aria-expanded={!hidden}
+        onClick={() => F(fold ^ bit)}
+      >
+        {left !== hidden ? "‹" : "›"}
+      </button>
+    );
+  });
+  const transition = useRef<ViewTransition | null>(null);
+  const serial = useRef(0);
+  function swap(update: () => void, target = "") {
+    const turn = ++serial.current;
+    transition.current?.skipTransition();
+    const root = document.documentElement;
+    root.style.removeProperty("--atlas-origin");
+    root.classList.remove("atlasZoom", "atlasSwap");
+    if (
+      !document.startViewTransition ||
+      matchMedia("(prefers-reduced-motion: reduce)").matches
+    ) {
+      update();
+      return;
+    }
+    const canvas = document.querySelector<HTMLCanvasElement>(
+      ".floatMap .amap canvas",
+    );
+    const center =
+      target && canvas && JSON.parse(canvas.dataset.centers || "{}")[target];
+    if (center && canvas) {
+      const a = canvas.getBoundingClientRect(),
+        b = canvas.closest("main")!.getBoundingClientRect();
+      root.style.setProperty(
+        "--atlas-origin",
+        a.left -
+          b.left +
+          center[0] / center[2] +
+          "px " +
+          (a.top - b.top + center[1] / center[2]) +
+          "px",
+      );
+      root.classList.add("atlasZoom");
+    }
+    root.classList.add("atlasSwap");
+    const t = document.startViewTransition(() => {
+      if (turn === serial.current) flushSync(update);
+    });
+    transition.current = t;
+    t.ready.catch(() => {});
+    t.finished.finally(() => {
+      if (turn !== serial.current) return;
+      transition.current = null;
+      root.classList.remove("atlasZoom", "atlasSwap");
+      root.style.removeProperty("--atlas-origin");
+    });
+  }
+  const [pca, storePca] = useState<Point[]>();
+  const [method, setMethod] = useState("UMAP");
+  const [loading, setLoading] = useState(false);
+  const [problem, setProblem] = useState(false);
+  const projected = method === "PCA" && pca ? pca : points;
+  const shown = useMemo(() => {
+    if (projected === points) return visible;
+    const keep = new Set(visible.map((p) => p.bodyId));
+    return projected.filter((p) => keep.has(p.bodyId));
+  }, [projected, points, visible]);
+  const request = useRef(0);
+  async function project(next: string) {
+    const ticket = ++request.current;
+    setProblem(false);
+    if (next === "UMAP") setLoading(false);
+    let data = pca;
+    if (next === "PCA" && !data) {
+      setLoading(true);
+      try {
+        const result = await get("a7/pca/a7_news_points.json.gz");
+        const byId = new Map<number, Point>(
+          (result.points as Point[]).map((p) => [p.bodyId, p]),
+        );
+        if (byId.size !== points.length) throw Error();
+        data = points.map((p) => {
+          const q = byId.get(p.bodyId);
+          if (!q || !Number.isFinite(q.x) || !Number.isFinite(q.y))
+            throw Error();
+          return { ...p, x: q.x, y: q.y };
+        });
+      } catch {
+        if (ticket === request.current) {
+          setLoading(false);
+          setProblem(true);
+        }
+        return;
+      }
+    }
+    if (ticket !== request.current) return;
+    storePca(data);
+    setMethod(next);
+    setLoading(false);
+  }
+  const [resetView, resetCamera] = useState(0);
+  useEffect(() => change(null), [low, high, group, topic, mode]);
+  useEffect(() => {
+    const key = (e: KeyboardEvent) => {
+      if (
+        e.ctrlKey ||
+        e.metaKey ||
+        e.altKey ||
+        e.repeat ||
+        (e.target as HTMLElement)?.closest(
+          "input,textarea,select,[contenteditable=true]",
+        )
+      )
+        return;
+      if (e.key === "Home") {
+        e.preventDefault();
+        window.scrollTo({
+          top: 0,
+          behavior: matchMedia("(prefers-reduced-motion: reduce)").matches
+            ? "instant"
+            : "smooth",
+        });
+      }
+      if (scrollY < 4 || document.querySelector("dialog[open]")) return;
+      if (mode === 0 && e.key === "Escape") change(null);
+      if (e.key.toLowerCase() === "f" && (mode === 0 || innerWidth >= 1100))
+        F((v) => (v === 3 ? 0 : 3));
+    };
+    window.addEventListener("keydown", key);
+    return () => window.removeEventListener("keydown", key);
+  }, [mode]);
+  const selected = visible.filter(
+    (p) =>
+      (!topic || p.primaryTopic === topic) &&
+      (mode !== 0 || !ids || ids.has(p.bodyId)),
+  );
   const common = selected.filter(
     (p) => p.shareByGroup.liberal && p.shareByGroup.conservative,
   );
@@ -1344,7 +1898,36 @@ function Desk({
     T(t);
     W("");
   }
+  const [contexts, setContexts] = useState(false);
+  useEffect(() => setContexts(false), [word, topic, mode]);
+  const tabs = useRef<HTMLElement>(null);
+
+  useLayoutEffect(() => {
+    const nav = tabs.current!;
+
+    const buttons = Array.from(nav.querySelectorAll("button"));
+    const current = buttons.findIndex((el) => el.classList.contains("on"));
+    const button = buttons[current];
+    if (!button) return;
+    const setMarker = () => {
+      nav.style.setProperty("--tab-x", button.offsetLeft + "px");
+      nav.style.setProperty("--tab-y", button.offsetTop + "px");
+      nav.style.setProperty("--tab-w", button.offsetWidth + "px");
+      nav.style.setProperty("--tab-h", button.offsetHeight + "px");
+    };
+    setMarker();
+    const resize = new ResizeObserver(setMarker);
+    resize.observe(nav);
+    buttons.forEach((b) => resize.observe(b));
+    return () => resize.disconnect();
+  }, [mode]);
   function focus(e: string) {
+    swap(
+      () => applyEvent(e),
+      mode === 0 ? events.find((v) => v[0] === e)?.[2] : "",
+    );
+  }
+  function applyEvent(e: string) {
     E(e);
     P(2);
     G("");
@@ -1352,6 +1935,13 @@ function Desk({
     m(e ? 1 : 0);
   }
   function page(i: number) {
+    if (mode === i && !transition.current) return;
+    swap(
+      () => switchPage(i),
+      mode === 0 && i === 1 ? (event ? topic : events[2][2]) : "",
+    );
+  }
+  function switchPage(i: number) {
     if (i === mode) return;
     showDetail(false);
     if (i === 4) {
@@ -1369,7 +1959,7 @@ function Desk({
         P(2);
         G("");
         W("");
-      } else focus(events[2][0]);
+      } else applyEvent(events[2][0]);
       return;
     }
     if (i === 2 && !topic) select("T06");
@@ -1614,7 +2204,7 @@ function Desk({
   }
   return (
     <>
-      <nav>
+      <nav ref={tabs} className="atlasTabs" aria-label="分析视图">
         <b>
           <a href="#atlas">↑　政治社区观察</a>
         </b>
@@ -1628,6 +2218,7 @@ function Desk({
           ] as const
         ).map(([s, i]) => (
           <button
+            aria-current={mode === i ? "page" : undefined}
             className={mode === i ? "on" : ""}
             key={s}
             onClick={() => page(i)}
@@ -1638,6 +2229,8 @@ function Desk({
       </nav>
       {mode === 4 ? (
         <EvidenceSpace
+          rails={grips}
+          folded={fold}
           scope={
             topic ||
             event ||
@@ -1712,6 +2305,13 @@ function Desk({
               ))}
             <button
               onClick={() => {
+                change(null);
+                F(0);
+                request.current++;
+                setLoading(false);
+                setProblem(false);
+                setMethod("UMAP");
+                resetCamera((v) => v + 1);
                 focus("");
                 showRanking(false);
                 R([0, quarters.length - 1]);
@@ -1722,8 +2322,13 @@ function Desk({
               重置
             </button>
           </header>
-          <main>
+          <main
+            className={
+              "atlasRails fold" + fold + (mode === 0 ? " floatMap" : "")
+            }
+          >
             {side("L")}
+            {grips}
             <article key={mode} className={"study" + mode}>
               {mode !== 0 && (
                 <div className="research">
@@ -1749,7 +2354,22 @@ function Desk({
                 <>
                   <div>
                     <strong>
-                      {mode ? "事件前后 · 同坐标 UMAP" : "新闻主题投影 · UMAP"}
+                      {mode ? "事件前后 · 同坐标" : "新闻主题投影"}{" "}
+                      <span className="axesChoice">
+                        {["UMAP", "PCA"].map((name) => (
+                          <button
+                            key={name}
+                            aria-pressed={method === name}
+                            disabled={loading && name === "PCA"}
+                            onClick={() => project(name)}
+                          >
+                            {loading && name === "PCA" ? "加载中…" : name}
+                          </button>
+                        ))}
+                      </span>
+                      {problem && (
+                        <small role="alert"> PCA 加载失败，请重试</small>
+                      )}
                       　 /　{label}
                     </strong>
                     　<button onClick={() => page(2)}>比较用词 →</button>
@@ -1856,9 +2476,9 @@ function Desk({
                       {mode === 1 ? (
                         <Replay
                           key={event + topic}
-                          all={points}
+                          all={projected}
                           wins={wins}
-                          visible={visible}
+                          visible={shown}
                           topic={topic}
                           topics={topics}
                           pick={(id) => select(topic === id ? "" : id)}
@@ -1867,12 +2487,27 @@ function Desk({
                         <>
                           <div className="asplit">
                             <section>
-                              <small>
-                                {selected.length} / {visible.length} 篇
-                              </small>
+                              <div className="foldTools">
+                                <button onClick={() => F(fold ^ 1)}>
+                                  {fold & 1 ? "展开" : "收起"}左栏
+                                </button>
+                                <strong>
+                                  {ids ? "选区" : "匹配"} {selected.length} /{" "}
+                                  {visible.length} 篇
+                                </strong>
+                                <button onClick={() => F(fold === 3 ? 0 : 3)}>
+                                  {fold === 3 ? "退出沉浸" : "沉浸"} · F
+                                </button>
+                                <button onClick={() => F(fold ^ 2)}>
+                                  {fold & 2 ? "展开" : "收起"}右栏
+                                </button>
+                              </div>
                               <MapView
-                                all={points}
-                                points={visible}
+                                key={resetView}
+                                method={method}
+                                brush={{ ids, change }}
+                                all={projected}
+                                points={shown}
                                 topic={topic}
                                 topics={topics}
                                 pick={(id) => select(topic === id ? "" : id)}
@@ -1881,7 +2516,8 @@ function Desk({
                           </div>
                           <small>
                             219,191 篇去重正文按主主题分层抽取 19,941 篇 ·
-                            点击点选主题 · 等高线为图内相对密度 · 距离不代表立场
+                            滚轮缩放 · 双击聚焦或复位 · Shift 框选 / Alt 套索 ·
+                            Esc 清除 · Home 返回 · 距离不代表立场
                           </small>
                         </>
                       )}
@@ -1904,6 +2540,16 @@ function Desk({
                     >
                       用词差异
                     </button>
+                    {!detail && (
+                      <button
+                        disabled={!word}
+                        title="先点击一个词语，再查看两组上下文"
+                        className={contexts ? "on" : ""}
+                        onClick={() => setContexts(!contexts)}
+                      >
+                        {contexts ? "返回词云" : "关键词上下文 · KWIC"}
+                      </button>
+                    )}
                     {word && <button onClick={() => W("")}>{word} ×</button>}
                   </div>
                   <small>
@@ -1916,7 +2562,9 @@ function Desk({
                     A6 摘录按组去重 · 情感仅指新闻文本 ·{" "}
                     {detail
                       ? "点击词语核对摘录"
-                      : "字号表示组内覆盖率，点击词语筛选"}
+                      : contexts
+                        ? "点击任一行，返回对应摘录"
+                        : "字号表示组内覆盖率，点击词语筛选"}
                   </small>
                   <Contrast
                     detail={detail}
@@ -1938,6 +2586,8 @@ function Desk({
                           <b>{g === "L" ? "自由派" : "保守派"} · 摘录样本</b>
                           <Words
                             key={word + low + high + topic}
+                            contexts={contexts}
+                            close={() => setContexts(false)}
                             rows={excerpts(g)}
                             word={word}
                             choose={W}

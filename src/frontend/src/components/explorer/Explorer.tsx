@@ -45,10 +45,11 @@ function arrange(rows: Entry[], width: number) {
 type Dot = ReturnType<typeof arrange>[number]["dots"][number];
 import Projection from "./Projection";
 export default function Explorer(){return new URLSearchParams(location.search).get("space")==="a7"?<Projection/>:<EvidenceSpace/>}
-export function EvidenceSpace({scope}:{scope?:{low:string;high:string;topic:string;word:string;group:string;caption:string}}) {
+let evidenceCache: Entry[] | undefined;
+export function EvidenceSpace({scope,rails,folded=0}:{rails?:React.ReactNode;folded?:number;scope?:{low:string;high:string;topic:string;word:string;group:string;caption:string}}) {
   const [linked,link]=useState(!!scope)
 
-  const [rows, setRows] = useState<Entry[]>([]),
+  const [rows, setRows] = useState<Entry[]>(()=>evidenceCache || []),
     [error, fail] = useState(""),
     [tag, select] = useState(""),
     [g, group] = useState(scope?.group||""),
@@ -63,9 +64,10 @@ export function EvidenceSpace({scope}:{scope?:{low:string;high:string;topic:stri
     [index, page] = useState(0);
   const drag = useRef<{ p: XY; v: typeof initial; d?: Dot }>();
   useEffect(() => {
+    if(evidenceCache)return;
     const c = new AbortController();
     searchA6({}, c.signal, () => {})
-      .then(setRows)
+      .then(data=>{evidenceCache=data;setRows(data)})
       .catch((e) => {
         if (!c.signal.aborted) fail(String(e));
       });
@@ -214,7 +216,6 @@ export function EvidenceSpace({scope}:{scope?:{low:string;high:string;topic:stri
       <header className="eTitle">
         <strong>摘录探索 <small>　A6 预选摘录 · 按记录计数，正文可重复</small></strong>
         {linked && scope && <button onClick={reset}>{scope.caption}　×</button>}
-        <a href="?view=explorer&space=a7">高级投影 ↗</a>
       </header>
       <Compare
         dots={chosen}
@@ -235,7 +236,7 @@ export function EvidenceSpace({scope}:{scope?:{low:string;high:string;topic:stri
             .join(" · ") || "全部摘录"
         }
       />
-      <main>
+      <main className={rails ? "atlasRails fold"+folded : undefined}>
         <aside>
           <header>
             <b>筛选摘录</b>
@@ -345,6 +346,7 @@ export function EvidenceSpace({scope}:{scope?:{low:string;high:string;topic:stri
           ))}
           <Words dots={chosen} drill={drill} />
         </aside>
+        {rails}
         <section>
           <header>
             <div>
@@ -662,7 +664,7 @@ export function EvidenceSpace({scope}:{scope?:{low:string;high:string;topic:stri
                 {r.source} ↗
               </a>
               <p key={r.evidence_id}>
-                {highlightedParts(r.excerpt || "", keyword || q).map(
+                {highlightedParts(r.excerpt || "", keyword || q || (linked ? scope?.word : "")).map(
                   (part, i) => (i % 2 ? <mark key={i}>{part}</mark> : part),
                 )}
               </p>
