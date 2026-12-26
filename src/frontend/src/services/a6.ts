@@ -116,6 +116,31 @@ export async function decode(bytes: ArrayBuffer) {
     new Blob([bytes]).stream().pipeThrough(new DecompressionStream("gzip")),
   ).json();
 }
+// 预选摘录是静态文件（1,222 行），V1 时间线联动预览会在滑块拖动时反复筛选。
+// 这里缓存一次校验后的记录，避免每次拖动都重新下载、解析 2.3 MB JSON。
+let evidenceCache: Promise<Entry[]> | null = null;
+
+export function loadEvidenceRecords(): Promise<Entry[]> {
+  if (evidenceCache) return evidenceCache;
+  evidenceCache = fetch(import.meta.env.BASE_URL + "data/a6_evidence.json")
+    .then(async (res) => {
+      if (!res.ok) throw Error("a6_evidence.json 加载失败 " + res.status);
+      const file = await res.json();
+      if (
+        file.meta.all_rows_nontest !== true ||
+        file.meta.test_isolation.test_rows_included !== 0 ||
+        file.records.length !== 1222
+      )
+        throw Error("摘录版本或隔离标识不符");
+      return file.records as Entry[];
+    })
+    .catch((error) => {
+      evidenceCache = null;
+      throw error;
+    });
+  return evidenceCache;
+}
+
 export async function searchA6(
   q: Query,
   signal: AbortSignal,
@@ -130,14 +155,9 @@ export async function searchA6(
     return res;
   };
   if (!q.index) {
-    const file = await (await read("a6_evidence.json")).json();
-    if (
-      file.meta.all_rows_nontest !== true ||
-      file.meta.test_isolation.test_rows_included !== 0 ||
-      file.records.length !== 1222
-    )
-      throw Error("摘录版本或隔离标识不符");
-    return (file.records as Entry[]).filter((r) => matches(r, q));
+    const records = await loadEvidenceRecords();
+    signal.throwIfAborted();
+    return records.filter((r) => matches(r, q));
   }
   const manifest = await (await read("a6_share_index_manifest.json")).json();
   const shards: Shard[] = manifest.shards;

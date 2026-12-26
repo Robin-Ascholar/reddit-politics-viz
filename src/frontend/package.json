@@ -6,7 +6,7 @@
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
-    "test": "node --test tests/filters.test.mjs tests/course.test.mjs tests/formal.test.mjs"
+    "test": "node --experimental-strip-types --no-warnings --test tests/filters.test.mjs tests/course.test.mjs tests/formal.test.mjs tests/wordcloud.test.mjs tests/linkage.test.mjs"
   },
   "dependencies": {
     "antd": "^5.24.0",

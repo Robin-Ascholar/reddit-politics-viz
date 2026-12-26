@@ -5,6 +5,7 @@ import ReactECharts from 'echarts-for-react';
 import { Alert, Empty, Input, Segmented, Spin } from 'antd';
 import type { EChartsOption } from 'echarts';
 import { useFilterStore } from '../store/useFilterStore';
+import DifferenceWordCloud from './DifferenceWordCloud';
 import {
   selectA3Terms,
   selectTerms,
@@ -60,14 +61,19 @@ function formatQ(q: number): string {
 
 export default function TermComparison({
   realOnly = false,
+  rangeLabel,
 }: {
   realOnly?: boolean;
+  /** V1 当前所选月份区间；用于说明并约束词项→摘录的时间范围 */
+  rangeLabel?: string;
 } = {}) {
   const { filters, setFilters, clearFilter } = useFilterStore();
 
   const [source, setSource] = useState<Source>('a3');
   const [scope, setScope] = useState<Scope>('natural');
   const [mode, setMode] = useState<PreferenceFilter>('distinct');
+  // 必选技术「对比型文本可视化」：默认展示差异词云，可切换回原双向条形图。
+  const [view, setView] = useState<'cloud' | 'bar'>('cloud');
 
   const [a3File, setA3File] = useState<A3File | null>(null);
   const [mockRecords, setMockRecords] = useState<TermComparisonRecord[]>([]);
@@ -118,6 +124,33 @@ export default function TermComparison({
   const displayTerms = isA3
     ? a3Rows.map((r) => r.term)
     : mockRows.map((r) => r.term);
+  const cloudTerms = isA3 ? a3Rows : mockRows;
+
+  // 词云悬浮说明：只复用当前已加载的统计量，不新增任何推断。
+  const describeTerm = (term: string): string => {
+    if (isA3) {
+      const r = a3Rows.find((x) => x.term === term);
+      if (!r) return '';
+      return [
+        r.direction === 'liberal' ? '偏自由派' : '偏保守派',
+        '加权 Log-Odds z=' + r.zScore.toFixed(2),
+        'delta=' + r.delta.toFixed(3) +
+          '（95% CI ' + r.ciLow.toFixed(3) + ' ~ ' + r.ciHigh.toFixed(3) + '）',
+        '正文出现率 自由派 ' + (r.liberal.rate * 100).toFixed(2) +
+          '% vs 保守派 ' + (r.conservative.rate * 100).toFixed(2) + '%',
+        'q_BH=' + formatQ(r.qBh),
+        r.weighted ? 'R3 来源加权量，不可与自然榜拼接' : '自然构成原始计数',
+      ].join(' · ');
+    }
+    const r = mockRows.find((x) => x.term === term);
+    if (!r) return '';
+    return (
+      'z-score ' + r.zScore.toFixed(2) +
+      ' · log-odds ' + r.logOdds.toFixed(2) +
+      ' · 每万词 自由派 ' + r.liberal.per10k.toFixed(2) +
+      ' vs 保守派 ' + r.conservative.per10k.toFixed(2)
+    );
+  };
 
   const chartRef = useRef<ReactECharts>(null);
   const down = useRef<[number,number] | null>(null);
@@ -331,6 +364,15 @@ export default function TermComparison({
               ]}
             />
           )}
+          <Segmented
+            size="small"
+            value={view}
+            onChange={(val) => setView(val as 'cloud' | 'bar')}
+            options={[
+              { label: '差异词云', value: 'cloud' },
+              { label: '双向条形图', value: 'bar' },
+            ]}
+          />
         </div>
         {/* 三档探索筛选，按钮始终保留 */}
         <Segmented
@@ -351,7 +393,12 @@ export default function TermComparison({
         <>
           {evidenceMode && (
             <div style={{ display: 'flex', alignItems: 'center', gap: 12, flexWrap: 'wrap', marginBottom: 12 }}>
-              <span>点击词名或图中任意一行查看摘录。A6 仅预选 115 个词项，摘录数与正文命中数不同。</span>
+              <span>
+                点击词项查看摘录。A6 仅预选 115 个词项，摘录数与正文命中数不同。
+                {rangeLabel
+                  ? ' 摘录检索继承 V1 当前所选时段：' + rangeLabel + '。'
+                  : ''}
+              </span>
               <Input.Search
                 aria-label="查词项证据"
                 style={{ width: 300, maxWidth: '100%' }}
@@ -365,37 +412,66 @@ export default function TermComparison({
               />
             </div>
           )}
-          <div
-            style={{ cursor: evidenceMode ? 'pointer' : undefined }}
-            onPointerDownCapture={e => {
-              down.current = e.button === 0 ? [e.clientX, e.clientY] : null;
-            }}
-            onPointerCancel={() => { down.current = null; }}
-            onClickCapture={e => {
-              const start = down.current;
-              down.current = null;
-              if (!evidenceMode || !start || !chartRef.current) return;
-              if (Math.hypot(e.clientX - start[0], e.clientY - start[1]) > 5) return;
-              const chart = chartRef.current.getEchartsInstance();
-              const rect = chart.getDom().getBoundingClientRect();
-              const x = (e.clientX - rect.left) * chart.getWidth() / rect.width;
-              const y = (e.clientY - rect.top) * chart.getHeight() / rect.height;
-              // 排除标题、图例、右侧缩放条和底部轴刻度，保留左侧词名区域。
-              if (x < 0 || x > chart.getWidth() - 44 ||
-                  !chart.containPixel({ gridIndex: 0 }, [chart.getWidth() / 2, y])) return;
-              const i = chart.convertFromPixel({ yAxisIndex: 0 }, y);
-              const name = displayTerms[Math.round(i)];
-              if (name) handleClick({ name });
-            }}
-          >
-            <ReactECharts
-              ref={chartRef}
-              option={option}
-              style={{ width: '100%', height: V3_CONFIG.chartHeight }}
-              onEvents={evidenceMode ? {} : { click: handleClick }}
-              opts={{ renderer: V3_CONFIG.renderer }}
-            />
-          </div>
+          {view === 'cloud' ? (
+            <>
+              <DifferenceWordCloud
+                terms={cloudTerms}
+                selectedTerm={evidenceMode ? null : filters.keyword}
+                onSelect={(term) => handleClick({ name: term })}
+                describe={describeTerm}
+                rangeLabel={rangeLabel}
+              />
+              <div
+                style={{
+                  marginTop: 8,
+                  color: '#64748b',
+                  fontSize: 12,
+                  lineHeight: 1.8,
+                }}
+              >
+                {isA3
+                  ? '词云用于对比两群体的相对用词偏好，字号只编码 |z|；显著性、区间与原始出现率请切换「双向条形图」或悬浮词项查看。'
+                  : '模拟数据词云，仅用于验证交互与视觉编码。'}
+                {rangeLabel
+                  ? ' 词项差异统计为全期静态口径，不随月份重算；点击词项后的原文摘录限定为 V1 所选时段 ' +
+                    rangeLabel +
+                    '。'
+                  : ''}
+              </div>
+            </>
+          ) : (
+            <div
+              style={{ cursor: evidenceMode ? 'pointer' : undefined }}
+              onPointerDownCapture={e => {
+                down.current = e.button === 0 ? [e.clientX, e.clientY] : null;
+              }}
+              onPointerCancel={() => { down.current = null; }}
+              onClickCapture={e => {
+                const start = down.current;
+                down.current = null;
+                if (!evidenceMode || !start || !chartRef.current) return;
+                if (Math.hypot(e.clientX - start[0], e.clientY - start[1]) > 5) return;
+                const chart = chartRef.current.getEchartsInstance();
+                const rect = chart.getDom().getBoundingClientRect();
+                const x = (e.clientX - rect.left) * chart.getWidth() / rect.width;
+                const y = (e.clientY - rect.top) * chart.getHeight() / rect.height;
+                // 排除标题、图例、右侧缩放条和底部轴刻度，保留左侧词名区域。
+                if (x < 0 || x > chart.getWidth() - 44 ||
+                    !chart.containPixel({ gridIndex: 0 }, [chart.getWidth() / 2, y])) return;
+                const i = chart.convertFromPixel({ yAxisIndex: 0 }, y);
+                const name = displayTerms[Math.round(i)];
+                if (name) handleClick({ name });
+              }}
+            >
+              <ReactECharts
+                ref={chartRef}
+                option={option}
+                style={{ width: '100%', height: V3_CONFIG.chartHeight }}
+                onEvents={evidenceMode ? {} : { click: handleClick }}
+                opts={{ renderer: V3_CONFIG.renderer }}
+              />
+            </div>
+          )}
         </>
       )}
       {scopeAlert}

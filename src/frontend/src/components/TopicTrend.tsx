@@ -22,6 +22,8 @@ import { detail, loadTopics, low, quarters, type Row, type Topics } from "../ser
 
 type Props = {
   months: string[];
+  /** V1 当前所选月份；用于把主题摘录限定在同一时段 */
+  rangeLabel?: string;
 };
 
 
@@ -104,7 +106,7 @@ export function jsd(
 // V2 主组件
 // ========================================
 
-export default function TopicTrend({ months }: Props) {
+export default function TopicTrend({ months, rangeLabel }: Props) {
   const [data, setData] = useState<Topics>();
   const [error, setError] = useState("");
   const [attempt, retry] = useState(0);
@@ -123,10 +125,10 @@ export default function TopicTrend({ months }: Props) {
       <button onClick={() => { setError(""); retry(n => n + 1); }}>重新加载</button>
     </Card>
   );
-  return <TopicViews data={data} months={months} />;
+  return <TopicViews data={data} months={months} rangeLabel={rangeLabel} />;
 }
 
-export function TopicViews({ data, months }: Props & { data: Topics }) {
+export function TopicViews({ data, months, rangeLabel }: Props & { data: Topics }) {
   const [tab, setTab] =
     useState(tabs[0]);
 
@@ -360,7 +362,12 @@ export function TopicViews({ data, months }: Props & { data: Topics }) {
               />
 
 
-              <EvidenceButton label="查看该主题全期高分摘录" query={{kind:"topic_highweight_example",topic:data.names[index].slice(0,3)}}/>
+              <EvidenceButton label="查看所选时段该主题高分摘录" query={{kind:"topic_highweight_example",topic:data.names[index].slice(0,3)}}/>
+              {rangeLabel && (
+                <span style={{ color: "#64748b", fontSize: 12, marginLeft: 8 }}>
+                  摘录检索继承 V1 所选时段：{rangeLabel}
+                </span>
+              )}
               <p>
                   {last.q} 保守派减自由派 {gap(last,index) > 0 ? "+" : ""}
                   {gap(last,index).toFixed(2)} 个百分点
