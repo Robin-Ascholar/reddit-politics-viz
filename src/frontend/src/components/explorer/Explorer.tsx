@@ -10,7 +10,7 @@ import {
 import "./explorer.css";
 const labels = { ...topicNames, other: "未标注" } as Record<string, string>;
 const ids = Object.keys(labels);
-const colors = { L: "#2874cf", C: "#d45442" };
+const colors = { L: "#62acff", C: "#ff8075" };
 type XY = { x: number; y: number };
 const initial = { x: 0, y: 0, k: 1 };
 function arrange(rows: Entry[], width: number) {
@@ -45,11 +45,13 @@ function arrange(rows: Entry[], width: number) {
 type Dot = ReturnType<typeof arrange>[number]["dots"][number];
 import Projection from "./Projection";
 export default function Explorer(){return new URLSearchParams(location.search).get("space")==="a7"?<Projection/>:<EvidenceSpace/>}
-function EvidenceSpace() {
+export function EvidenceSpace({scope}:{scope?:{low:string;high:string;topic:string;word:string;group:string;caption:string}}) {
+  const [linked,link]=useState(!!scope)
+
   const [rows, setRows] = useState<Entry[]>([]),
     [error, fail] = useState(""),
     [tag, select] = useState(""),
-    [g, group] = useState(""),
+    [g, group] = useState(scope?.group||""),
     [q, search] = useState(""),
     [year, setYear] = useState(""),
     [v, view] = useState(initial),
@@ -108,6 +110,9 @@ function EvidenceSpace() {
         .flatMap((t) => t.dots)
         .filter(
           ({ r, id }) =>
+            (!linked || !scope || (r.date_utc>=scope.low && r.date_utc<scope.high &&
+              (!scope.topic || r.topics?.split(/\s+/).includes(scope.topic)) &&
+              (!scope.word || r.excerpt?.toLowerCase().match(/[a-z]+/g)?.includes(scope.word)))) &&
             (!tag || id === tag) &&
             (!g || g === r.g) &&
             (!event ||
@@ -117,7 +122,7 @@ function EvidenceSpace() {
               .toLowerCase()
               .includes(q.trim().toLowerCase()),
         ),
-    [layout, tag, g, event, phase, q],
+    [layout, tag, g, event, phase, q, linked, scope],
   );
   const active = useMemo(
     () => context.filter((d) => d.r.date_utc.startsWith(year)),
@@ -149,6 +154,7 @@ function EvidenceSpace() {
     line([]);
   }
   function reset() {
+    link(false);
     encode(false);
     clear();
     view(initial);
@@ -205,19 +211,17 @@ function EvidenceSpace() {
     );
   return (
     <div className="atlas">
-      <header>
-        <div>
-          <small>REDDIT　 /　 V0　·　A6 非测试集</small>
-          <h1>政治新闻摘录探索</h1>
-        </div>
-        <a href="?view=explorer&space=a7">A7 新闻主题投影 ↗</a>
-        <a href="?">返回完整分析 ↗</a>
+      <header className="eTitle">
+        <strong>摘录探索 <small>　A6 预选摘录 · 按记录计数，正文可重复</small></strong>
+        {linked && scope && <button onClick={reset}>{scope.caption}　×</button>}
+        <a href="?view=explorer&space=a7">高级投影 ↗</a>
       </header>
       <Compare
         dots={chosen}
         pause={() => play(false)}
         description={
           [
+            linked && scope?.caption,
             event,
             phase === "before" ? "事件前" : phase === "after" ? "事件后" : "",
             year,
@@ -487,7 +491,7 @@ function EvidenceSpace() {
                                 ? 0.23
                                 : 0.08
                         }
-                        stroke={focus === d ? "#123" : "none"}
+                        stroke={focus === d ? "#ffffff" : "none"}
                         style={{
                           cursor: "pointer",
                           pointerEvents: set.has(d) ? "auto" : "none",
@@ -504,7 +508,7 @@ function EvidenceSpace() {
                       textAnchor="middle"
                       fontSize="14"
                       opacity={t.dots.some((d) => lit.has(d)) ? 1 : 0.46}
-                      fill={tag === t.id ? "#00856d" : "#364e5d"}
+                      fill={tag === t.id ? "#77ceff" : "#c1d8f1"}
                     >
                       {labels[t.id]}
                       {sparse && t.dots.some((d) => lit.has(d))
@@ -518,12 +522,12 @@ function EvidenceSpace() {
                 <polygon
                   points={path.map((p) => p.x + "," + p.y).join(" ")}
                   fillRule="evenodd"
-                  fill="#00856d25"
-                  stroke="#00856d"
+                  fill="#77ceff25"
+                  stroke="#77ceff"
                   strokeWidth="2"
                 />
               )}
-              {box && <rect {...box} fill="#0a91772a" stroke="#00856d" />}
+              {box && <rect {...box} fill="#0a91772a" stroke="#77ceff" />}
             </svg>
           </div>
           {!event && (
@@ -580,7 +584,7 @@ function EvidenceSpace() {
             <svg
               width="108"
               viewBox={`0 0 ${width} 620`}
-              style={{ background: "#f1f5f7" }}
+              style={{ background: "#0a1626" }}
             >
               {layout.map((t) => (
                 <circle key={t.id} cx={t.x} cy={t.y} r="39" fill="#97b2bf" />
@@ -774,7 +778,7 @@ function Profile({
             }
             style={{
               background:
-                "linear-gradient(to top,#dce5eb " +
+                "linear-gradient(to top,#324862 " +
                 (totals[label] / max) * 100 +
                 "%,transparent 0)",
             }}
@@ -1185,7 +1189,7 @@ function Comparison({ a, b }: { a: Snapshot; b: Snapshot }) {
                 style={{
                   background:
                     "linear-gradient(90deg," +
-                    (i ? "#dccdfa" : "#b6e6dc") +
+                    (i ? "#51416c" : "#194465") +
                     " " +
                     v +
                     "%,transparent 0)",

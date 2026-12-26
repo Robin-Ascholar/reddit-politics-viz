@@ -770,7 +770,10 @@ const currentView =
 
 // 真实课程数据页面
 
-if (currentView === "explorer") {
+if (!currentView || currentView === "atlas" || (currentView === "explorer" && new URLSearchParams(location.search).get("space") !== "a7")) {
+  const Atlas = lazy(() => import("./Atlas"));
+  root.render(<Suspense fallback="加载主题空间…"><Atlas /></Suspense>);
+} else if (currentView === "explorer") {
   const Explorer = lazy(() => import("./components/explorer/Explorer"));
   root.render(<Suspense fallback="Loading..."><Explorer /></Suspense>);
 } else if (currentView !== "mock") {
