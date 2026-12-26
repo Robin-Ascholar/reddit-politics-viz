@@ -1,6 +1,7 @@
 import CourseNav from "./CourseNav";
 import { EvidenceContext, EvidenceButton, EvidencePanel, EvidenceCard } from "./EvidencePanel";
 import type { Query } from "../services/a6";
+import { withTimelineRange } from "../services/evidenceRange";
 import { useEffect, useState } from "react";
 
 import {
@@ -14,6 +15,7 @@ import {
 } from "../services/a4Activity";
 
 import TermComparison from "./TermComparison";
+import RangeEvidencePreview from "./RangeEvidencePreview";
 import SentimentChart from "./SentimentChart";
 import CommunityMatrix from "./CommunityMatrix";
 
@@ -246,7 +248,20 @@ function CourseDashboard({
   const rangeLabel =
     months[0] + " 至 " + months.at(-1);
 
-  const [evidence, openEvidence] = useState<Query | null>(null);
+  const [evidence, setEvidence] = useState<Query | null>(null);
+
+  // V1 当前所选月份对应的 UTC 半开日期区间 [start, end)。
+  // 与 V6 分享索引一致：起始日含、结束日不含。
+  const selectionStart = months[0] + "-01";
+  const selectionEnd = timeline[end + 1]
+    ? timeline[end + 1] + "-01"
+    : "2021-09-01";
+
+  // 统一证据入口：没有自带时间范围的词项/主题摘录继承 V1 当前所选时段；
+  // 事件窗口、V1「查询所选月份」等已显式给出日期的查询保持原样。
+  const openEvidence = (query: Query) => {
+    setEvidence(withTimelineRange(query, selectionStart, selectionEnd));
+  };
   const [eventId, setEventId] = useState("2016-11-08");
   const [events, setEvents] = useState<EventData>();
   const [eventError, setEventError] = useState("");
@@ -901,6 +916,12 @@ function CourseDashboard({
           </Text>
         </div>
 
+        <RangeEvidencePreview
+          start={selectionStart}
+          end={selectionEnd}
+          rangeLabel={rangeLabel}
+        />
+
         <div
           style={{
             padding: "12px 16px",
@@ -977,12 +998,13 @@ function CourseDashboard({
           )}
 
           <div>
-            滑块同步更新趋势与顶部统计。
-            点击虚线或事件按钮切换下方事件对比。
+            滑块同步更新趋势、顶部统计、V2 季度主题演化与上方「所选时段文本摘录」。
+            点击虚线或事件按钮切换下方事件对比，并同步改变摘录所取时段。
           </div>
 
           <div>
-            事件统计与词汇统计使用各自独立的数据范围。
+            事件统计使用独立固定窗口；词项差异统计为全期静态口径，
+            点击词项回查的摘录则跟随当前所选时段。
           </div>
 
           <div>
@@ -1002,7 +1024,7 @@ function CourseDashboard({
 
       </section>
       <section className="course-section" id="course-topic">
-      <TopicTrend months={months} />
+      <TopicTrend months={months} rangeLabel={rangeLabel} />
 
       </section>
       <section className="course-section" id="course-events">
@@ -1047,7 +1069,7 @@ function CourseDashboard({
           </Space>
         </div>
 
-        <TermComparison realOnly />
+        <TermComparison realOnly rangeLabel={rangeLabel} />
 
         <div
           style={{
@@ -1076,8 +1098,13 @@ function CourseDashboard({
           </div>
 
           <div>
-            当前差异词分析采用独立统计范围，
-            不随上方历史时间滑块变化。
+            词项的差异统计采用 A3 全期静态口径，不随上方历史时间滑块重算；
+            点击词项后回查的原文摘录会按当前 V1 所选时段筛选。
+          </div>
+
+          <div>
+            差异词云的字号只编码 |z-score| 的相对大小，颜色与左右位置编码偏好方向；
+            统计判断请以双向条形图、置信区间和 q_BH 为准。
           </div>
         </div>
       </Card>
@@ -1502,7 +1529,7 @@ function CourseDashboard({
       </div>
 
     </main>
-    {evidence && <EvidencePanel initial={evidence} close={()=>openEvidence(null)} exportCSV={exportCSV}/>}
+    {evidence && <EvidencePanel initial={evidence} close={()=>setEvidence(null)} exportCSV={exportCSV}/>}
     </EvidenceContext.Provider>
   );
 }
