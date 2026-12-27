@@ -206,10 +206,10 @@ export default function ObservatoryInspector({
   const gapStr = (displayGap >= 0 ? "+" : "") + displayGap.toFixed(2) + " pp";
   const gapColor =
     Math.abs(displayGap) < 1.2
-      ? "#34d399"
+      ? "var(--obs-pos, #34d399)"
       : displayGap > 0
-        ? "#fb7185"
-        : "#38bdf8";
+        ? "var(--obs-con, #fb7185)"
+        : "var(--obs-lib, #38bdf8)";
 
   // Smooth KDE SVG curve peaks driven by real local or A2 source-equalized sentiment rates
   const cNegH = isEq ? 32 : Math.min(42, Math.max(12, stats.cNegRate * 0.95));
@@ -317,42 +317,42 @@ export default function ObservatoryInspector({
                 <svg viewBox="0 0 300 60" className="obsKdeSvg" aria-hidden="true">
                   <defs>
                     <linearGradient id="obsKdeL" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="0%" stopColor="#38bdf8" stopOpacity="0.48" />
-                      <stop offset="100%" stopColor="#38bdf8" stopOpacity="0.02" />
+                      <stop offset="0%" stopColor="var(--obs-lib, #38bdf8)" stopOpacity="0.46" />
+                      <stop offset="100%" stopColor="var(--obs-lib, #38bdf8)" stopOpacity="0.02" />
                     </linearGradient>
                     <linearGradient id="obsKdeC" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="0%" stopColor="#fb7185" stopOpacity="0.44" />
-                      <stop offset="100%" stopColor="#fb7185" stopOpacity="0.02" />
+                      <stop offset="0%" stopColor="var(--obs-con, #fb7185)" stopOpacity="0.42" />
+                      <stop offset="100%" stopColor="var(--obs-con, #fb7185)" stopOpacity="0.02" />
                     </linearGradient>
                   </defs>
-                  <line x1="0" y1="53" x2="300" y2="53" stroke="rgba(148,163,184,0.16)" strokeWidth="1" />
+                  <line x1="0" y1="53" x2="300" y2="53" stroke="var(--obs-svg-grid, rgba(148,163,184,0.16))" strokeWidth="1" />
                   <line
                     x1="150"
                     y1="6"
                     x2="150"
                     y2="53"
-                    stroke="rgba(148,163,184,0.18)"
+                    stroke="var(--obs-svg-grid, rgba(148,163,184,0.18))"
                     strokeDasharray="3,3"
                   />
                   <path
                     d={`M 0 53 C 34 52, 62 ${53 - cNegH}, 106 ${53 - cNegH * 0.82} C 154 ${53 - cNegH * 0.45}, 198 ${53 - cPosH}, 244 ${53 - cPosH * 0.65} C 272 47, 290 53, 300 53 Z`}
                     fill="url(#obsKdeC)"
-                    stroke="#fb7185"
+                    stroke="var(--obs-con, #fb7185)"
                     strokeWidth="1.85"
                   />
                   <path
                     d={`M 0 53 C 42 52, 74 ${53 - lNegH}, 118 ${53 - lNegH * 0.72} C 166 ${53 - lPosH * 0.76}, 206 ${53 - lPosH}, 248 ${53 - lPosH * 0.68} C 276 47, 292 53, 300 53 Z`}
                     fill="url(#obsKdeL)"
-                    stroke="#38bdf8"
+                    stroke="var(--obs-lib, #38bdf8)"
                     strokeWidth="1.85"
                   />
-                  <text x="4" y="12" fontSize="8.8" fill="#fb7185" fontWeight="700">
+                  <text x="4" y="12" fontSize="8.8" fill="var(--obs-con, #fb7185)" fontWeight="700">
                     负面效价
                   </text>
-                  <text x="141" y="12" fontSize="8.4" fill="#7e92ad">
+                  <text x="141" y="12" fontSize="8.4" fill="var(--obs-ink-muted, #7e92ad)">
                     中性
                   </text>
-                  <text x="256" y="12" fontSize="8.8" fill="#38bdf8" fontWeight="700">
+                  <text x="256" y="12" fontSize="8.8" fill="var(--obs-lib, #38bdf8)" fontWeight="700">
                     正面效价
                   </text>
                 </svg>
@@ -382,13 +382,13 @@ export default function ObservatoryInspector({
                       y1="46"
                       x2="300"
                       y2="46"
-                      stroke="rgba(148,163,184,0.22)"
+                      stroke="var(--obs-svg-grid, rgba(148,163,184,0.22))"
                       strokeWidth="1"
                     />
-                    <text x="2" y="42" fontSize="7.5" fill="#7dd3fc" fontWeight="700">
+                    <text x="2" y="42" fontSize="7.5" fill="var(--obs-lib, #7dd3fc)" fontWeight="700">
                       L+
                     </text>
-                    <text x="2" y="55" fontSize="7.5" fill="#fda4af" fontWeight="700">
+                    <text x="2" y="55" fontSize="7.5" fill="var(--obs-con, #fda4af)" fontWeight="700">
                       C−
                     </text>
                     {lollies.map((item, idx) => {
@@ -397,7 +397,10 @@ export default function ObservatoryInspector({
                       const y2 = item.side === "L" ? 46 - len : 46 + len;
                       const lblY =
                         item.side === "L" ? Math.max(11, y2 - 6) : Math.min(87, y2 + 12);
-                      const col = item.side === "L" ? "#38bdf8" : "#fb7185";
+                      const col =
+                        item.side === "L"
+                          ? "var(--obs-lib, #38bdf8)"
+                          : "var(--obs-con, #fb7185)";
                       const shortW =
                         item.w.length > 7 ? item.w.slice(0, 6) + "…" : item.w;
                       return (
@@ -484,8 +487,8 @@ export default function ObservatoryInspector({
                   {(
                     [
                       ["group", "阵营"],
+                      ["topic", "主题彩图"],
                       ["sentiment", "情感"],
-                      ["topic", "主题"],
                     ] as const
                   ).map(([m, txt]) => (
                     <button

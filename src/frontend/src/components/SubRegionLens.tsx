@@ -140,26 +140,26 @@ export default function SubRegionLens({
         <svg viewBox="0 0 264 46" aria-hidden="true">
           <defs>
             <linearGradient id="atlasLensL" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stopColor="#38bdf8" stopOpacity="0.46" />
-              <stop offset="100%" stopColor="#38bdf8" stopOpacity="0.02" />
+              <stop offset="0%" stopColor="var(--obs-lib, #38bdf8)" stopOpacity="0.44" />
+              <stop offset="100%" stopColor="var(--obs-lib, #38bdf8)" stopOpacity="0.02" />
             </linearGradient>
             <linearGradient id="atlasLensC" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stopColor="#fb7185" stopOpacity="0.44" />
-              <stop offset="100%" stopColor="#fb7185" stopOpacity="0.02" />
+              <stop offset="0%" stopColor="var(--obs-con, #fb7185)" stopOpacity="0.42" />
+              <stop offset="100%" stopColor="var(--obs-con, #fb7185)" stopOpacity="0.02" />
             </linearGradient>
           </defs>
-          <line x1="0" y1="42" x2="264" y2="42" stroke="rgba(148,163,184,0.2)" strokeWidth="1" />
-          <line x1="132" y1="4" x2="132" y2="42" stroke="rgba(148,163,184,0.16)" strokeDasharray="3 3" />
+          <line x1="0" y1="42" x2="264" y2="42" stroke="var(--obs-svg-grid, rgba(148,163,184,0.2))" strokeWidth="1" />
+          <line x1="132" y1="4" x2="132" y2="42" stroke="var(--obs-svg-grid, rgba(148,163,184,0.16))" strokeDasharray="3 3" />
           <path
             d={`M 0 42 C 36 42, 54 ${cPeakY}, 94 ${cPeakY} C 138 ${cPeakY}, 168 ${cRightY}, 264 42 Z`}
             fill="url(#atlasLensC)"
-            stroke="#fb7185"
+            stroke="var(--obs-con, #fb7185)"
             strokeWidth="1.65"
           />
           <path
             d={`M 0 42 C 62 ${lLeftY}, 122 ${lPeakY}, 172 ${lPeakY} C 212 ${lPeakY}, 230 39, 264 42 Z`}
             fill="url(#atlasLensL)"
-            stroke="#38bdf8"
+            stroke="var(--obs-lib, #38bdf8)"
             strokeWidth="1.65"
           />
         </svg>

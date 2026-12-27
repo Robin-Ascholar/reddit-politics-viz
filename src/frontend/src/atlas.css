@@ -3511,7 +3511,7 @@ body:has(#atlas) {
 /* Compact Laptop Responsive Polish (1280×760 zero-collision layout) */
 @media (max-width: 1380px) {
   .obsBrandIsland {
-    max-width: 298px;
+    max-width: 306px;
     padding: 8px 10px;
   }
   .obsBrandName {
@@ -3522,13 +3522,16 @@ body:has(#atlas) {
     font-size: 11px;
   }
   .obsSearchBox {
-    width: 152px;
+    width: 140px;
   }
   #desk aside.obsLeftTelemetry {
     width: 188px;
     left: 68px;
-    top: 116px;
+    top: 146px;
     bottom: 84px;
+  }
+  #desk .obsLeftPeek {
+    top: 148px;
   }
   #desk aside.obsInspector {
     width: 312px;
@@ -3558,7 +3561,7 @@ body:has(#atlas) {
     display: none;
   }
   .obsSearchBox {
-    width: 136px;
+    width: 132px;
   }
   .subLens {
     right: 16px;
@@ -3570,5 +3573,864 @@ body:has(#atlas) {
     width: calc(100vw - 32px);
   }
 }
+
+/* ==================== SILKY TRANSITION CHOREOGRAPHY & COLOR SPECTRUM SWITCHER ==================== */
+
+#atlas {
+  --obs-lib: #38bdf8;
+  --obs-con: #fb7185;
+  --obs-pos: #34d399;
+  --obs-ink-muted: #7e92ad;
+  --obs-svg-grid: rgba(148, 163, 184, 0.18);
+  --obs-brush-fill: rgba(56, 189, 248, 0.12);
+  --camp-l: #70b5ff;
+  --camp-c: #ff8174;
+  --cloud-active: #ffffff;
+  --orbit-ring: #304564;
+  --orbit-mid: #e0edff;
+  --orbit-b: #b593ff;
+  --orbit-edge: #7688c8;
+  --orbit-node: #7895ca;
+  --orbit-node-stroke: #071122;
+  --orbit-ink: #b7cbea;
+  --river-tick: #adc1d9;
+  --river-brush: #63f5de;
+  background: #040812;
+  transition: background-color 0.34s ease, color 0.28s ease;
+}
+
+#atlas .acover {
+  will-change: opacity, transform;
+  transform-origin: center 44%;
+  transition: background 0.34s ease, color 0.28s ease;
+}
+
+/* Floating Theme Toggle on Hero Cover */
+.acoverThemeBtn {
+  position: absolute;
+  top: 22px;
+  right: 26px;
+  z-index: 6;
+  border-radius: 999px;
+  padding: 7px 14px;
+  font: 700 12px/1.2 -apple-system, BlinkMacSystemFont, "Inter", "Noto Sans SC", system-ui, sans-serif;
+  border: 1px solid rgba(148, 175, 214, 0.28);
+  background: rgba(9, 17, 32, 0.72);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  color: #e2eefc;
+  cursor: pointer;
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.38);
+  transition: transform 0.18s ease, background 0.2s ease, border-color 0.2s ease;
+}
+.acoverThemeBtn:hover {
+  transform: translateY(-1px);
+  border-color: rgba(125, 211, 252, 0.56);
+  color: #ffffff;
+}
+
+/* Seamless Scroll Arrival Choreography (driven smoothly by --obs-enter 0→1) */
+#desk {
+  --obs-enter: 1;
+}
+#desk:has(> .obsStage) {
+  background: transparent;
+}
+.obsBrandIsland,
+.obsNavCapsule,
+.obsTopRight {
+  opacity: var(--obs-enter, 1);
+  translate: 0 calc((1 - var(--obs-enter, 1)) * -10px);
+}
+.obsTimelineWrap {
+  opacity: var(--obs-enter, 1);
+  translate: 0 calc((1 - var(--obs-enter, 1)) * 12px);
+}
+.obsLeftDock,
+#desk aside.obsLeftTelemetry:not(.collapsed),
+#desk aside.obsInspector:not(.collapsed) {
+  opacity: var(--obs-enter, 1);
+}
+
+/* Top-Left Color-Mode Row & 13-Topic Multi-Color Rainbow Pill */
+.obsColorRow {
+  padding-top: 4px;
+  border-top: 1px solid rgba(148, 163, 184, 0.12);
+}
+.obsColorLbl {
+  font-size: 9.5px;
+  font-weight: 700;
+  color: #7e92ad;
+  white-space: nowrap;
+  letter-spacing: 0.3px;
+}
+.obsColorSeg {
+  flex: 1;
+  justify-content: space-between;
+}
+.obsSpecDot {
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  margin-right: 4px;
+  vertical-align: -0.5px;
+  background: conic-gradient(#5adcc0, #78b6ff, #b39afb, #fa8278, #f8b967, #5adcc0);
+  box-shadow: 0 0 6px rgba(179, 154, 251, 0.55);
+}
+#desk .obsSegPill button.isRainbow.active {
+  background: linear-gradient(115deg, #0ea5e9 0%, #8b5cf6 52%, #f43f5e 100%);
+  color: #ffffff;
+  box-shadow: 0 2px 14px rgba(139, 92, 246, 0.42);
+}
+#desk .obsSegPill button.isRainbow.active .obsSpecDot {
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.85);
+}
+
+/* Give left telemetry generous clearance below 3-row Brand Island */
+#desk aside.obsLeftTelemetry {
+  top: 160px;
+}
+#desk .obsLeftPeek {
+  top: 162px;
+}
+
+/* Theme Pill in Modes 1–4 top navigation bar */
+#desk nav.atlasTabs button.atlasThemeBtn {
+  margin-left: 4px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 700;
+  border: 1px solid rgba(148, 175, 214, 0.28);
+  background: rgba(16, 30, 54, 0.72);
+  color: #dbeafe;
+}
+#desk nav.atlasTabs button.atlasThemeBtn:hover {
+  border-color: rgba(125, 211, 252, 0.55);
+  background: rgba(24, 46, 80, 0.85);
+}
+
+/* ==================== ALABASTER ATMOSPHERIC DAYLIGHT THEME ==================== */
+
+html[data-theme="alabaster"] body:has(#atlas),
+body:has(#atlas[data-theme="alabaster"]) {
+  background: #edf2f8;
+}
+
+#atlas[data-theme="alabaster"] {
+  background: #edf2f8;
+  color: #0f172a;
+  --mint: #2563eb;
+  --edge: 1px solid rgba(15, 23, 42, 0.12);
+  --obs-lib: #2563eb;
+  --obs-con: #e11d48;
+  --obs-pos: #059669;
+  --obs-ink-muted: #64748b;
+  --obs-svg-grid: rgba(15, 23, 42, 0.12);
+  --obs-brush-fill: rgba(37, 99, 235, 0.12);
+  --camp-l: #1d4ed8;
+  --camp-c: #be123c;
+  --cloud-active: #0f172a;
+  --orbit-ring: rgba(15, 23, 42, 0.16);
+  --orbit-mid: #64748b;
+  --orbit-b: #7c3aed;
+  --orbit-edge: #94a3b8;
+  --orbit-node: #64748b;
+  --orbit-node-stroke: #ffffff;
+  --orbit-ink: #334155;
+  --river-tick: #475569;
+  --river-brush: #2563eb;
+}
+
+#atlas[data-theme="alabaster"] small {
+  color: #475569;
+}
+
+/* Hero Cover — Alabaster Atmospheric Porcelain */
+#atlas[data-theme="alabaster"] .acover {
+  background:
+    radial-gradient(ellipse 72% 62% at 76% 46%, rgba(191, 219, 254, 0.54), transparent 62%),
+    radial-gradient(ellipse 56% 52% at 24% 68%, rgba(254, 205, 211, 0.34), transparent 64%),
+    #f1f5fb;
+  color: #0f172a;
+}
+#atlas[data-theme="alabaster"] .acover h1 {
+  color: #0f172a;
+  text-shadow: 0 2px 24px rgba(255, 255, 255, 0.85);
+}
+#atlas[data-theme="alabaster"] .acover p {
+  color: #334155;
+}
+#atlas[data-theme="alabaster"] .acover a {
+  color: #ffffff;
+  border: 1px solid rgba(37, 99, 235, 0.25);
+  background: linear-gradient(115deg, #2563eb, #4f46e5 56%, #e11d48);
+  box-shadow: 0 12px 30px rgba(37, 99, 235, 0.24);
+}
+#atlas[data-theme="alabaster"] .acoverThemeBtn {
+  background: rgba(255, 255, 255, 0.84);
+  border-color: rgba(15, 23, 42, 0.14);
+  color: #0f172a;
+  box-shadow: 0 10px 26px rgba(15, 23, 42, 0.10);
+}
+#atlas[data-theme="alabaster"] .acoverThemeBtn:hover {
+  border-color: rgba(37, 99, 235, 0.45);
+  color: #1d4ed8;
+}
+
+/* Mode 0 — Alabaster Full-Bleed Observatory Stage */
+#atlas[data-theme="alabaster"] .obsStage {
+  background: radial-gradient(
+    ellipse 78% 72% at 45% 48%,
+    #f9fbfe 0%,
+    #eef3f9 58%,
+    #e2e9f3 100%
+  );
+  color: #0f172a;
+}
+
+/* Shared Frosted-Porcelain Floating Glass Islands */
+#atlas[data-theme="alabaster"] #desk .obsBrandIsland,
+#atlas[data-theme="alabaster"] #desk .obsNavCapsule,
+#atlas[data-theme="alabaster"] #desk .obsLeftDock,
+#atlas[data-theme="alabaster"] #desk .obsInspector,
+#atlas[data-theme="alabaster"] #desk .obsCapsuleDock,
+#atlas[data-theme="alabaster"] #desk .obsRiverDrawer,
+#atlas[data-theme="alabaster"] #desk .obsSearchBox,
+#atlas[data-theme="alabaster"] #desk .obsPillBtn,
+#atlas[data-theme="alabaster"] #desk .obsLeftPeek,
+#atlas[data-theme="alabaster"] .subLens,
+#atlas[data-theme="alabaster"] .eagleEye {
+  background: rgba(255, 255, 255, 0.78);
+  border-color: rgba(15, 23, 42, 0.11);
+  box-shadow:
+    0 20px 50px rgba(15, 23, 42, 0.11),
+    inset 0 1px 0 rgba(255, 255, 255, 0.94);
+  color: #0f172a;
+}
+#atlas[data-theme="alabaster"] #desk aside.obsLeftTelemetry {
+  background: rgba(255, 255, 255, 0.68);
+  border-color: rgba(15, 23, 42, 0.11);
+  box-shadow:
+    0 20px 46px rgba(15, 23, 42, 0.10),
+    inset 0 1px 0 rgba(255, 255, 255, 0.92);
+}
+
+/* Alabaster Brand Island, Controls, Nav & Top-Right */
+#atlas[data-theme="alabaster"] .obsBrandName,
+#atlas[data-theme="alabaster"] .obsInspKicker,
+#atlas[data-theme="alabaster"] .obsSecRow,
+#atlas[data-theme="alabaster"] .obsTlQ,
+#atlas[data-theme="alabaster"] .obsRiverDrawerHead,
+#atlas[data-theme="alabaster"] .obsEventTop {
+  color: #0f172a;
+}
+#atlas[data-theme="alabaster"] .obsBrandKicker,
+#atlas[data-theme="alabaster"] .obsColorLbl,
+#atlas[data-theme="alabaster"] .obsSearchIcon,
+#atlas[data-theme="alabaster"] .obsKpiK,
+#atlas[data-theme="alabaster"] .obsSecMeta,
+#atlas[data-theme="alabaster"] .obsTlSub,
+#atlas[data-theme="alabaster"] .obsDrawerHint,
+#atlas[data-theme="alabaster"] .obsLegendLabels,
+#atlas[data-theme="alabaster"] .obsExDate,
+#atlas[data-theme="alabaster"] .obsExFoot,
+#atlas[data-theme="alabaster"] .obsEventTop span,
+#atlas[data-theme="alabaster"] .subLensSub,
+#atlas[data-theme="alabaster"] .subLensKpi span,
+#atlas[data-theme="alabaster"] .subLensKdeHead {
+  color: #64748b;
+}
+#atlas[data-theme="alabaster"] .obsBackCover,
+#atlas[data-theme="alabaster"] .obsScopeChip,
+#atlas[data-theme="alabaster"] #desk .obsLinkBtn,
+#atlas[data-theme="alabaster"] #desk .obsLocateMini {
+  background: rgba(37, 99, 235, 0.10);
+  color: #1d4ed8 !important;
+  border-color: rgba(37, 99, 235, 0.25);
+}
+#atlas[data-theme="alabaster"] .obsBackCover:hover,
+#atlas[data-theme="alabaster"] #desk .obsLinkBtn:hover,
+#atlas[data-theme="alabaster"] #desk .obsLocateMini:hover {
+  background: #2563eb;
+  color: #ffffff !important;
+}
+#atlas[data-theme="alabaster"] .obsColorRow {
+  border-top-color: rgba(15, 23, 42, 0.08);
+}
+#atlas[data-theme="alabaster"] .obsSegPill,
+#atlas[data-theme="alabaster"] .obsInspTabs,
+#atlas[data-theme="alabaster"] .obsMiniSeg {
+  background: rgba(15, 23, 42, 0.06);
+}
+#atlas[data-theme="alabaster"] #desk .obsSegPill button,
+#atlas[data-theme="alabaster"] #desk .obsNavCapsule button,
+#atlas[data-theme="alabaster"] #desk .obsInspTabs button,
+#atlas[data-theme="alabaster"] #desk .obsMiniSeg button,
+#atlas[data-theme="alabaster"] #desk .obsDockBtn {
+  color: #334155;
+}
+#atlas[data-theme="alabaster"] #desk .obsSegPill button:hover:not(:disabled),
+#atlas[data-theme="alabaster"] #desk .obsNavCapsule button:hover,
+#atlas[data-theme="alabaster"] #desk .obsInspTabs button:hover,
+#atlas[data-theme="alabaster"] #desk .obsMiniSeg button:hover,
+#atlas[data-theme="alabaster"] #desk .obsDockBtn:hover {
+  color: #0f172a;
+  background: rgba(15, 23, 42, 0.06);
+}
+#atlas[data-theme="alabaster"] #desk .obsSegPill button.active:not(.isRainbow),
+#atlas[data-theme="alabaster"] #desk .obsNavCapsule button.active,
+#atlas[data-theme="alabaster"] #desk .obsMiniSeg button.on,
+#atlas[data-theme="alabaster"] #desk .obsDockBtn.active,
+#atlas[data-theme="alabaster"] #desk .obsPillBtn.active,
+#atlas[data-theme="alabaster"] #desk .obsPillBtn.isGlow,
+#atlas[data-theme="alabaster"] #desk .obsEvPill.on,
+#atlas[data-theme="alabaster"] #desk .obsDockPill.on,
+#atlas[data-theme="alabaster"] #desk .obsPlayBtn {
+  background: #2563eb;
+  color: #ffffff;
+  border-color: #2563eb;
+  box-shadow: 0 4px 14px rgba(37, 99, 235, 0.28);
+}
+#atlas[data-theme="alabaster"] #desk .obsInspTabs button.active {
+  background: #ffffff;
+  color: #0f172a;
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.10);
+}
+#atlas[data-theme="alabaster"] .obsSearchBox input {
+  color: #0f172a;
+}
+#atlas[data-theme="alabaster"] .obsSearchBox input::placeholder {
+  color: #64748b;
+}
+#atlas[data-theme="alabaster"] .obsSearchDrop {
+  background: rgba(255, 255, 255, 0.96);
+  border-color: rgba(15, 23, 42, 0.14);
+  box-shadow: 0 18px 42px rgba(15, 23, 42, 0.16);
+}
+#atlas[data-theme="alabaster"] #desk .obsSearchDrop button {
+  color: #0f172a;
+}
+#atlas[data-theme="alabaster"] #desk .obsSearchDrop button:hover {
+  background: rgba(37, 99, 235, 0.09);
+  color: #1d4ed8;
+}
+#atlas[data-theme="alabaster"] .obsDropTag.isTopic {
+  background: rgba(37, 99, 235, 0.12);
+  color: #1d4ed8;
+}
+#atlas[data-theme="alabaster"] .obsDropTag.isEv {
+  background: rgba(217, 119, 6, 0.14);
+  color: #b45309;
+}
+#atlas[data-theme="alabaster"] .obsDropTag.isWord {
+  background: rgba(225, 29, 72, 0.12);
+  color: #be123c;
+}
+#atlas[data-theme="alabaster"] #desk .obsPillBtn {
+  color: #1e293b;
+}
+#atlas[data-theme="alabaster"] #desk .obsPillBtn:hover {
+  border-color: rgba(37, 99, 235, 0.42);
+  color: #1d4ed8;
+  box-shadow: 0 10px 24px rgba(15, 23, 42, 0.12);
+}
+#atlas[data-theme="alabaster"] #desk .obsPillBtn.obsThemeBtn.isDay {
+  background: rgba(15, 23, 42, 0.88);
+  color: #ffffff;
+  border-color: #0f172a;
+}
+#atlas[data-theme="alabaster"] .obsDockSep {
+  background: rgba(15, 23, 42, 0.12);
+}
+#atlas[data-theme="alabaster"] #desk .obsDockBtn::after {
+  background: rgba(15, 23, 42, 0.94);
+  color: #f8fafc;
+  border-color: rgba(255, 255, 255, 0.16);
+  box-shadow: 0 8px 22px rgba(15, 23, 42, 0.24);
+}
+#atlas[data-theme="alabaster"] #desk .obsCloseBtn,
+#atlas[data-theme="alabaster"] #desk .subLensClose {
+  background: rgba(15, 23, 42, 0.07);
+  color: #334155;
+}
+#atlas[data-theme="alabaster"] #desk .obsCloseBtn:hover,
+#atlas[data-theme="alabaster"] #desk .subLensClose:hover {
+  background: rgba(15, 23, 42, 0.14);
+  color: #0f172a;
+}
+
+/* Alabaster Camp Accents, Left Telemetry & Inspector Cards */
+#atlas[data-theme="alabaster"] .obsStage .isLib,
+#atlas[data-theme="alabaster"] .obsStage .isCyan,
+#atlas[data-theme="alabaster"] .subLens .isLib,
+#atlas[data-theme="alabaster"] .subLensTitle {
+  color: #1d4ed8;
+}
+#atlas[data-theme="alabaster"] .obsStage .isCon,
+#atlas[data-theme="alabaster"] .subLens .isNeg {
+  color: #be123c;
+}
+#atlas[data-theme="alabaster"] .obsStage .isGold {
+  color: #b45309;
+}
+#atlas[data-theme="alabaster"] .subLens .isPos {
+  color: #047857;
+}
+#atlas[data-theme="alabaster"] .obsLeftKicker {
+  color: #334155;
+}
+#atlas[data-theme="alabaster"] .obsSharedLine {
+  background: rgba(217, 119, 6, 0.09);
+  border-color: rgba(217, 119, 6, 0.22);
+  color: #78350f;
+}
+#atlas[data-theme="alabaster"] .obsTopicTop {
+  color: #0f172a;
+}
+#atlas[data-theme="alabaster"] .obsTopicTop b {
+  color: #475569;
+}
+#atlas[data-theme="alabaster"] #desk .obsTopicRow:hover {
+  background: rgba(37, 99, 235, 0.08);
+}
+#atlas[data-theme="alabaster"] #desk .obsTopicRow.isAct {
+  background: rgba(37, 99, 235, 0.13);
+  border-color: rgba(37, 99, 235, 0.42);
+}
+#atlas[data-theme="alabaster"] .obsTopicDualBar,
+#atlas[data-theme="alabaster"] .obsCampBar,
+#atlas[data-theme="alabaster"] .subLensBar {
+  background: rgba(15, 23, 42, 0.09);
+}
+#atlas[data-theme="alabaster"] .obsTopicDualBar span.isLib,
+#atlas[data-theme="alabaster"] .obsCampFillL {
+  background: #2563eb;
+}
+#atlas[data-theme="alabaster"] .obsTopicDualBar span.isCon,
+#atlas[data-theme="alabaster"] .obsCampFillC {
+  background: #e11d48;
+}
+#atlas[data-theme="alabaster"] #desk .obsLeftPeek {
+  color: #1d4ed8;
+}
+#atlas[data-theme="alabaster"] .obsInspHead {
+  border-bottom-color: rgba(15, 23, 42, 0.09);
+}
+#atlas[data-theme="alabaster"] .obsKpiCell,
+#atlas[data-theme="alabaster"] .obsInnerCard,
+#atlas[data-theme="alabaster"] .obsPtcBox,
+#atlas[data-theme="alabaster"] .obsExCard,
+#atlas[data-theme="alabaster"] .obsEventCard,
+#atlas[data-theme="alabaster"] .subLensKpi,
+#atlas[data-theme="alabaster"] .subLensKde {
+  background: rgba(241, 245, 249, 0.80);
+  border-color: rgba(15, 23, 42, 0.09);
+}
+#atlas[data-theme="alabaster"] .obsSecCaption,
+#atlas[data-theme="alabaster"] .obsExText,
+#atlas[data-theme="alabaster"] .subLensTermRow b {
+  color: #334155;
+}
+#atlas[data-theme="alabaster"] #desk .obsLayerChip {
+  background: rgba(241, 245, 249, 0.85);
+  border-color: rgba(15, 23, 42, 0.10);
+  color: #475569;
+}
+#atlas[data-theme="alabaster"] #desk .obsLayerChip.on {
+  background: #ffffff;
+  border-color: rgba(37, 99, 235, 0.45);
+  color: #0f172a;
+}
+#atlas[data-theme="alabaster"] .obsExCamp.isLib {
+  background: rgba(37, 99, 235, 0.12);
+  color: #1d4ed8;
+}
+#atlas[data-theme="alabaster"] .obsExCamp.isCon {
+  background: rgba(225, 29, 72, 0.12);
+  color: #be123c;
+}
+#atlas[data-theme="alabaster"] .obsExSent {
+  color: #475569;
+}
+#atlas[data-theme="alabaster"] .obsExTopic {
+  color: #1d4ed8;
+}
+#atlas[data-theme="alabaster"] .obsMark {
+  background: rgba(245, 158, 11, 0.24);
+  color: #92400e;
+}
+#atlas[data-theme="alabaster"] .obsEventCard.isAct {
+  background: rgba(239, 246, 255, 0.92);
+  border-color: rgba(37, 99, 235, 0.50);
+}
+#atlas[data-theme="alabaster"] .obsPeakUp {
+  background: rgba(225, 29, 72, 0.13);
+  color: #be123c;
+}
+#atlas[data-theme="alabaster"] .obsPeakDn {
+  background: rgba(37, 99, 235, 0.12);
+  color: #1d4ed8;
+}
+#atlas[data-theme="alabaster"] #desk .obsEventCompareBtn,
+#atlas[data-theme="alabaster"] #desk .subLensPrimaryBtn {
+  background: linear-gradient(120deg, #2563eb, #4f46e5);
+  color: #ffffff;
+}
+#atlas[data-theme="alabaster"] #desk .obsEvPill,
+#atlas[data-theme="alabaster"] #desk .obsDockPill,
+#atlas[data-theme="alabaster"] #desk .obsDrawerPill,
+#atlas[data-theme="alabaster"] #desk .obsZoomBtn,
+#atlas[data-theme="alabaster"] #desk .subLensActions button {
+  background: rgba(15, 23, 42, 0.06);
+  border-color: rgba(15, 23, 42, 0.12);
+  color: #1e293b;
+}
+#atlas[data-theme="alabaster"] #desk .obsEvPill:hover,
+#atlas[data-theme="alabaster"] #desk .obsDockPill:hover,
+#atlas[data-theme="alabaster"] #desk .obsZoomBtn:hover,
+#atlas[data-theme="alabaster"] #desk .subLensActions button:hover {
+  border-color: rgba(37, 99, 235, 0.45);
+  color: #1d4ed8;
+}
+#atlas[data-theme="alabaster"] .obsZoomPill {
+  color: #334155;
+}
+#atlas[data-theme="alabaster"] .subLensKdeHead em {
+  color: #b45309;
+}
+#atlas[data-theme="alabaster"] .subLensTags span {
+  background: rgba(15, 23, 42, 0.07);
+  color: #334155;
+}
+#atlas[data-theme="alabaster"] .subLensEventBox {
+  background: rgba(254, 243, 199, 0.72);
+  border-color: rgba(217, 119, 6, 0.35);
+}
+#atlas[data-theme="alabaster"] .subLensEventBox small {
+  color: #92400e !important;
+}
+#atlas[data-theme="alabaster"] #desk .amap .lensInfo {
+  background: rgba(255, 255, 255, 0.96);
+  color: #0f172a;
+  box-shadow: 0 14px 36px rgba(15, 23, 42, 0.16);
+}
+#atlas[data-theme="alabaster"] .amap .emptyHint {
+  background: rgba(255, 255, 255, 0.92);
+  color: #334155;
+  border-color: rgba(15, 23, 42, 0.14);
+}
+
+/* Modes 1–4 (01 用词与情感, 02 事件演化, 03 跨倾向互动, 摘录探索) — Alabaster Day Theme */
+#atlas[data-theme="alabaster"] #desk:where(:not(:has(> .obsStage))) {
+  background: radial-gradient(ellipse 76% 60% at 50% 8%, #f8fbff 0%, #edf2f8 62%, #e4ebf4 100%);
+  color: #0f172a;
+}
+#atlas[data-theme="alabaster"] #desk:where(:not(:has(> .atlas)):not(:has(> .obsStage))) :is(aside, article, footer) {
+  background: rgba(255, 255, 255, 0.86);
+  border-color: rgba(15, 23, 42, 0.11);
+  box-shadow: 0 12px 32px rgba(15, 23, 42, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.95);
+  color: #0f172a;
+}
+#atlas[data-theme="alabaster"] #desk main.atlasRails {
+  background:
+    radial-gradient(rgba(15, 23, 42, 0.06) 1px, transparent 1px) 0 0/18px 18px,
+    linear-gradient(105deg, #f3f7fc, #eef3f9 45%, #f5f0f4);
+}
+#atlas[data-theme="alabaster"] #desk main.atlasRails aside {
+  background: rgba(255, 255, 255, 0.84);
+  border-color: rgba(15, 23, 42, 0.12);
+  box-shadow: 0 10px 28px rgba(15, 23, 42, 0.10);
+}
+#atlas[data-theme="alabaster"] #desk nav.atlasTabs button {
+  color: #475569;
+}
+#atlas[data-theme="alabaster"] #desk nav.atlasTabs button:hover {
+  color: #0f172a;
+  background: rgba(15, 23, 42, 0.06);
+}
+#atlas[data-theme="alabaster"] #desk nav.atlasTabs:before {
+  background: linear-gradient(115deg, #2563eb, #3b82f6);
+  box-shadow: 0 4px 14px rgba(37, 99, 235, 0.28);
+}
+#atlas[data-theme="alabaster"] #desk nav.atlasTabs button.on {
+  color: #ffffff;
+}
+#atlas[data-theme="alabaster"] #desk nav.atlasTabs button.atlasThemeBtn {
+  background: #0f172a;
+  color: #ffffff;
+  border-color: #0f172a;
+}
+#atlas[data-theme="alabaster"] #desk:where(:not(:has(> .atlas)):not(:has(> .obsStage))) button,
+#atlas[data-theme="alabaster"] #desk:where(:not(:has(> .atlas)):not(:has(> .obsStage))) select {
+  background: rgba(241, 245, 249, 0.95);
+  color: #0f172a;
+  border-color: rgba(15, 23, 42, 0.14);
+}
+#atlas[data-theme="alabaster"] #desk .obsSegPill button.isRainbow.active {
+  background: linear-gradient(115deg, #2563eb 0%, #7c3aed 52%, #e11d48 100%);
+  color: #ffffff;
+  box-shadow: 0 4px 14px rgba(124, 58, 237, 0.34);
+}
+#atlas[data-theme="alabaster"] #desk .obsPtcTag.isLib {
+  color: #1d4ed8;
+}
+#atlas[data-theme="alabaster"] #desk .obsPtcTag.isCon {
+  color: #be123c;
+}
+#atlas[data-theme="alabaster"] #desk .obsPtcTag:hover {
+  background: rgba(15, 23, 42, 0.08);
+}
+#atlas[data-theme="alabaster"] #desk .on {
+  background: #2563eb;
+  color: #ffffff;
+}
+#atlas[data-theme="alabaster"] #desk .arow {
+  color: #1e293b;
+}
+#atlas[data-theme="alabaster"] #desk .arow:hover {
+  background: rgba(37, 99, 235, 0.08);
+}
+#atlas[data-theme="alabaster"] #desk .research {
+  border-bottom-color: rgba(15, 23, 42, 0.10);
+}
+#atlas[data-theme="alabaster"] #desk .research b,
+#atlas[data-theme="alabaster"] #desk .research button {
+  color: #1d4ed8;
+}
+#atlas[data-theme="alabaster"] #desk .findings,
+#atlas[data-theme="alabaster"] #desk .study1 .findings {
+  background: rgba(241, 245, 249, 0.92);
+  border-color: rgba(15, 23, 42, 0.10);
+  color: #0f172a;
+}
+#atlas[data-theme="alabaster"] .findings span {
+  color: #1d4ed8;
+}
+#atlas[data-theme="alabaster"] .findings em {
+  color: #be123c;
+}
+#atlas[data-theme="alabaster"] #desk .study2 .findings button small {
+  color: #475569;
+}
+#atlas[data-theme="alabaster"] .clouds section {
+  background: radial-gradient(ellipse at 50% 36%, rgba(37, 99, 235, 0.06), transparent 62%);
+}
+#atlas[data-theme="alabaster"] .clouds section + section {
+  background: radial-gradient(ellipse at 50% 36%, rgba(225, 29, 72, 0.06), transparent 62%);
+  border-left-color: rgba(15, 23, 42, 0.11);
+}
+#atlas[data-theme="alabaster"] .cloud text:hover,
+#atlas[data-theme="alabaster"] .orbit g:hover text {
+  fill: #0f172a;
+}
+#atlas[data-theme="alabaster"] #desk .evidCard {
+  background: rgba(248, 250, 252, 0.94);
+  border-color: rgba(15, 23, 42, 0.11);
+}
+#atlas[data-theme="alabaster"] .evidCamp.isL {
+  background: rgba(37, 99, 235, 0.12);
+  color: #1d4ed8;
+}
+#atlas[data-theme="alabaster"] .evidCamp.isC {
+  background: rgba(225, 29, 72, 0.12);
+  color: #be123c;
+}
+#atlas[data-theme="alabaster"] .evidMeta,
+#atlas[data-theme="alabaster"] .evidFoot,
+#atlas[data-theme="alabaster"] .evidHash {
+  color: #64748b;
+}
+#atlas[data-theme="alabaster"] .evidSent.pos {
+  color: #047857;
+}
+#atlas[data-theme="alabaster"] .evidSent.neg {
+  color: #be123c;
+}
+#atlas[data-theme="alabaster"] #desk .evidCard .aquote,
+#atlas[data-theme="alabaster"] #desk .aquote {
+  background: #ffffff;
+  color: #1e293b;
+  border-color: rgba(15, 23, 42, 0.08);
+}
+#atlas[data-theme="alabaster"] #desk .clouds .aquote mark.hlFocus {
+  background: rgba(245, 158, 11, 0.30);
+  color: #78350f;
+  border-color: rgba(217, 119, 6, 0.55);
+}
+#atlas[data-theme="alabaster"] #desk .clouds .aquote mark.hlKey {
+  background: rgba(254, 240, 138, 0.65);
+  color: #78350f;
+  border-bottom-color: rgba(217, 119, 6, 0.65);
+}
+#atlas[data-theme="alabaster"] #desk .clouds .aquote mark.hlKey:hover {
+  background: rgba(251, 191, 36, 0.55);
+  color: #0f172a;
+}
+#atlas[data-theme="alabaster"] .evidTopic {
+  background: rgba(15, 23, 42, 0.07);
+  color: #334155;
+}
+#atlas[data-theme="alabaster"] .evidExt {
+  color: #2563eb !important;
+}
+#atlas[data-theme="alabaster"] #desk .evidLocate {
+  background: rgba(37, 99, 235, 0.11);
+  color: #1d4ed8;
+  border-color: rgba(37, 99, 235, 0.32);
+}
+#atlas[data-theme="alabaster"] #desk .evidLocate:hover {
+  background: #2563eb;
+  color: #ffffff;
+}
+#atlas[data-theme="alabaster"] #desk .switcher button.hlToggle {
+  border-color: rgba(217, 119, 6, 0.38);
+  color: #92400e;
+}
+#atlas[data-theme="alabaster"] #desk .switcher button.hlToggle.on {
+  background: rgba(254, 243, 199, 0.92);
+  color: #92400e;
+  border-color: rgba(217, 119, 6, 0.62);
+}
+#atlas[data-theme="alabaster"] #desk .amap {
+  background:
+    radial-gradient(rgba(15, 23, 42, 0.06) 0.75px, transparent 1px) 0 0/19px 19px,
+    radial-gradient(ellipse, #ffffff, #e8eef6);
+}
+#atlas[data-theme="alabaster"] #desk .layers button {
+  background: rgba(255, 255, 255, 0.92);
+  color: #475569;
+  border-color: rgba(15, 23, 42, 0.14);
+}
+#atlas[data-theme="alabaster"] #desk .layers button[aria-pressed="true"] {
+  background: #2563eb;
+  color: #ffffff;
+  border-color: #2563eb;
+}
+#atlas[data-theme="alabaster"] .playhead b,
+#atlas[data-theme="alabaster"] .period {
+  color: #475569;
+}
+#atlas[data-theme="alabaster"] .replay section {
+  --tint: #2563eb;
+}
+#atlas[data-theme="alabaster"] .replay section + section {
+  --tint: #d97706;
+}
+#atlas[data-theme="alabaster"] #desk .period .increment {
+  background: rgba(37, 99, 235, 0.10);
+}
+#atlas[data-theme="alabaster"] #desk .spark {
+  border-bottom-color: rgba(15, 23, 42, 0.12);
+}
+#atlas[data-theme="alabaster"] #desk .spark button {
+  background: rgba(15, 23, 42, 0.08);
+}
+#atlas[data-theme="alabaster"] #desk .axesChoice {
+  background: rgba(15, 23, 42, 0.06);
+  border-color: rgba(15, 23, 42, 0.12);
+}
+#atlas[data-theme="alabaster"] #desk .axesChoice button {
+  color: #475569;
+  background: transparent;
+}
+#atlas[data-theme="alabaster"] #desk .axesChoice button[aria-pressed="true"] {
+  background: #2563eb;
+  color: #ffffff;
+  box-shadow: none;
+}
+#atlas[data-theme="alabaster"] #desk .changes :is(div, button),
+#atlas[data-theme="alabaster"] #desk .gapView :is(button, div),
+#atlas[data-theme="alabaster"] #desk .contexts button {
+  border-bottom-color: rgba(15, 23, 42, 0.10);
+  color: #0f172a;
+}
+#atlas[data-theme="alabaster"] #desk .gapView span,
+#atlas[data-theme="alabaster"] .changes span:nth-child(2) {
+  color: #1d4ed8;
+}
+#atlas[data-theme="alabaster"] #desk .gapView em,
+#atlas[data-theme="alabaster"] .changes span:last-child {
+  color: #be123c;
+}
+#atlas[data-theme="alabaster"] #desk .study3 .orbit {
+  background: radial-gradient(ellipse, rgba(37, 99, 235, 0.07), transparent 72%);
+}
+#atlas[data-theme="alabaster"] #desk .study3 .match {
+  background: linear-gradient(100deg, rgba(219, 234, 254, 0.85), rgba(241, 245, 249, 0.92), rgba(237, 233, 254, 0.85));
+  color: #0f172a;
+}
+#atlas[data-theme="alabaster"] #desk .study3 .match b {
+  color: #1d4ed8;
+}
+#atlas[data-theme="alabaster"] #desk .study3 .match span:last-child {
+  color: #475569;
+}
+#atlas[data-theme="alabaster"] #desk main .partners {
+  color: #334155;
+}
+#atlas[data-theme="alabaster"] .partners h3 {
+  color: #0f172a;
+}
+#atlas[data-theme="alabaster"] #desk .partners .arow[aria-pressed="true"] {
+  background: rgba(37, 99, 235, 0.12);
+  color: #0f172a;
+}
+#atlas[data-theme="alabaster"] .coverage {
+  background: rgba(15, 23, 42, 0.10);
+}
+#atlas[data-theme="alabaster"] #desk .study3 .scopeNotice,
+#atlas[data-theme="alabaster"] .xnotice {
+  background: rgba(254, 243, 199, 0.72);
+  border-color: rgba(217, 119, 6, 0.30);
+  color: #78350f;
+}
+#atlas[data-theme="alabaster"] .xnotice b {
+  color: #92400e;
+}
+#atlas[data-theme="alabaster"] .xatlas,
+#atlas[data-theme="alabaster"] .xhead strong,
+#atlas[data-theme="alabaster"] .xmetric b,
+#atlas[data-theme="alabaster"] .xcard h4,
+#atlas[data-theme="alabaster"] .xbar,
+#atlas[data-theme="alabaster"] .xbar > b {
+  color: #0f172a;
+}
+#atlas[data-theme="alabaster"] .xmetric,
+#atlas[data-theme="alabaster"] .xcard {
+  background: rgba(248, 250, 252, 0.95);
+  border-color: rgba(15, 23, 42, 0.10);
+}
+#atlas[data-theme="alabaster"] .xbar-track {
+  background: rgba(15, 23, 42, 0.08);
+}
+#atlas[data-theme="alabaster"] .xtag {
+  background: rgba(37, 99, 235, 0.08);
+  border-color: rgba(37, 99, 235, 0.22);
+  color: #1d4ed8;
+}
+#atlas[data-theme="alabaster"] #desk > .atlas {
+  color-scheme: light;
+}
+#atlas[data-theme="alabaster"] #desk .atlas :is(aside, section) {
+  background: rgba(255, 255, 255, 0.88);
+  color: #0f172a;
+}
+#atlas[data-theme="alabaster"] #desk .atlas .sky {
+  background-color: #f1f5f9;
+}
+#atlas[data-theme="alabaster"] #desk main.atlasRails .railGrip {
+  background: rgba(255, 255, 255, 0.92);
+  color: #1d4ed8;
+  border-color: rgba(15, 23, 42, 0.16);
+  box-shadow: 0 6px 18px rgba(15, 23, 42, 0.12);
+}
+#atlas[data-theme="alabaster"] #desk .railGrip.east {
+  color: #be123c;
+  background: rgba(255, 255, 255, 0.92);
+  border-color: rgba(225, 29, 72, 0.28);
+}
+
 
 

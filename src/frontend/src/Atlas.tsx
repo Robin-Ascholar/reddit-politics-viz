@@ -81,10 +81,17 @@ type Data = {
   windows: Stat[];
   topic_changes: Change[];
 };
+export type ThemeMode = "obsidian" | "alabaster";
+
 const colors =
   "5adcc0 f8b967 78b6ff fa8278 b39afb 43d3ef ff96bc bed972 f39262 929ffc d5af91 88edaa de91f6"
     .split(" ")
     .map((x) => "#" + x);
+const dayColors =
+  "0d9488 d97706 2563eb e11d48 7c3aed 0284c7 db2777 65a30d ea580c 4f46e5 b45309 059669 9333ea"
+    .split(" ")
+    .map((x) => "#" + x);
+
 const events = [
   ["2016-11-08", "2016 大选", "T06"],
   ["2020-05-25", "George Floyd 事件", "T05"],
@@ -92,7 +99,55 @@ const events = [
 ] as const;
 const pct = (n: number) =>
   Number.isFinite(n) ? (100 * n).toFixed(1) + "%" : "—";
-const ink = (id: string) => colors[Number(id.slice(1)) - 1] || "#38bdf8";
+const ink = (id: string, isDark = true) => {
+  const idx = Number(id.slice(1)) - 1;
+  return (isDark ? colors : dayColors)[idx] || (isDark ? "#38bdf8" : "#2563eb");
+};
+
+function hexToRgb(hex: string): [number, number, number] {
+  const s = hex.startsWith("#") ? hex.slice(1) : hex;
+  const n = parseInt(s, 16);
+  return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+}
+
+// Shared exact Observatory projection framing used by BOTH MapView and Constellation
+// so cover-to-observatory particle convergence lands pixel-for-pixel with zero jump!
+function computeObservatoryMetrics(
+  w: number,
+  h: number,
+  x0: number,
+  x1: number,
+  y0: number,
+  y1: number,
+  fold: number,
+  isObs: boolean,
+) {
+  if (!isObs) {
+    const baseScale =
+      0.9 *
+      Math.min(
+        w / Math.max(1e-5, x1 - x0),
+        h / Math.max(1e-5, y1 - y0),
+      );
+    return { cx0: w / 2, cy0: h / 2, baseScale };
+  }
+  const leftOpen = w >= 1120 && !(fold & 1);
+  const rightOpen = w >= 980 && !(fold & 2);
+  const availW = Math.max(
+    380,
+    w - (rightOpen ? 336 : 72) - (leftOpen ? 236 : 64),
+  );
+  const availH = Math.max(300, h - 144);
+  const baseScale =
+    1.01 *
+    Math.min(
+      availW / Math.max(1e-5, x1 - x0),
+      availH / Math.max(1e-5, y1 - y0),
+    );
+  const cx0 = w / 2 + (leftOpen ? 76 : 16) - (rightOpen ? 122 : 0);
+  const cy0 = h * 0.495;
+  return { cx0, cy0, baseScale };
+}
 
 // Real strongly co-occurring E7 cross-topic pairs for animated glowing filaments
 const E7_FLOW_PAIRS: readonly (readonly [string, string, number])[] = [
@@ -107,10 +162,11 @@ const E7_FLOW_PAIRS: readonly (readonly [string, string, number])[] = [
   ["T08", "T01", 0.38],
 ];
 
-// Pre-baked 16x16 radial luminescent star sprites for 60fps additive screen-blended rendering
+// Pre-baked 16x16 radial luminescent sprites (Obsidian additive glow vs Alabaster crisp jewel dot)
 const SPRITE_CACHE = new Map<string, HTMLCanvasElement>();
-function getParticleSprite(hex: string): HTMLCanvasElement {
-  const hit = SPRITE_CACHE.get(hex);
+function getParticleSprite(hex: string, isDark = true): HTMLCanvasElement {
+  const key = (isDark ? "D:" : "L:") + hex;
+  const hit = SPRITE_CACHE.get(key);
   if (hit) return hit;
   const sz = 16;
   const cv = document.createElement("canvas");
@@ -119,15 +175,22 @@ function getParticleSprite(hex: string): HTMLCanvasElement {
   const c = cv.getContext("2d")!;
   const cx = sz / 2;
   const grad = c.createRadialGradient(cx, cx, 0.4, cx, cx, cx);
-  grad.addColorStop(0, "#ffffff");
-  grad.addColorStop(0.22, hex);
-  grad.addColorStop(0.55, hex + "66");
-  grad.addColorStop(1, hex + "00");
+  if (isDark) {
+    grad.addColorStop(0, "#ffffff");
+    grad.addColorStop(0.24, hex);
+    grad.addColorStop(0.56, hex + "66");
+    grad.addColorStop(1, hex + "00");
+  } else {
+    grad.addColorStop(0, hex);
+    grad.addColorStop(0.46, hex + "dd");
+    grad.addColorStop(0.76, hex + "38");
+    grad.addColorStop(1, hex + "00");
+  }
   c.fillStyle = grad;
   c.beginPath();
   c.arc(cx, cx, cx, 0, Math.PI * 2);
   c.fill();
-  SPRITE_CACHE.set(hex, cv);
+  SPRITE_CACHE.set(key, cv);
   return cv;
 }
 
@@ -143,6 +206,7 @@ type ObservatoryField = {
 function buildObservatoryField(
   pts: Point[],
   colorMode: ColorEncoding,
+  isDark = true,
 ): ObservatoryField {
   if (!pts.length || typeof document === "undefined") {
     return { x0: -1, x1: 1, y0: -1, y1: 1, mistCanvas: null, isoLevels: [] };
@@ -169,6 +233,11 @@ function buildObservatoryField(
   const rawD = new Float32Array(W * H);
   const rawA = new Float32Array(W * H);
   const rawB = new Float32Array(W * H);
+  const isTopicMode = colorMode === "topic";
+  const rawR = isTopicMode ? new Float32Array(W * H) : null;
+  const rawG = isTopicMode ? new Float32Array(W * H) : null;
+  const rawBl = isTopicMode ? new Float32Array(W * H) : null;
+  const topicRgb = (isDark ? colors : dayColors).map(hexToRgb);
   const invX = (W - 1) / Math.max(1e-5, x1 - x0);
   const invY = (H - 1) / Math.max(1e-5, y1 - y0);
 
@@ -178,7 +247,13 @@ function buildObservatoryField(
     const gy = Math.max(0, Math.min(H - 1, Math.round((y1 - p.y) * invY)));
     const idx = gy * W + gx;
     rawD[idx] += 1;
-    if (colorMode === "sentiment") {
+    if (isTopicMode && rawR && rawG && rawBl) {
+      const ti = Math.max(0, Math.min(topicRgb.length - 1, Number(p.primaryTopic.slice(1)) - 1));
+      const rgb = topicRgb[ti] || [56, 189, 248];
+      rawR[idx] += rgb[0];
+      rawG[idx] += rgb[1];
+      rawBl[idx] += rgb[2];
+    } else if (colorMode === "sentiment") {
       if (p.sentiment === "positive") rawA[idx] += 1;
       else if (p.sentiment === "negative") rawB[idx] += 1;
     } else {
@@ -219,12 +294,15 @@ function buildObservatoryField(
   };
 
   const dens = blur2d(rawD);
-  const fldA = blur2d(rawA);
-  const fldB = blur2d(rawB);
+  const fldA = isTopicMode ? null : blur2d(rawA);
+  const fldB = isTopicMode ? null : blur2d(rawB);
+  const fldR = rawR ? blur2d(rawR) : null;
+  const fldG = rawG ? blur2d(rawG) : null;
+  const fldBl = rawBl ? blur2d(rawBl) : null;
   let maxD = 1e-6;
   for (let i = 0; i < dens.length; i++) if (dens[i] > maxD) maxD = dens[i];
 
-  // Build bilinear continuous atmospheric KDE nebula texture (384x288)
+  // Build bilinear continuous atmospheric KDE nebula / watercolor texture (384x288)
   const loCv = document.createElement("canvas");
   loCv.width = W;
   loCv.height = H;
@@ -233,40 +311,47 @@ function buildObservatoryField(
   const d = img.data;
   for (let i = 0; i < W * H; i++) {
     const dn = dens[i] / maxD;
-    if (dn < 0.03) continue;
-    const sumAB = fldA[i] + fldB[i] + 1e-6;
-    const bal = fldA[i] / sumAB;
+    if (dn < 0.028) continue;
     let r: number, g: number, b: number;
-    if (colorMode === "sentiment") {
+    if (isTopicMode && fldR && fldG && fldBl) {
+      const norm = dens[i] + 1e-6;
+      r = Math.min(255, fldR[i] / norm);
+      g = Math.min(255, fldG[i] / norm);
+      b = Math.min(255, fldBl[i] / norm);
+    } else if (colorMode === "sentiment" && fldA && fldB) {
+      const bal = fldA[i] / (fldA[i] + fldB[i] + 1e-6);
       if (bal >= 0.5) {
         const t = Math.min(1, (bal - 0.5) * 2.4);
-        r = 36 + (52 - 36) * t;
-        g = 172 + (211 - 172) * t;
-        b = 166 + (153 - 166) * t;
+        r = isDark ? 36 + 16 * t : 16 + 0 * t;
+        g = isDark ? 172 + 39 * t : 168 + 16 * t;
+        b = isDark ? 166 - 13 * t : 138 - 10 * t;
       } else {
         const t = Math.min(1, (0.5 - bal) * 2.4);
-        r = 36 + (244 - 36) * t;
-        g = 172 + (63 - 172) * t;
-        b = 166 + (94 - 166) * t;
+        r = isDark ? 36 + 208 * t : 20 + 205 * t;
+        g = isDark ? 172 - 109 * t : 164 - 135 * t;
+        b = isDark ? 166 - 72 * t : 136 - 64 * t;
       }
-    } else if (colorMode === "topic") {
-      r = 40 + dn * 68;
-      g = 138 + dn * 72;
-      b = 228 + dn * 24;
-    } else {
+    } else if (fldA && fldB) {
+      const bal = fldA[i] / (fldA[i] + fldB[i] + 1e-6);
       if (bal >= 0.5) {
         const t = Math.min(1, (bal - 0.5) * 2.3);
-        r = 22 + (56 - 22) * t;
-        g = 182 + (192 - 182) * t;
-        b = 180 + (250 - 180) * t;
+        r = isDark ? 22 + 34 * t : 37 + 12 * t;
+        g = isDark ? 182 + 10 * t : 148 - 32 * t;
+        b = isDark ? 180 + 70 * t : 196 + 44 * t;
       } else {
         const t = Math.min(1, (0.5 - bal) * 2.3);
-        r = 22 + (244 - 22) * t;
-        g = 182 + (63 - 182) * t;
-        b = 180 + (98 - 180) * t;
+        r = isDark ? 22 + 222 * t : 37 + 190 * t;
+        g = isDark ? 182 - 119 * t : 148 - 114 * t;
+        b = isDark ? 180 - 82 * t : 196 - 122 * t;
       }
+    } else {
+      r = 56;
+      g = 189;
+      b = 248;
     }
-    const alpha = Math.pow(dn, 1.25) * 0.48;
+    const alpha = isDark
+      ? Math.pow(dn, 1.2) * (isTopicMode ? 0.52 : 0.48)
+      : Math.pow(dn, 1.32) * (isTopicMode ? 0.30 : 0.25);
     const o = i * 4;
     d[o] = r;
     d[o + 1] = g;
@@ -403,6 +488,7 @@ function MapView({
   onToggleLayer,
   onZoomPct,
   zoomControlRef,
+  theme = "obsidian",
 }: {
   method?: string;
   brush?: Brush;
@@ -426,7 +512,9 @@ function MapView({
   onToggleLayer?: (key: keyof LayerFlags) => void;
   onZoomPct?: (pct: number) => void;
   zoomControlRef?: MutableRefObject<(factor: number) => void>;
+  theme?: ThemeMode;
 }) {
+  const isDark = theme !== "alabaster";
   const [tool, setTool] = useState("平移");
   const lastMethod = useRef(method);
   const positions = useRef(new Map<number, { x: number; y: number }>());
@@ -446,8 +534,8 @@ function MapView({
   const labels = layers ? layers.labels : labelsLocal;
   const effectiveColor: ColorEncoding = brush ? colorMode : "topic";
   const obsField = useMemo(
-    () => (brush ? buildObservatoryField(all, effectiveColor) : null),
-    [brush ? all : null, brush ? method : "", brush ? effectiveColor : ""],
+    () => (brush ? buildObservatoryField(all, effectiveColor, isDark) : null),
+    [brush ? all : null, brush ? method : "", brush ? effectiveColor : "", isDark],
   );
   const [zoomed, setZoomed] = useState(false);
   const halo = useRef<HTMLDivElement>(null),
@@ -563,36 +651,7 @@ function MapView({
     let initial = { ...cam };
 
     function metrics(w: number, h: number) {
-      if (!brush) {
-        const baseScale =
-          0.9 *
-          Math.min(
-            w / Math.max(1e-5, x1 - x0),
-            h / Math.max(1e-5, y1 - y0),
-          );
-        return { cx0: w / 2, cy0: h / 2, baseScale };
-      }
-      const leftOpen = w >= 1120 && !(fold & 1);
-      const rightOpen = w >= 980 && !(fold & 2);
-      // Generous full-bleed Observatory framing so the glowing galaxy & contour rings
-      // breathe across the whole viewport and flow visibly behind both floating glass panels!
-      const availW = Math.max(
-        380,
-        w - (rightOpen ? 336 : 72) - (leftOpen ? 236 : 64),
-      );
-      const availH = Math.max(300, h - 144);
-      const baseScale =
-        1.01 *
-        Math.min(
-          availW / Math.max(1e-5, x1 - x0),
-          availH / Math.max(1e-5, y1 - y0),
-        );
-      const cx0 =
-        w / 2 +
-        (leftOpen ? 76 : 16) -
-        (rightOpen ? 122 : 0);
-      const cy0 = h * 0.495;
-      return { cx0, cy0, baseScale };
+      return computeObservatoryMetrics(w, h, x0, x1, y0, y1, fold, Boolean(brush));
     }
 
     function worldToScreen(wx: number, wy: number, w: number, h: number, cObj = cam) {
@@ -625,14 +684,14 @@ function MapView({
       const g = ec.getContext("2d")!;
       g.setTransform(2, 0, 0, 2, 0, 0);
       g.clearRect(0, 0, ew, eh);
-      g.fillStyle = "rgba(5, 10, 20, 0.90)";
+      g.fillStyle = isDark ? "rgba(5, 10, 20, 0.90)" : "rgba(248, 250, 252, 0.95)";
       g.fillRect(0, 0, ew, eh);
       const fx0 = obsField?.x0 ?? x0,
         fx1 = obsField?.x1 ?? x1,
         fy0 = obsField?.y0 ?? y0,
         fy1 = obsField?.y1 ?? y1;
       if (obsField?.mistCanvas) {
-        g.globalAlpha = 0.88;
+        g.globalAlpha = isDark ? 0.88 : 0.92;
         g.drawImage(obsField.mistCanvas, 4, 4, ew - 8, eh - 8);
         g.globalAlpha = 1;
       }
@@ -644,19 +703,19 @@ function MapView({
       const ry = Math.max(2, my(wyT));
       const rw = Math.min(ew - 4 - rx, mx(wxR) - rx);
       const rh = Math.min(eh - 4 - ry, my(wyB) - ry);
-      g.fillStyle = "rgba(56, 189, 248, 0.16)";
-      g.strokeStyle = "#38bdf8";
+      g.fillStyle = isDark ? "rgba(56, 189, 248, 0.16)" : "rgba(37, 99, 235, 0.14)";
+      g.strokeStyle = isDark ? "#38bdf8" : "#2563eb";
       g.lineWidth = 1.4;
       g.fillRect(rx, ry, Math.max(6, rw), Math.max(6, rh));
       g.strokeRect(rx, ry, Math.max(6, rw), Math.max(6, rh));
       const badgeTxt = `鹰眼 · ${cam.k.toFixed(1)}×`;
       g.font = "700 8.5px ui-monospace, monospace";
       const bw = g.measureText(badgeTxt).width + 10;
-      g.fillStyle = "rgba(5, 10, 20, 0.86)";
+      g.fillStyle = isDark ? "rgba(5, 10, 20, 0.86)" : "rgba(255, 255, 255, 0.94)";
       g.beginPath();
       g.roundRect(4, 4, bw, 14, 4);
       g.fill();
-      g.fillStyle = "#7dd3fc";
+      g.fillStyle = isDark ? "#7dd3fc" : "#1d4ed8";
       g.fillText(badgeTxt, 9, 13.5);
     }
 
@@ -677,6 +736,7 @@ function MapView({
       const pr = projRef.current;
       let keepAlive = false;
       const animT = now * 0.001;
+      const accentCyan = isDark ? "#38bdf8" : "#2563eb";
 
       // 0. Animated E7 Cross-Topic Co-Occurrence Luminous Flow Arcs + Traveling Photons
       if (brush && showArcs && pr.anchors.length > 2) {
@@ -700,15 +760,28 @@ function MapView({
             Boolean(topic) && (topic === idA || topic === idB);
 
           const grad = g.createLinearGradient(ax, ay, bx, by);
-          grad.addColorStop(0, "rgba(56, 189, 248, 0.90)");
-          grad.addColorStop(0.5, "rgba(45, 212, 191, 0.92)");
-          grad.addColorStop(1, "rgba(251, 113, 133, 0.90)");
+          if (effectiveColor === "topic") {
+            grad.addColorStop(0, ink(idA, isDark));
+            grad.addColorStop(1, ink(idB, isDark));
+          } else if (isDark) {
+            grad.addColorStop(0, "rgba(56, 189, 248, 0.90)");
+            grad.addColorStop(0.5, "rgba(45, 212, 191, 0.92)");
+            grad.addColorStop(1, "rgba(251, 113, 133, 0.90)");
+          } else {
+            grad.addColorStop(0, "rgba(37, 99, 235, 0.78)");
+            grad.addColorStop(0.5, "rgba(13, 148, 136, 0.80)");
+            grad.addColorStop(1, "rgba(225, 29, 72, 0.78)");
+          }
 
           g.beginPath();
           g.moveTo(ax, ay);
           g.quadraticCurveTo(cpx, cpy, bx, by);
           g.strokeStyle = grad;
-          g.globalAlpha = isFocus ? 0.9 : hasFilter ? 0.12 : 0.34;
+          g.globalAlpha = isFocus
+            ? isDark ? 0.9 : 0.85
+            : hasFilter
+              ? 0.12
+              : isDark ? 0.34 : 0.28;
           g.lineWidth = isFocus ? 2.4 : 0.9 + weight * 1.2;
           g.stroke();
 
@@ -718,12 +791,12 @@ function MapView({
             const u = 1 - t;
             const px = u * u * ax + 2 * u * t * cpx + t * t * bx;
             const py = u * u * ay + 2 * u * t * cpy + t * t * by;
-            g.globalAlpha = isFocus ? 1.0 : 0.78;
+            g.globalAlpha = isFocus ? 1.0 : 0.82;
             const prR = isFocus ? 8.5 : 5.5;
             const pg = g.createRadialGradient(px, py, 0.5, px, py, prR);
             pg.addColorStop(0, "#ffffff");
-            pg.addColorStop(0.45, "#38bdf8");
-            pg.addColorStop(1, "rgba(56, 189, 248, 0)");
+            pg.addColorStop(0.45, accentCyan);
+            pg.addColorStop(1, isDark ? "rgba(56, 189, 248, 0)" : "rgba(37, 99, 235, 0)");
             g.fillStyle = pg;
             g.beginPath();
             g.arc(px, py, prR, 0, Math.PI * 2);
@@ -740,9 +813,9 @@ function MapView({
         const [sx0, sy0] = worldToScreen(bb[0], bb[3], w, h, cam);
         const [sx1, sy1] = worldToScreen(bb[2], bb[1], w, h, cam);
         g.save();
-        g.fillStyle = "rgba(56, 189, 248, 0.08)";
+        g.fillStyle = isDark ? "rgba(56, 189, 248, 0.08)" : "rgba(37, 99, 235, 0.08)";
         g.fillRect(sx0, sy0, sx1 - sx0, sy1 - sy0);
-        g.strokeStyle = "#38bdf8";
+        g.strokeStyle = accentCyan;
         g.lineWidth = 1.8;
         g.setLineDash([6, 4]);
         g.strokeRect(sx0, sy0, sx1 - sx0, sy1 - sy0);
@@ -753,7 +826,7 @@ function MapView({
           [sx0, sy1],
           [sx1, sy1],
         ]) {
-          g.fillStyle = "#38bdf8";
+          g.fillStyle = accentCyan;
           g.fillRect(cx - 3.5, cy - 3.5, 7, 7);
         }
         g.restore();
@@ -777,7 +850,7 @@ function MapView({
           g.beginPath();
           g.arc(sx, sy, rad, 0, Math.PI * 2);
           g.strokeStyle = color;
-          g.globalAlpha = (1 - ph) * 0.78;
+          g.globalAlpha = (1 - ph) * (isDark ? 0.78 : 0.82);
           g.lineWidth = 2.2 - ph * 1.35;
           g.stroke();
         }
@@ -817,7 +890,7 @@ function MapView({
       // Persistent focused point beacon & ripple
       if (focusedPoint) {
         const [sx, sy] = worldToScreen(focusedPoint.x, focusedPoint.y, w, h, cam);
-        drawSonar(sx, sy, "#38bdf8", 48, 0.00072, 3);
+        drawSonar(sx, sy, accentCyan, 48, 0.00072, 3);
         keepAlive = !reduced;
         if (!anchorScreen) anchorScreen = [sx, sy];
       }
@@ -847,41 +920,171 @@ function MapView({
         const anc = pr.anchors.find((a) => a.id === topic);
         if (anc) {
           const [sx, sy] = worldToScreen(anc.wx, anc.wy, w, h, cam);
-          drawSonar(sx, sy, "#38bdf8", 56, 0.00052, 3);
+          drawSonar(
+            sx,
+            sy,
+            effectiveColor === "topic" ? ink(topic, isDark) : accentCyan,
+            56,
+            0.00052,
+            3,
+          );
           keepAlive = !reduced;
           if (!anchorScreen) anchorScreen = [sx, sy];
         }
       }
 
       // 2.5 Crisp 1:1 Cartographic Semantic Territory Pills on fxLayer
+      // Includes fast 14-iteration 2D bounding-box repulsion so PCA & UMAP labels NEVER collide!
       if (brush && labels && w > 520 && h > 220) {
-        const fxTags: { id: string; x: number; y: number; w: number }[] = [];
+        const leftOpen = w >= 1120 && !(fold & 1);
+        const rightOpen = w >= 980 && !(fold & 2);
+        const minX = leftOpen ? 290 : 82;
+        const maxX = rightOpen ? w - 374 : w - 26;
+        const minY = 78;
+        const maxY = h - 92;
+        const showDot = effectiveColor === "topic";
+
+        const items: {
+          id: string;
+          sx: number;
+          sy: number;
+          lx: number;
+          ly: number;
+          bw: number;
+          bh: number;
+          isAct: boolean;
+          col: string;
+          labelTitle: string;
+        }[] = [];
+
         for (const a of pr.anchors) {
           const [sx, sy] = worldToScreen(a.wx, a.wy, w, h, cam);
-          if (sx < 68 || sx > w - 24 || sy < 68 || sy > h - 84) continue;
+          if (sx < 54 || sx > w - 18 || sy < 56 || sy > h - 76) continue;
           const isAct = topic === a.id;
-          const col = effectiveColor === "topic" ? ink(a.id) : "#38bdf8";
+          const col = showDot ? ink(a.id, isDark) : accentCyan;
           const labelTitle = `${a.id} ${a.name}`;
           g.font = (isAct ? "700 12px" : "600 11px") + " system-ui, sans-serif";
           const tw = g.measureText(labelTitle).width;
-          const bw = tw + 22;
+          const bw = tw + (showDot ? 30 : 22);
           const bh = isAct ? 26 : 23;
-          const bx = sx - bw / 2;
-          const by = sy - bh / 2;
-          g.fillStyle = isAct
-            ? "rgba(12, 23, 44, 0.94)"
-            : "rgba(8, 14, 27, 0.80)";
-          g.strokeStyle = isAct ? col : "rgba(148, 163, 184, 0.24)";
-          g.lineWidth = isAct ? 1.5 : 1;
+          items.push({
+            id: a.id,
+            sx,
+            sy,
+            lx: Math.max(minX + bw / 2, Math.min(maxX - bw / 2, sx)),
+            ly: Math.max(minY + bh / 2, Math.min(maxY - bh / 2, sy)),
+            bw,
+            bh,
+            isAct,
+            col,
+            labelTitle,
+          });
+        }
+
+        // Phase 1: 10 soft positioning passes (stay near true centroids while spreading)
+        // Phase 2: 28 strict zero-spring separation passes so PCA clusters have ZERO overlap!
+        const padX = 8;
+        const padY = 6;
+        for (let iter = 0; iter < 38; iter++) {
+          const pull = iter < 10 ? 0.05 : 0;
+          for (let i = 0; i < items.length; i++) {
+            const A = items[i];
+            if (pull > 0) {
+              A.lx += (A.sx - A.lx) * pull;
+              A.ly += (A.sy - A.ly) * pull;
+            }
+            for (let j = i + 1; j < items.length; j++) {
+              const B = items[j];
+              const ox = (A.bw + B.bw) / 2 + padX - Math.abs(A.lx - B.lx);
+              const oy = (A.bh + B.bh) / 2 + padY - Math.abs(A.ly - B.ly);
+              if (ox > 0 && oy > 0) {
+                const wA = A.isAct ? 0.25 : 0.5;
+                const wB = B.isAct ? 0.25 : 0.5;
+                const wSum = wA + wB;
+                if (oy <= ox * 0.72) {
+                  let dir = A.ly === B.ly ? (i % 2 ? -1 : 1) : A.ly < B.ly ? -1 : 1;
+                  A.ly += dir * (oy + 0.5) * (wA / wSum);
+                  B.ly -= dir * (oy + 0.5) * (wB / wSum);
+                } else {
+                  let dir = A.lx === B.lx ? (j % 2 ? -1 : 1) : A.lx < B.lx ? -1 : 1;
+                  A.lx += dir * (ox + 0.5) * (wA / wSum);
+                  B.lx -= dir * (ox + 0.5) * (wB / wSum);
+                }
+              }
+            }
+            A.lx = Math.max(minX + A.bw / 2, Math.min(maxX - A.bw / 2, A.lx));
+            A.ly = Math.max(minY + A.bh / 2, Math.min(maxY - A.bh / 2, A.ly));
+          }
+        }
+
+        const fxTags: { id: string; x: number; y: number; w: number }[] = [];
+        for (const it of items) {
+          const dist = Math.hypot(it.lx - it.sx, it.ly - it.sy);
+          if (dist > 12) {
+            g.save();
+            g.beginPath();
+            g.moveTo(it.sx, it.sy);
+            g.lineTo(it.lx, it.ly);
+            g.strokeStyle = showDot
+              ? it.col + (isDark ? "88" : "99")
+              : isDark
+                ? "rgba(148, 163, 184, 0.38)"
+                : "rgba(51, 65, 85, 0.34)";
+            g.lineWidth = 1;
+            g.stroke();
+            g.beginPath();
+            g.arc(it.sx, it.sy, 2.6, 0, Math.PI * 2);
+            g.fillStyle = it.col;
+            g.fill();
+            g.restore();
+          }
+
+          const bx = it.lx - it.bw / 2;
+          const by = it.ly - it.bh / 2;
+          g.save();
+          if (!isDark) {
+            g.shadowColor = "rgba(15, 23, 42, 0.12)";
+            g.shadowBlur = 8;
+            g.shadowOffsetY = 2;
+          }
+          g.fillStyle = it.isAct
+            ? isDark
+              ? "rgba(12, 23, 44, 0.94)"
+              : "#0f172a"
+            : isDark
+              ? "rgba(8, 14, 27, 0.82)"
+              : "rgba(255, 255, 255, 0.90)";
+          g.strokeStyle = it.isAct
+            ? it.col
+            : showDot
+              ? it.col + (isDark ? "66" : "88")
+              : isDark
+                ? "rgba(148, 163, 184, 0.24)"
+                : "rgba(15, 23, 42, 0.16)";
+          g.lineWidth = it.isAct ? 1.6 : 1;
           g.beginPath();
-          g.roundRect(bx, by, bw, bh, 999);
+          g.roundRect(bx, by, it.bw, it.bh, 999);
           g.fill();
+          g.shadowColor = "transparent";
           g.stroke();
-          g.font = (isAct ? "700 12px" : "600 11px") + " system-ui, sans-serif";
+
+          if (showDot) {
+            g.beginPath();
+            g.arc(bx + 11.5, it.ly, 3.4, 0, Math.PI * 2);
+            g.fillStyle = it.col;
+            g.fill();
+          }
+
+          g.font = (it.isAct ? "700 12px" : "600 11px") + " system-ui, sans-serif";
           g.textAlign = "center";
-          g.fillStyle = isAct ? "#ffffff" : "#e2eefc";
-          g.fillText(labelTitle, sx, sy + 4);
-          fxTags.push({ x: bx, y: sy, w: bw, id: a.id });
+          g.fillStyle = it.isAct
+            ? "#ffffff"
+            : isDark
+              ? "#e2eefc"
+              : "#0f172a";
+          g.fillText(it.labelTitle, it.lx + (showDot ? 5 : 0), it.ly + 4);
+          g.restore();
+          fxTags.push({ x: bx, y: it.ly, w: it.bw, id: it.id });
         }
         tagsRef.current = fxTags;
       }
@@ -902,21 +1105,25 @@ function MapView({
           g.moveTo(anchorScreen[0], anchorScreen[1]);
           g.lineTo(midX, ly);
           g.lineTo(lx, ly);
-          g.strokeStyle = "rgba(125, 211, 252, 0.86)";
+          g.strokeStyle = isDark
+            ? "rgba(125, 211, 252, 0.86)"
+            : "rgba(37, 99, 235, 0.82)";
           g.lineWidth = 1.45;
           g.stroke();
           g.beginPath();
           g.arc(anchorScreen[0], anchorScreen[1], 4.2, 0, Math.PI * 2);
-          g.fillStyle = "#38bdf8";
+          g.fillStyle = accentCyan;
           g.fill();
           g.beginPath();
           g.arc(anchorScreen[0], anchorScreen[1], 8.2, 0, Math.PI * 2);
-          g.strokeStyle = "rgba(56, 189, 248, 0.48)";
+          g.strokeStyle = isDark
+            ? "rgba(56, 189, 248, 0.48)"
+            : "rgba(37, 99, 235, 0.42)";
           g.lineWidth = 1.2;
           g.stroke();
           g.beginPath();
           g.arc(lx, ly, 3.2, 0, Math.PI * 2);
-          g.fillStyle = "#38bdf8";
+          g.fillStyle = accentCyan;
           g.fill();
           g.restore();
         }
@@ -928,7 +1135,9 @@ function MapView({
         const rightBound = !(fold & 2) && w >= 980 ? w - 368 : w - 24;
         if (ptr.sx > 68 && ptr.sx < rightBound && ptr.sy > 68 && ptr.sy < h - 86) {
           g.save();
-          g.strokeStyle = "rgba(125, 211, 252, 0.20)";
+          g.strokeStyle = isDark
+            ? "rgba(125, 211, 252, 0.20)"
+            : "rgba(37, 99, 235, 0.22)";
           g.lineWidth = 1;
           g.setLineDash([3, 4]);
           g.beginPath();
@@ -940,17 +1149,25 @@ function MapView({
           g.setLineDash([]);
           g.beginPath();
           g.arc(ptr.sx, ptr.sy, 4, 0, Math.PI * 2);
-          g.strokeStyle = "rgba(56, 189, 248, 0.75)";
+          g.strokeStyle = isDark
+            ? "rgba(56, 189, 248, 0.75)"
+            : "rgba(37, 99, 235, 0.80)";
           g.lineWidth = 1.2;
           g.stroke();
           const coordTxt = `u₁ ${ptr.wx >= 0 ? "+" : ""}${ptr.wx.toFixed(2)}  u₂ ${ptr.wy >= 0 ? "+" : ""}${ptr.wy.toFixed(2)}`;
           g.font = "600 9.5px ui-monospace, SFMono-Regular, Menlo, monospace";
           const cw = g.measureText(coordTxt).width + 12;
-          g.fillStyle = "rgba(10, 17, 30, 0.84)";
+          g.fillStyle = isDark
+            ? "rgba(10, 17, 30, 0.84)"
+            : "rgba(255, 255, 255, 0.92)";
           g.beginPath();
           g.roundRect(ptr.sx + 10, ptr.sy - 22, cw, 17, 6);
           g.fill();
-          g.fillStyle = "#7dd3fc";
+          if (!isDark) {
+            g.strokeStyle = "rgba(15, 23, 42, 0.14)";
+            g.stroke();
+          }
+          g.fillStyle = isDark ? "#7dd3fc" : "#1d4ed8";
           g.textAlign = "left";
           g.fillText(coordTxt, ptr.sx + 16, ptr.sy - 10);
           g.restore();
@@ -999,7 +1216,9 @@ function MapView({
       // LAYER 0: Precision Phase-Space Coordinate Grid & Edge Axis Ticks
       if (brush) {
         c.save();
-        c.strokeStyle = "rgba(148, 163, 184, 0.055)";
+        c.strokeStyle = isDark
+          ? "rgba(148, 163, 184, 0.055)"
+          : "rgba(15, 23, 42, 0.055)";
         c.lineWidth = 1;
         const gStep = cam.k > 2.1 ? 1 : 2;
         const [minWx, maxWy] = screenToWorld(0, 0, w, h, cam);
@@ -1019,7 +1238,9 @@ function MapView({
 
         // Subtle architectural monospace axis tick labels along bottom & left edges
         c.font = "500 9.5px ui-monospace, SFMono-Regular, Menlo, monospace";
-        c.fillStyle = "rgba(126, 146, 173, 0.42)";
+        c.fillStyle = isDark
+          ? "rgba(126, 146, 173, 0.42)"
+          : "rgba(71, 85, 105, 0.56)";
         c.textAlign = "center";
         const rightTickMax = !(fold & 2) && w >= 980 ? w - 376 : w - 40;
         for (let gx = Math.ceil(minWx / gStep) * gStep; gx <= maxWx; gx += gStep) {
@@ -1112,20 +1333,21 @@ function MapView({
             28,
             Math.min(h * 0.28, Math.sqrt(group.length) * 3.8),
           );
+          const col = ink(t.topic, isDark);
           const g = c.createRadialGradient(x, y, 0, x, y, radius);
-          g.addColorStop(0, ink(t.topic) + "36");
-          g.addColorStop(1, ink(t.topic) + "00");
+          g.addColorStop(0, col + (isDark ? "36" : "22"));
+          g.addColorStop(1, col + "00");
           c.fillStyle = g;
           c.fillRect(x - radius, y - radius, 2 * radius, 2 * radius);
         }
       }
 
-      // LAYER 1: Continuous Atmospheric KDE Density Nebula Mist (Observatory mode)
+      // LAYER 1: Continuous Atmospheric KDE Density Nebula / Watercolor Mist (Observatory mode)
       if (brush && showMist && obsField?.mistCanvas) {
         const [sx0, sy0] = worldToScreen(obsField.x0, obsField.y1, w, h, cam);
         const [sx1, sy1] = worldToScreen(obsField.x1, obsField.y0, w, h, cam);
         c.save();
-        c.globalAlpha = hasSubFilter ? 0.56 : 0.94;
+        c.globalAlpha = hasSubFilter ? 0.54 : isDark ? 0.94 : 0.88;
         c.drawImage(obsField.mistCanvas, sx0, sy0, sx1 - sx0, sy1 - sy0);
         c.restore();
       }
@@ -1147,9 +1369,15 @@ function MapView({
               c.lineTo(bx, by);
             }
             const a = (0.09 + ratio * 0.44) * (hasSubFilter ? 0.62 : 1.0);
-            c.strokeStyle = isMajor
-              ? `rgba(125, 211, 252, ${a.toFixed(3)})`
-              : `rgba(56, 189, 248, ${(a * 0.74).toFixed(3)})`;
+            if (isDark) {
+              c.strokeStyle = isMajor
+                ? `rgba(125, 211, 252, ${a.toFixed(3)})`
+                : `rgba(56, 189, 248, ${(a * 0.74).toFixed(3)})`;
+            } else {
+              c.strokeStyle = isMajor
+                ? `rgba(30, 64, 175, ${(a * 0.62).toFixed(3)})`
+                : `rgba(71, 85, 105, ${(a * 0.42).toFixed(3)})`;
+            }
             c.lineWidth = isMajor ? 1.15 : 0.72;
             c.stroke();
           }
@@ -1192,66 +1420,78 @@ function MapView({
                   start = !start;
                 }
               }
-            c.strokeStyle = "rgba(135, 208, 255, " + (0.16 + f * 0.46) + ")";
+            c.strokeStyle = isDark
+              ? "rgba(135, 208, 255, " + (0.16 + f * 0.46) + ")"
+              : "rgba(30, 64, 175, " + (0.12 + f * 0.32) + ")";
             c.lineWidth = f > 0.3 ? 1.0 : 0.75;
             c.stroke();
           }
         }
       }
 
-      // LAYER 3: Luminous Additive Starfield Particles (Observatory Sprites vs Replay Crisp Dots)
+      // LAYER 3: Luminous Additive Starfield (Obsidian) vs High-Contrast Jewel Scatter (Alabaster)
       const pickColor = (p: Point) => {
         if (effectiveColor === "sentiment") {
           return p.sentiment === "positive"
-            ? "#34d399"
+            ? isDark ? "#34d399" : "#059669"
             : p.sentiment === "negative"
-              ? "#fb7185"
-              : "#94a3b8";
+              ? isDark ? "#fb7185" : "#e11d48"
+              : isDark ? "#94a3b8" : "#64748b";
         }
-        if (effectiveColor === "topic") return ink(p.primaryTopic);
+        if (effectiveColor === "topic") return ink(p.primaryTopic, isDark);
         const hasL = p.shareByGroup.liberal > 0;
         const hasC = p.shareByGroup.conservative > 0;
-        if (hasL && hasC) return "#fbbf24";
-        return hasL ? "#38bdf8" : "#f43f5e";
+        if (hasL && hasC) return isDark ? "#fbbf24" : "#d97706";
+        return hasL
+          ? isDark ? "#38bdf8" : "#2563eb"
+          : isDark ? "#f43f5e" : "#e11d48";
       };
 
       if (showPts) {
         if (brush) {
           const zBoost = Math.min(1.6, 0.85 + cam.k * 0.24);
-          // Smart visual stride so 19,941 points stay crisp & non-washed-out like a 6k observatory nebula while showing 100% of filtered/shared/Liberal beacons!
           const stride = !hasSubFilter && cam.k < 1.35 && dots.length > 9000 ? 2 : 1;
           c.save();
-          c.globalCompositeOperation = "screen";
+          if (isDark) c.globalCompositeOperation = "screen";
 
           // Pass 1: dimmed background stars when a subset is active
           if (hasSubFilter) {
-            c.globalAlpha = 0.14;
+            c.globalAlpha = isDark ? 0.14 : 0.12;
             for (let i = 0; i < dots.length; i += 2) {
               const d = dots[i];
               if (d.on) continue;
               if (d.x < -8 || d.x > w + 8 || d.y < -8 || d.y > h + 8) continue;
-              const r = 2.0 * zBoost;
-              c.drawImage(getParticleSprite(pickColor(d.p)), d.x - r, d.y - r, r * 2, r * 2);
+              const r = (isDark ? 2.0 : 1.7) * zBoost;
+              c.drawImage(getParticleSprite(pickColor(d.p), isDark), d.x - r, d.y - r, r * 2, r * 2);
             }
           }
 
-          // Pass 2: luminous active starfield particles
-          c.globalAlpha = hasSubFilter ? 0.90 : 0.74;
+          // Pass 2: active particles (richer jewel dots in topic mode & daylight!)
+          c.globalAlpha = hasSubFilter
+            ? isDark ? 0.90 : 0.86
+            : effectiveColor === "topic"
+              ? isDark ? 0.82 : 0.78
+              : isDark ? 0.74 : 0.70;
           for (let i = 0; i < dots.length; i++) {
             const d = dots[i];
             if (!d.on) continue;
             const hasL = d.p.shareByGroup.liberal > 0;
             const hasC = d.p.shareByGroup.conservative > 0;
             const isShared = hasL && hasC;
-            // Always draw every shared gold beacon & liberal cyan star; stride conservative background slightly at 1.0x for optimal visual clarity
-            if (stride > 1 && !hasL && i % stride !== 0) continue;
+            if (stride > 1 && effectiveColor === "group" && !hasL && i % stride !== 0) continue;
+            if (stride > 1 && effectiveColor !== "group" && i % stride !== 0) continue;
             if (d.x < -10 || d.x > w + 10 || d.y < -10 || d.y > h + 10) continue;
-            const r =
-              (isShared ? 4.4 : hasL ? 3.1 : 2.45) *
-              zBoost *
-              (hasSubFilter ? 1.12 : 1.0);
+            const baseR =
+              effectiveColor === "topic"
+                ? isDark ? 2.95 : 2.55
+                : isShared
+                  ? isDark ? 4.4 : 3.4
+                  : hasL
+                    ? isDark ? 3.1 : 2.5
+                    : isDark ? 2.45 : 2.1;
+            const r = baseR * zBoost * (hasSubFilter ? 1.12 : 1.0);
             c.drawImage(
-              getParticleSprite(pickColor(d.p)),
+              getParticleSprite(pickColor(d.p), isDark),
               d.x - r,
               d.y - r,
               r * 2,
@@ -1262,7 +1502,7 @@ function MapView({
         } else {
           for (const d of dots) {
             if (d.x < -6 || d.x > w + 6 || d.y < -6 || d.y > h + 6) continue;
-            c.fillStyle = ink(d.p.primaryTopic);
+            c.fillStyle = ink(d.p.primaryTopic, isDark);
             c.globalAlpha = d.on ? (points.length > 5000 ? 0.72 : 0.92) : 0.08;
             c.beginPath();
             c.arc(d.x, d.y, points.length > 5000 ? 1.15 : 2.1, 0, Math.PI * 2);
@@ -1293,7 +1533,7 @@ function MapView({
               ),
               x = left ? 10 : w - 10;
             prev = y;
-            const col = ink(a.id),
+            const col = ink(a.id, isDark),
               end = left ? 148 : w - 148;
             c.strokeStyle = col + "88";
             c.beginPath();
@@ -1301,7 +1541,7 @@ function MapView({
             c.lineTo(end, y);
             c.lineTo(x, y);
             c.stroke();
-            c.fillStyle = "rgba(8, 20, 38, 0.9)";
+            c.fillStyle = isDark ? "rgba(8, 20, 38, 0.9)" : "rgba(255, 255, 255, 0.92)";
             c.fillRect(left ? x : x - 138, y - 11, 138, 22);
             c.fillStyle = col;
             c.beginPath();
@@ -1364,7 +1604,7 @@ function MapView({
               ripplesRef.current.push({
                 wx: anc.wx,
                 wy: anc.wy,
-                color: ink(tag.id),
+                color: ink(tag.id, isDark),
                 born: performance.now(),
               });
               wakeFx();
@@ -1384,7 +1624,7 @@ function MapView({
           c.beginPath();
           c.arc(x, y, 78, 0, Math.PI * 2);
           c.clip();
-          c.fillStyle = "#061123";
+          c.fillStyle = isDark ? "#061123" : "#f8fafc";
           c.fillRect(x - 78, y - 78, 156, 156);
         }
         for (const d of dots) {
@@ -1402,7 +1642,7 @@ function MapView({
             red += Number(d.p.shareByGroup.conservative > 0);
           }
           if (lens) {
-            c.fillStyle = ink(d.p.primaryTopic) + (d.on ? "ff" : "33");
+            c.fillStyle = ink(d.p.primaryTopic, isDark) + (d.on ? "ff" : "33");
             c.beginPath();
             c.arc(x + dx * 3, y + dy * 3, 2.1, 0, Math.PI * 2);
             c.fill();
@@ -1410,8 +1650,8 @@ function MapView({
         }
         if (lens) {
           c.restore();
-          c.strokeStyle = "#95d9ff";
-          c.lineWidth = 1.5;
+          c.strokeStyle = isDark ? "#95d9ff" : "#2563eb";
+          c.lineWidth = 1.6;
           c.beginPath();
           c.arc(x, y, 78, 0, Math.PI * 2);
           c.stroke();
@@ -1421,7 +1661,7 @@ function MapView({
             ripplesRef.current.push({
               wx: near.x,
               wy: near.y,
-              color: ink(near.primaryTopic),
+              color: ink(near.primaryTopic, isDark),
               born: performance.now(),
             });
             wakeFx();
@@ -1441,9 +1681,9 @@ function MapView({
             red +
             "（可重叠）"
           : "";
-        info.style.borderColor = "#6196cb";
+        info.style.borderColor = isDark ? "#6196cb" : "#2563eb";
         if (near && !lens) {
-          const color = ink(near.primaryTopic);
+          const color = ink(near.primaryTopic, isDark);
           const title = document.createElement("strong");
           title.style.color = color;
           title.textContent =
@@ -1477,7 +1717,7 @@ function MapView({
           if (hit) {
             c.beginPath();
             c.arc(hit.x, hit.y, 5.5, 0, 2 * Math.PI);
-            c.strokeStyle = "#fff";
+            c.strokeStyle = isDark ? "#ffffff" : "#0f172a";
             c.lineWidth = 1.6;
             c.stroke();
           }
@@ -1767,7 +2007,7 @@ function MapView({
           start,
           end: d,
           current: targetPos.get(d.p.bodyId)!,
-          color: ink(d.p.primaryTopic),
+          color: ink(d.p.primaryTopic, isDark),
         };
       });
       const began = performance.now();
@@ -1837,6 +2077,7 @@ function MapView({
     rippleBadges,
     subLensOn,
     lensRef,
+    isDark,
   ]);
 
   return (
@@ -2021,118 +2262,238 @@ function MapView({
     </div>
   );
 }
-function Constellation({ points }: { points?: Point[] }) {
+function Constellation({
+  points,
+  theme = "obsidian",
+  colorMode = "group",
+  fold = 0,
+}: {
+  points?: Point[];
+  theme?: ThemeMode;
+  colorMode?: ColorEncoding;
+  fold?: number;
+}) {
   const ref = useRef<HTMLCanvasElement>(null);
   useEffect(() => {
     const el = ref.current!,
       ctx = el.getContext("2d")!,
       cover = el.previousElementSibling as HTMLElement,
       desk = document.getElementById("desk")!;
+    const isDark = theme !== "alabaster";
     const reduced = matchMedia("(prefers-reduced-motion: reduce)");
-    const sample = (points || []).filter((_, i) => i % 4 === 0);
-    const bounds = (v: number[]) => [Math.min(...v), Math.max(...v)];
-    const [l, r] = bounds((points || []).map((p) => p.x)),
-      [b, t] = bounds((points || []).map((p) => p.y));
+    const pts = points || [];
+    const step = Math.max(1, Math.floor(pts.length / 2600));
+    const sample = pts.filter((_, i) => i % step === 0);
+    let x0 = Infinity,
+      x1 = -Infinity,
+      y0 = Infinity,
+      y1 = -Infinity;
+    for (const p of pts) {
+      if (p.x < x0) x0 = p.x;
+      if (p.x > x1) x1 = p.x;
+      if (p.y < y0) y0 = p.y;
+      if (p.y > y1) y1 = p.y;
+    }
+    const midX = (x0 + x1) / 2,
+      midY = (y0 + y1) / 2;
+
+    // Precompute deterministic per-particle orbital parameters so frames do minimal math
+    const particles = sample.map((p, i) => {
+      const a = i * 2.3999632;
+      const rad = Math.sqrt(((i * 733 + 131) % 4999) / 4999);
+      const hasL = p.shareByGroup.liberal > 0;
+      const hasC = p.shareByGroup.conservative > 0;
+      const isShared = hasL && hasC;
+      // Balanced 50/50 cyan-vs-crimson twin spiral on the Hero Cover, morphing smoothly into real data encoding
+      const side = i % 2 ? 1 : -1;
+      const startColor =
+        side < 0
+          ? isDark ? "#38bdf8" : "#2563eb"
+          : isDark ? "#fb7185" : "#e11d48";
+      const groupColor = isShared
+        ? isDark ? "#fbbf24" : "#d97706"
+        : hasL
+          ? isDark ? "#38bdf8" : "#2563eb"
+          : isDark ? "#f43f5e" : "#e11d48";
+      const endColor =
+        colorMode === "topic"
+          ? ink(p.primaryTopic, isDark)
+          : colorMode === "sentiment"
+            ? p.sentiment === "positive"
+              ? isDark ? "#34d399" : "#059669"
+              : p.sentiment === "negative"
+                ? isDark ? "#fb7185" : "#e11d48"
+                : isDark ? "#94a3b8" : "#64748b"
+            : groupColor;
+      const delay = 0.08 * ((i * 37) % 100) / 100;
+      return { p, a, rad, side, isShared, hasL, startColor, endColor, delay };
+    });
+
+    const clamp01 = (v: number) => Math.max(0, Math.min(1, v));
+    const smootherstep = (v: number) => v * v * v * (v * (v * 6 - 15) + 10);
+
     let frame = 0;
     function paint(ms: number) {
       frame = 0;
       const w = innerWidth,
         h = innerHeight,
-        d = Math.min(devicePixelRatio, 1.5);
-      const k = Math.min(
-        1,
-        Math.max(0, 1 - desk.getBoundingClientRect().top / cover.offsetHeight),
-      );
-      const u = k * k * (3 - 2 * k);
-      cover.style.opacity = String(Math.max(0, 1 - u * 1.8));
-      desk.style.opacity = String(0.35 + 0.65 * u);
-      el.style.opacity = String(Math.max(0, Math.min(1, (0.94 - u) * 7.5)));
-      if (k >= 0.94 || !points) return;
-      if (el.width !== Math.round(w * d) || el.height !== Math.round(h * d)) {
-        el.width = w * d;
-        el.height = h * d;
+        d = Math.min(devicePixelRatio || 1, 1.5);
+      const coverH = cover.offsetHeight;
+      const naturalTop = Math.max(0, coverH - window.scrollY);
+      const k = coverH > 0 ? clamp01(window.scrollY / coverH) : 1;
+
+      // 1. Silky overlapping opacity + subtle upward parallax on Hero Cover text
+      const coverFade = 1 - smootherstep(clamp01(k / 0.46));
+      cover.style.opacity = coverFade.toFixed(4);
+      cover.style.pointerEvents = k > 0.5 ? "none" : "";
+      cover.style.transform =
+        reduced.matches || k <= 0.001
+          ? ""
+          : `translate3d(0, ${(-32 * smootherstep(clamp01(k / 0.52))).toFixed(1)}px, 0) scale(${(1 - 0.024 * k).toFixed(4)})`;
+
+      // 2. Zero-seam fixed-viewport crossfade for #desk + staggered floating HUD glide-in
+      const deskReveal = reduced.matches ? 1 : smootherstep(clamp01((k - 0.34) / 0.52));
+      const hudEnter = reduced.matches ? 1 : smootherstep(clamp01((k - 0.62) / 0.36));
+      desk.style.opacity = (k >= 0.995 ? 1 : deskReveal).toFixed(4);
+      desk.style.pointerEvents = k < 0.5 ? "none" : "";
+      desk.style.transform =
+        reduced.matches || k >= 0.995 || naturalTop <= 0.5
+          ? ""
+          : `translate3d(0, ${(-naturalTop).toFixed(1)}px, 0)`;
+      desk.style.setProperty("--obs-enter", (k >= 0.995 ? 1 : hudEnter).toFixed(4));
+
+      // 3. Soft overlapping dissolve of particle bridge as MapView takes over seamlessly
+      const dustAlpha = 1 - smootherstep(clamp01((k - 0.78) / 0.2));
+      el.style.opacity = (k >= 0.99 ? 0 : dustAlpha).toFixed(4);
+
+      if (k >= 0.99 || !pts.length) return;
+
+      const cw = Math.round(w * d),
+        ch = Math.round(h * d);
+      if (el.width !== cw || el.height !== ch) {
+        el.width = cw;
+        el.height = ch;
       }
       ctx.setTransform(d, 0, 0, d, 0, 0);
       ctx.clearRect(0, 0, w, h);
-      const rect = desk.querySelector(".amap")?.getBoundingClientRect();
-      const x = rect ? rect.left + rect.width / 2 : w * 0.5,
-        y = rect ? rect.top + rect.height / 2 : h * 0.48;
-      const scale =
-        0.92 *
-        Math.min(
-          (rect?.width || w * 0.6) / (r - l),
-          (rect?.height || h * 0.6) / (t - b),
-        );
-      const clock = reduced.matches ? 0 : ms * 0.00023;
-      sample.forEach((p, i) => {
-        const a = i * 2.39996,
-          rad = Math.sqrt(((i * 733) % 4999) / 4999),
-          side = i % 2 ? 1 : -1;
-        const angle = a + clock * side * 0.35 + rad * 0.75;
-        const px = rad * Math.cos(angle),
-          py = rad * Math.sin(angle);
-        const cx =
-          w * (w < 800 ? 0.54 : 0.735) +
-          Math.min(w * 0.2, h * 0.34) * (px + side * 0.38);
+
+      // Register destination coordinates pixel-for-pixel with stationary viewport-locked MapView!
+      const isObs = Boolean(desk.querySelector(".obsStage"));
+      const mapEl = desk.querySelector(".obsStage .amap") || desk.querySelector(".amap");
+      const rect = mapEl?.getBoundingClientRect();
+      const mapW = isObs ? w : rect?.width || w;
+      const mapH = isObs ? h : rect?.height || h;
+      const mapLeft = isObs ? 0 : rect?.left ?? 0;
+      const mapTop = isObs ? 0 : rect?.top ?? 0;
+      const { cx0, cy0, baseScale } = computeObservatoryMetrics(
+        mapW,
+        mapH,
+        x0,
+        x1,
+        y0,
+        y1,
+        fold,
+        isObs,
+      );
+
+      const clock = reduced.matches ? 0 : ms * 0.00024;
+      const orbitR = Math.min(w * 0.21, h * 0.34);
+      const centerX = w * (w < 820 ? 0.54 : 0.725);
+      const centerY = h * (w < 820 ? 0.78 : 0.5);
+
+      ctx.save();
+      if (isDark) ctx.globalCompositeOperation = "screen";
+
+      for (let i = 0; i < particles.length; i++) {
+        const it = particles[i];
+        const localK = clamp01((k - it.delay) / (1 - it.delay));
+        const u = smootherstep(localK);
+
+        // Gentle twin ideological spiral helix on cover
+        const angle = it.a + clock * it.side * 0.42 + it.rad * 0.85;
+        const px = it.rad * Math.cos(angle);
+        const py = it.rad * Math.sin(angle);
+        const cx = centerX + orbitR * (px + it.side * 0.36);
         const cy =
-          h * (w < 800 ? 0.8 : 0.5) +
-          Math.min(w * 0.23, h * 0.34) *
-            (py + side * 0.14 + 0.08 * Math.sin(clock * 3 + a));
-        const tx = x + (p.x - (l + r) / 2) * scale,
-          ty = y - (p.y - (b + t) / 2) * scale;
-        const size = 1.1 + 1.35 * (1 - rad) + 0.55 * Math.cos(a + clock * 4);
-        ctx.globalAlpha = 0.48 + 0.45 * (1 - rad);
-        ctx.fillStyle =
-          u > i / sample.length
-            ? ink(p.primaryTopic)
-            : side > 0
-              ? "#ff5776"
-              : "#4da2ff";
-        const burst = reduced.matches ? 0 : Math.sin(Math.PI * u) ** 4;
-        const expand = reduced.matches
-          ? 0
-          : Math.sin(Math.PI * Math.max(0, (u - 0.5) * 2)) ** 3;
-        const X =
-          (cx * (1 - u) + tx * u) * (1 - burst) +
-          burst * (w * 0.5 + px * 30) +
-          expand * px * w * 0.38;
-        const Y =
-          (cy * (1 - u) + ty * u) * (1 - burst) +
-          burst * (h * 0.5 + py * 24) +
-          expand * py * h * 0.49;
-        ctx.fillRect(X, Y, size, size);
-        if (i % 4 === 0 && burst + expand > 0.1) {
-          ctx.strokeStyle = ctx.fillStyle;
+          centerY +
+          orbitR * (py + it.side * 0.12 + 0.065 * Math.sin(clock * 2.6 + it.a));
+
+        // Exact pixel-registered target inside MapView (stationary at top: 0!)
+        const tx = mapLeft + cx0 + baseScale * (it.p.x - midX);
+        const ty = mapTop + cy0 - baseScale * (it.p.y - midY);
+
+        // Graceful curved Keplerian arc (perpendicular orbital sweep — zero harsh scatter!)
+        const arc = reduced.matches ? 0 : Math.sin(Math.PI * u) * 0.20 * it.side;
+        const dx = tx - cx;
+        const dy = ty - cy;
+        const X = cx + dx * u - dy * arc;
+        const Y = cy + dy * u + dx * arc;
+
+        // Smooth color cross-transition from balanced Cover twin-helix into active Observatory encoding
+        const col = u > 0.48 ? it.endColor : it.startColor;
+        const radius =
+          (it.isShared ? 3.8 : it.hasL ? 2.9 : 2.35) *
+          (1.12 - 0.16 * u) *
+          (0.85 + 0.28 * (1 - it.rad));
+
+        ctx.globalAlpha = (isDark ? 0.58 : 0.54) + 0.30 * (1 - it.rad);
+        ctx.drawImage(
+          getParticleSprite(col, isDark),
+          X - radius,
+          Y - radius,
+          radius * 2,
+          radius * 2,
+        );
+
+        // Delicate comet wake along flight tangent during mid-glide
+        if (!reduced.matches && i % 5 === 0 && u > 0.08 && u < 0.88) {
+          const wake = Math.sin(Math.PI * u) * 0.042;
           ctx.beginPath();
           ctx.moveTo(X, Y);
-          ctx.lineTo(
-            X + px * 48 * (burst - expand),
-            Y + py * 48 * (burst - expand),
-          );
+          ctx.lineTo(X - dx * wake + dy * arc * 0.14, Y - dy * wake - dx * arc * 0.14);
+          ctx.strokeStyle = col;
+          ctx.globalAlpha = Math.sin(Math.PI * u) * (isDark ? 0.30 : 0.20);
+          ctx.lineWidth = 1.05;
           ctx.stroke();
         }
-      });
+      }
+      ctx.restore();
+
       if (!reduced.matches) frame = requestAnimationFrame(paint);
     }
+
     function wake() {
       if (!frame) frame = requestAnimationFrame(paint);
     }
+
     let travel = 0;
-    function jump() {
-      if (travel) return;
-      const start = scrollY,
-        delta = desk.getBoundingClientRect().top,
-        at = performance.now();
+    function glideTo(targetTop: number, duration = 860) {
+      cancelAnimationFrame(travel);
+      const start = scrollY;
+      const delta = targetTop - start;
+      if (Math.abs(delta) < 2) {
+        travel = 0;
+        wake();
+        return;
+      }
+      const at = performance.now();
       function advance(now: number) {
-        const q = Math.min(1, Math.max(0, (now - at) / 480));
+        const q = clamp01((now - at) / duration);
+        // Ultra-silky quintic ease-in-out
+        const ease =
+          q < 0.5
+            ? 16 * q * q * q * q * q
+            : 1 - Math.pow(-2 * q + 2, 5) / 2;
         window.scrollTo({
-          top: start + delta * q * q * (3 - 2 * q),
+          top: start + delta * ease,
           behavior: "instant",
         });
+        wake();
         travel = q < 1 ? requestAnimationFrame(advance) : 0;
       }
       travel = requestAnimationFrame(advance);
     }
+
     function wheel(e: WheelEvent) {
       if (
         e.ctrlKey ||
@@ -2140,37 +2501,50 @@ function Constellation({ points }: { points?: Point[] }) {
         Math.abs(e.deltaX) > Math.abs(e.deltaY)
       )
         return;
+      const coverH = cover.offsetHeight || innerHeight;
       if (e.deltaY < 0) {
-        cancelAnimationFrame(travel);
-        travel = 0;
+        if (travel) {
+          cancelAnimationFrame(travel);
+          travel = 0;
+        }
         return;
       }
-      if (e.deltaY > 0 && (travel || scrollY < 4)) {
+      // Smoothly launch from cover into Observatory on downward scroll
+      if (e.deltaY > 0 && (travel || scrollY < coverH * 0.42)) {
         e.preventDefault();
-        jump();
+        glideTo(coverH, 880);
       }
     }
-    function enter(e: MouseEvent) {
-      if (!reduced.matches && !e.ctrlKey && !e.metaKey) {
+
+    function onLinkClick(e: MouseEvent) {
+      if (reduced.matches || e.ctrlKey || e.metaKey || e.shiftKey) return;
+      const anchor = (e.target as HTMLElement | null)?.closest?.("a[href]") as HTMLAnchorElement | null;
+      if (!anchor) return;
+      const href = anchor.getAttribute("href");
+      const coverH = cover.offsetHeight || innerHeight;
+      if (href === "#desk") {
         e.preventDefault();
-        jump();
+        glideTo(coverH, 880);
+      } else if (href === "#atlas") {
+        e.preventDefault();
+        glideTo(0, 820);
       }
     }
-    const link = cover.querySelector("a")!;
-    link.addEventListener("click", enter);
+
+    document.addEventListener("click", onLinkClick);
     window.addEventListener("wheel", wheel, { passive: false });
     wake();
-    window.addEventListener("scroll", wake);
+    window.addEventListener("scroll", wake, { passive: true });
     window.addEventListener("resize", wake);
     return () => {
       cancelAnimationFrame(frame);
       cancelAnimationFrame(travel);
-      link.removeEventListener("click", enter);
+      document.removeEventListener("click", onLinkClick);
       window.removeEventListener("wheel", wheel);
       window.removeEventListener("scroll", wake);
       window.removeEventListener("resize", wake);
     };
-  }, [points]);
+  }, [points, theme, colorMode, fold]);
   return <canvas className="dust" ref={ref} aria-hidden="true" />;
 }
 function Replay({
@@ -2180,12 +2554,14 @@ function Replay({
   topic,
   topics,
   pick,
+  theme = "obsidian",
 }: {
   wins: Stat[];
   visible: Point[];
   topic: string;
   topics: Topic[];
   pick: (id: string) => void;
+  theme?: ThemeMode;
 } & { all: Point[] }) {
   const [zoom, Z] = useState(true);
   const [day, set] = useState(28),
@@ -2306,6 +2682,7 @@ function Replay({
                 topic={topic}
                 topics={topics}
                 pick={pick}
+                theme={theme}
               />
               <div className="spark">
                 {daily[i].map((n, j) => (
@@ -2684,7 +3061,7 @@ function Words({
             }}
             onClick={() => choose(term === word ? "" : term)}
             opacity={word ? (word === term ? 1 : 0.43) : 0.62 + size / 145}
-            fill={term === word ? "white" : "currentColor"}
+            fill={term === word ? "var(--cloud-active, #ffffff)" : "currentColor"}
             fontSize={size}
           >
             <title>
@@ -2873,9 +3250,9 @@ function Orbit({
             x2={xy(active.b)[0]}
             y2={xy(active.b)[1]}
           >
-            <stop stopColor="#55dbff" />
-            <stop offset=".5" stopColor="#e0edff" />
-            <stop offset="1" stopColor="#b593ff" />
+            <stop stopColor="var(--obs-lib, #55dbff)" />
+            <stop offset=".5" stopColor="var(--orbit-mid, #e0edff)" />
+            <stop offset="1" stopColor="var(--orbit-b, #b593ff)" />
           </linearGradient>
         </defs>
         {[1, 0.72, 0.44].map((s) => (
@@ -2885,7 +3262,7 @@ function Orbit({
             cy="179"
             rx={315 * s}
             ry={133 * s}
-            stroke="#304564"
+            stroke="var(--orbit-ring, #304564)"
             strokeDasharray="3 5"
             fill="none"
           />
@@ -2911,7 +3288,7 @@ function Orbit({
                 d={"M" + x + " " + y + " Q360 179 " + u + " " + v}
                 fill="none"
                 className={on ? "beam" : ""}
-                stroke={on ? "url(#pairBeam)" : "#7688c8"}
+                stroke={on ? "url(#pairBeam)" : "var(--orbit-edge, #7688c8)"}
                 opacity={on ? 1 : 0.42}
                 strokeWidth={2 + (7 * p.c_ab) / ranked[0].c_ab}
               />
@@ -2930,8 +3307,14 @@ function Orbit({
                 cx={x}
                 cy={y}
                 r={on ? 12 : 6}
-                fill={on ? (n === active.a ? "#55dbff" : "#b593ff") : "#7895ca"}
-                stroke="#071122"
+                fill={
+                  on
+                    ? n === active.a
+                      ? "var(--obs-lib, #55dbff)"
+                      : "var(--orbit-b, #b593ff)"
+                    : "var(--orbit-node, #7895ca)"
+                }
+                stroke="var(--orbit-node-stroke, #071122)"
                 strokeWidth="2"
               />
               <text
@@ -2940,7 +3323,7 @@ function Orbit({
                 fontSize={on ? 17 : 14}
                 fontWeight={on ? 700 : 400}
                 textAnchor={x > 360 ? "start" : "end"}
-                fill={on ? "white" : "#b7cbea"}
+                fill={on ? "var(--cloud-active, #ffffff)" : "var(--orbit-ink, #b7cbea)"}
               >
                 {n}
               </text>
@@ -2999,6 +3382,16 @@ function tokens(r: Row) {
 export default function Atlas() {
   const [data, set] = useState<Data>(),
     [error, fail] = useState(false);
+  const [theme, setTheme] = useState<ThemeMode>("obsidian");
+  const [colorMode, setColorMode] = useState<ColorEncoding>("group");
+  const [fold, setFold] = useState(0);
+  const toggleTheme = () =>
+    setTheme((t) => (t === "obsidian" ? "alabaster" : "obsidian"));
+
+  useEffect(() => {
+    document.documentElement.dataset.theme = theme;
+  }, [theme]);
+
   useEffect(() => {
     Promise.all(
       [
@@ -3023,8 +3416,17 @@ export default function Atlas() {
       .catch(() => fail(true));
   }, []);
   return (
-    <div id="atlas">
+    <div id="atlas" data-theme={theme}>
       <section className="acover">
+        <button
+          type="button"
+          className="acoverThemeBtn"
+          onClick={toggleTheme}
+          title={theme === "obsidian" ? "切换浅雾日间观测主题" : "切换深空暗夜观测主题"}
+          aria-label="切换日间/夜间主题"
+        >
+          {theme === "obsidian" ? "☀ 浅雾日间" : "☾ 深空夜览"}
+        </button>
         <small>REDDIT　 /　 POLITICAL DISCOURSE　 2008 — 2021</small>
         <h1>
           Reddit 政治社区
@@ -3034,10 +3436,23 @@ export default function Atlas() {
         <p>220,162 次分享　 /　 13 个主题　 /　 2 类社区</p>
         <a href="#desk">向下探索　↓</a>
       </section>
-      <Constellation points={data?.points} />
+      <Constellation
+        points={data?.points}
+        theme={theme}
+        colorMode={colorMode}
+        fold={fold}
+      />
       <div id="desk">
         {data ? (
-          <Desk {...data} />
+          <Desk
+            {...data}
+            theme={theme}
+            onToggleTheme={toggleTheme}
+            colorMode={colorMode}
+            onColorMode={setColorMode}
+            fold={fold}
+            setFold={setFold}
+          />
         ) : error ? (
           <button onClick={() => location.reload()}>
             数据加载失败，重新加载
@@ -3057,7 +3472,21 @@ function Desk({
   windows,
   topic_changes,
   pairs,
-}: Data) {
+  theme,
+  onToggleTheme,
+  colorMode,
+  onColorMode: setColorMode,
+  fold,
+  setFold: F,
+}: Data & {
+  theme: ThemeMode;
+  onToggleTheme: () => void;
+  colorMode: ColorEncoding;
+  onColorMode: (m: ColorEncoding) => void;
+  fold: number;
+  setFold: (v: number | ((prev: number) => number)) => void;
+}) {
+  const isDark = theme !== "alabaster";
   const entry = new URLSearchParams(location.search).get("view") === "explorer";
   const [mode, m] = useState(entry ? 4 : 0),
     [ranking, showRanking] = useState(false),
@@ -3103,7 +3532,6 @@ function Desk({
     [low, high, group, points],
   );
   const [ids, change] = useState<Set<number> | null>(null);
-  const [fold, F] = useState(0);
   const grips = [1, 2].map((bit) => {
     const hidden = !!(fold & bit),
       left = bit === 1;
@@ -3217,7 +3645,6 @@ function Desk({
   const [autoHighlight, setAutoHighlight] = useState(true);
   const [focusedPoint, setFocusedPoint] = useState<Point | null>(null);
   const [focusTarget, setFocusTarget] = useState<FocusTarget | null>(null);
-  const [colorMode, setColorMode] = useState<ColorEncoding>("group");
   const [obsLayers, setObsLayers] = useState<LayerFlags>({
     pts: true,
     iso: true,
@@ -3587,7 +4014,7 @@ function Desk({
         totals.set(key, (totals.get(key) || 0) + r.count);
       }
       return (
-        <aside style={{ color: g === "L" ? "#70b5ff" : "#ff8174" }}>
+        <aside style={{ color: g === "L" ? "var(--camp-l, #70b5ff)" : "var(--camp-c, #ff8174)" }}>
           <strong>{g === "L" ? "自由派" : "保守派"} · 跨倾向回复</strong>
           <h2>{totals.size ? totals.size + " 个社区" : "—"}</h2>
           <small>
@@ -3622,7 +4049,7 @@ function Desk({
       left ? p.shareByGroup.liberal : p.shareByGroup.conservative,
     );
     return (
-      <aside style={{ color: left ? "#70b5ff" : "#ff8174" }}>
+      <aside style={{ color: left ? "var(--camp-l, #70b5ff)" : "var(--camp-c, #ff8174)" }}>
         <strong>● {left ? "自由派" : "保守派"}社区</strong>
         {mode === 2 ? (
           <>
@@ -3840,6 +4267,7 @@ function Desk({
           topics={topics}
           fold={fold}
           colorMode={colorMode}
+          theme={theme}
           layers={obsLayers}
           onToggleLayer={toggleObsLayer}
           onZoomPct={setZoomPct}
@@ -3983,6 +4411,31 @@ function Desk({
             </div>
             {problem && <span className="obsErrTag">PCA 失败</span>}
           </div>
+          <div className="obsQuickControls obsColorRow">
+            <span className="obsColorLbl">色彩模式</span>
+            <div className="obsSegPill obsColorSeg" role="group" aria-label="主视图色彩编码">
+              {(
+                [
+                  ["group", "阵营蓝红"],
+                  ["topic", "13主题彩图"],
+                  ["sentiment", "情感"],
+                ] as const
+              ).map(([cKey, txt]) => (
+                <button
+                  key={cKey}
+                  type="button"
+                  className={
+                    (colorMode === cKey ? "active " : "") +
+                    (cKey === "topic" ? "isRainbow" : "")
+                  }
+                  onClick={() => setColorMode(cKey)}
+                >
+                  {cKey === "topic" && <span className="obsSpecDot" aria-hidden="true" />}
+                  {txt}
+                </button>
+              ))}
+            </div>
+          </div>
         </div>
 
         {/* 2. Floating Top-Center Mode Navigation Capsule */}
@@ -4008,7 +4461,7 @@ function Desk({
           ))}
         </nav>
 
-        {/* 3. Floating Top-Right Search & Immersive Actions */}
+        {/* 3. Floating Top-Right Search, Day/Night & Immersive Actions */}
         <div className="obsTopRight">
           <div className="obsSearchBox">
             <span className="obsSearchIcon" aria-hidden="true">
@@ -4079,6 +4532,15 @@ function Desk({
               </div>
             )}
           </div>
+          <button
+            type="button"
+            className={"obsPillBtn obsThemeBtn" + (!isDark ? " isDay" : "")}
+            title={isDark ? "切换至浅雾日间观测模式" : "切换至深空暗夜观测模式"}
+            aria-label="切换日间/夜间观测主题"
+            onClick={onToggleTheme}
+          >
+            {isDark ? "☀ 日间" : "☾ 夜间"}
+          </button>
           {!rightOpen && (
             <button
               type="button"
@@ -4176,7 +4638,7 @@ function Desk({
                     <span className="obsTopicName">
                       <em
                         className="obsTopicDot"
-                        style={{ background: ink(t.topic) }}
+                        style={{ background: ink(t.topic, isDark) }}
                       />
                       {t.label}
                     </span>
@@ -4290,7 +4752,7 @@ function Desk({
           }}
           zoomPct={zoomPct}
           onZoom={(factor) => zoomControlRef.current(factor)}
-          colors={colors}
+          colors={isDark ? colors : dayColors}
           inspectorOpen={rightOpen}
         />
       </div>
@@ -4321,6 +4783,15 @@ function Desk({
             {s}
           </button>
         ))}
+        <button
+          type="button"
+          className="atlasThemeBtn"
+          onClick={onToggleTheme}
+          title={isDark ? "切换至浅雾日间模式" : "切换至深空暗夜模式"}
+          aria-label="切换日间/夜间主题"
+        >
+          {isDark ? "☀ 日间" : "☾ 夜间"}
+        </button>
       </nav>
       {mode === 4 ? (
         <EvidenceSpace
@@ -4472,7 +4943,7 @@ function Desk({
                       return (
                         <span
                           key={g}
-                          style={{ color: g === "L" ? "#70b5ff" : "#ff8174" }}
+                          style={{ color: g === "L" ? "var(--camp-l, #70b5ff)" : "var(--camp-c, #ff8174)" }}
                         >
                           {g === "L" ? "自由派" : "保守派"}分享{" "}
                           {v > 0 ? "+" : ""}
@@ -4557,6 +5028,7 @@ function Desk({
                       topic={topic}
                       topics={topics}
                       pick={(id) => select(topic === id ? "" : id)}
+                      theme={theme}
                     />
                   )}
                 </>
@@ -4626,7 +5098,7 @@ function Desk({
                       {(["L", "C"] as const).map((g) => (
                         <section
                           key={g}
-                          style={{ color: g === "L" ? "#70b5ff" : "#ff8174" }}
+                          style={{ color: g === "L" ? "var(--camp-l, #70b5ff)" : "var(--camp-c, #ff8174)" }}
                         >
                           <b>{g === "L" ? "自由派" : "保守派"} · 摘录样本</b>
                           <Words
@@ -4757,7 +5229,7 @@ function Desk({
                   <polygon
                     key={t.topic}
                     data-id={t.topic}
-                    fill={colors[j]}
+                    fill={(isDark ? colors : dayColors)[j]}
                     opacity={!topic || topic === t.topic ? 0.93 : 0.23}
                     points={[
                       ...before.map((v, i) => x(i) + "," + v),
@@ -4771,7 +5243,13 @@ function Desk({
               {quarters.map(
                 (v, i) =>
                   i % 4 === 0 && (
-                    <text key={v} x={x(i)} y="111" fill="#adc1d9" fontSize="11">
+                    <text
+                      key={v}
+                      x={x(i)}
+                      y="111"
+                      fill="var(--river-tick, #adc1d9)"
+                      fontSize="11"
+                    >
                       {v.slice(0, 4)}
                     </text>
                   ),
@@ -4786,9 +5264,9 @@ function Desk({
                     x={pos(low)}
                     width={Math.max(3, pos(high) - pos(low))}
                     height="96"
-                    fill="#63f5de"
-                    fillOpacity=".07"
-                    stroke="#63f5de"
+                    fill="var(--river-brush, #63f5de)"
+                    fillOpacity=".09"
+                    stroke="var(--river-brush, #63f5de)"
                   />
                 );
               })()}

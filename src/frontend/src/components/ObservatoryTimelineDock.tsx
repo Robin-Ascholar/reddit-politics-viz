@@ -176,8 +176,8 @@ export default function ObservatoryTimelineDock({
               y={0}
               width={activeW}
               height={96}
-              fill="rgba(56, 189, 248, 0.10)"
-              stroke="#38bdf8"
+              fill="var(--obs-brush-fill, rgba(56, 189, 248, 0.10))"
+              stroke="var(--obs-lib, #38bdf8)"
               strokeWidth="1.5"
               pointerEvents="none"
             />
@@ -187,7 +187,7 @@ export default function ObservatoryTimelineDock({
                   key={name}
                   x={i === 0 ? 4 : river.xOf(i)}
                   y={109}
-                  fill="#8ba6c9"
+                  fill="var(--obs-ink-muted, #8ba6c9)"
                   fontSize="11"
                   textAnchor={i === 0 ? "start" : "middle"}
                 >
@@ -291,8 +291,8 @@ export default function ObservatoryTimelineDock({
               width={activeW}
               height={42}
               rx={5}
-              fill="rgba(56, 189, 248, 0.14)"
-              stroke="#38bdf8"
+              fill="var(--obs-brush-fill, rgba(56, 189, 248, 0.14))"
+              stroke="var(--obs-lib, #38bdf8)"
               strokeWidth="2"
               pointerEvents="none"
             />
