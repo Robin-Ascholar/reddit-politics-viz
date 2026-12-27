@@ -1,11 +1,13 @@
 import { EvidenceSpace } from "./components/explorer/Explorer";
 import AtlasCrossParticipation from "./components/AtlasCrossParticipation";
-import { useEffect, useState, useRef, useMemo } from "react";
+import SubRegionLens, { type LensTerm } from "./components/SubRegionLens";
+import { useEffect, useState, useRef, useMemo, type ReactNode, type RefObject } from "react";
 import "./atlas.css";
 import { useLayoutEffect } from "react";
 import { flushSync } from "react-dom";
 type Point = {
   bodyId: number;
+  bodyHash?: string;
   sentiment?: string;
   x: number;
   y: number;
@@ -93,6 +95,19 @@ type Brush = {
   ids: Set<number> | null;
   change: (v: Set<number> | null) => void;
 };
+type FocusTarget = {
+  seq: number;
+  x?: number;
+  y?: number;
+  topic?: string;
+  bodyId?: number;
+  k?: number;
+};
+type RippleBadge = {
+  topic: string;
+  text: string;
+  color: string;
+};
 function MapView({
   method,
   brush,
@@ -102,6 +117,15 @@ function MapView({
   points,
   topic,
   pick,
+  fold = 0,
+  focusTarget,
+  focusedPoint,
+  onPointFocus,
+  rippleBadges,
+  lensNode,
+  lensRef,
+  subLensOn,
+  onToggleSubLens,
 }: {
   method?: string;
   brush?: Brush;
@@ -111,22 +135,111 @@ function MapView({
   topic: string;
   topics: Topic[];
   pick: (id: string) => void;
+  fold?: number;
+  focusTarget?: FocusTarget | null;
+  focusedPoint?: Point | null;
+  onPointFocus?: (p: Point | null) => void;
+  rippleBadges?: RippleBadge[];
+  lensNode?: ReactNode;
+  lensRef?: RefObject<HTMLDivElement>;
+  subLensOn?: boolean;
+  onToggleSubLens?: () => void;
 }) {
   const [tool, setTool] = useState("平移");
   const lastMethod = useRef(method);
   const positions = useRef(new Map<number, { x: number; y: number }>());
   const camera = useRef({ k: 1, x: 0, y: 0 });
+  const targetCamera = useRef({ k: 1, x: 0, y: 0 });
   const percent = useRef<HTMLOutputElement>(null);
   const dragged = useRef(false);
   const zoom = useRef((_factor: number) => {});
+  const flyRef = useRef((_wx: number, _wy: number, _k: number) => {});
   const [lens, L] = useState(false),
     [terrain, D] = useState(true),
     [labels, N] = useState(true);
+  const [zoomed, setZoomed] = useState(false);
   const halo = useRef<HTMLDivElement>(null),
     ref = useRef<HTMLCanvasElement>(null),
+    fxRef = useRef<HTMLCanvasElement>(null),
+    eagleRef = useRef<HTMLCanvasElement>(null),
     tip = useRef<HTMLDivElement>(null);
+  const brushWorldRef = useRef<[number, number, number, number] | null>(null);
+  const ripplesRef = useRef<{ wx: number; wy: number; color: string; born: number }[]>([]);
+  const pointerRef = useRef<{ sx: number; sy: number; wx: number; wy: number } | null>(null);
+  const tagsRef = useRef<{ id: string; x: number; y: number; w: number }[]>([]);
+  const projRef = useRef<{
+    w: number;
+    h: number;
+    cx0: number;
+    cy0: number;
+    baseScale: number;
+    midX: number;
+    midY: number;
+    x0: number;
+    x1: number;
+    y0: number;
+    y1: number;
+    anchors: { id: string; wx: number; wy: number; count: number; name: string }[];
+    baseCanvas: HTMLCanvasElement | null;
+    initialCam: { k: number; x: number; y: number };
+  }>({
+    w: 0,
+    h: 0,
+    cx0: 0,
+    cy0: 0,
+    baseScale: 1,
+    midX: 0,
+    midY: 0,
+    x0: -1,
+    x1: 1,
+    y0: -1,
+    y1: 1,
+    anchors: [],
+    baseCanvas: null,
+    initialCam: { k: 1, x: 0, y: 0 },
+  });
+
+  useEffect(() => {
+    if (!brush?.ids) brushWorldRef.current = null;
+  }, [brush?.ids]);
+
+  useEffect(() => {
+    if (!focusTarget) return;
+    const pr = projRef.current;
+    let wx = focusTarget.x;
+    let wy = focusTarget.y;
+    let color = focusTarget.topic ? ink(focusTarget.topic) : "#38bdf8";
+    if ((wx == null || wy == null) && focusTarget.bodyId != null) {
+      const found = points.find((p) => p.bodyId === focusTarget.bodyId) || all.find((p) => p.bodyId === focusTarget.bodyId);
+      if (found) {
+        wx = found.x;
+        wy = found.y;
+        color = ink(found.primaryTopic);
+      }
+    }
+    if ((wx == null || wy == null) && focusTarget.topic) {
+      const anc = pr.anchors.find((a) => a.id === focusTarget.topic);
+      if (anc) {
+        wx = anc.wx;
+        wy = anc.wy;
+      } else {
+        const grp = all.filter((p) => p.primaryTopic === focusTarget.topic);
+        if (grp.length) {
+          wx = grp.reduce((s, p) => s + p.x, 0) / grp.length;
+          wy = grp.reduce((s, p) => s + p.y, 0) / grp.length;
+        }
+      }
+    }
+    if (wx != null && wy != null) {
+      ripplesRef.current.push({ wx, wy, color, born: performance.now() });
+      if (ripplesRef.current.length > 12) ripplesRef.current.shift();
+      flyRef.current(wx, wy, focusTarget.k ?? 1.75);
+    }
+  }, [focusTarget, all, points]);
+
   useLayoutEffect(() => {
     const el = ref.current!,
+      fxEl = fxRef.current,
       info = tip.current!,
       c = el.getContext("2d")!;
     const xs = all.map((p) => p.x),
@@ -135,14 +248,334 @@ function MapView({
       x1 = Math.max(...xs),
       y0 = Math.min(...ys),
       y1 = Math.max(...ys);
+    const midX = (x1 + x0) / 2,
+      midY = (y1 + y0) / 2;
     let raf = 0,
-      timer = 0,
-      single = 0;
-    let flight = 0;
+      spring = 0,
+      single = 0,
+      flight = 0,
+      fxLoop = 0;
     const cam = camera.current;
+    const target = targetCamera.current;
     let path: number[][] = [],
       action = "",
       moved = false;
+    let base: HTMLCanvasElement | null = null;
+    let initial = { ...cam };
+
+    function metrics(w: number, h: number) {
+      const leftOpen = Boolean(brush && w >= 1100 && !(fold & 1));
+      const rightOpen = Boolean(brush && w >= 1100 && !(fold & 2));
+      const railW = Math.min(276, Math.max(210, w * 0.195));
+      const usableW = brush
+        ? Math.max(300, w - (leftOpen ? railW + 58 : 74) - (rightOpen ? railW + 46 : 46))
+        : w;
+      const usableH = brush ? Math.max(240, h - 78) : h;
+      const baseScale = 0.9 * Math.min(usableW / Math.max(1e-5, x1 - x0), usableH / Math.max(1e-5, y1 - y0));
+      const cx0 =
+        w / 2 +
+        (leftOpen && !rightOpen
+          ? (railW + 24) * 0.42
+          : rightOpen && !leftOpen
+            ? -(railW + 24) * 0.42
+            : 0);
+      const cy0 = h / 2 + (brush ? 8 : 0);
+      return { cx0, cy0, baseScale };
+    }
+
+    function worldToScreen(wx: number, wy: number, w: number, h: number, cObj = cam) {
+      const { cx0, cy0, baseScale } = metrics(w, h);
+      const scale = cObj.k * baseScale;
+      return [
+        cx0 + cObj.x * w + scale * (wx - midX),
+        cy0 + cObj.y * h - scale * (wy - midY),
+      ] as const;
+    }
+
+    function screenToWorld(sx: number, sy: number, w: number, h: number, cObj = cam) {
+      const { cx0, cy0, baseScale } = metrics(w, h);
+      const scale = cObj.k * baseScale;
+      return [
+        midX + (sx - cx0 - cObj.x * w) / scale,
+        midY - (sy - cy0 - cObj.y * h) / scale,
+      ] as const;
+    }
+
+    function paintEagle(w: number, h: number) {
+      const ec = eagleRef.current;
+      if (!ec || !brush || cam.k <= 1.22 || !base) return;
+      const ew = 144,
+        eh = 96;
+      if (ec.width !== ew * 2) {
+        ec.width = ew * 2;
+        ec.height = eh * 2;
+      }
+      const g = ec.getContext("2d")!;
+      g.setTransform(2, 0, 0, 2, 0, 0);
+      g.clearRect(0, 0, ew, eh);
+      g.fillStyle = "rgba(6, 13, 26, 0.9)";
+      g.fillRect(0, 0, ew, eh);
+      const s = Math.min((ew - 12) / (x1 - x0), (eh - 18) / (y1 - y0));
+      const ox = ew / 2,
+        oy = eh / 2 + 4;
+      g.fillStyle = "rgba(116, 198, 255, 0.45)";
+      for (let i = 0; i < points.length; i += 8) {
+        const p = points[i];
+        g.fillRect(ox + (p.x - midX) * s, oy - (p.y - midY) * s, 1.3, 1.3);
+      }
+      const [wxL, wyT] = screenToWorld(0, 0, w, h, cam);
+      const [wxR, wyB] = screenToWorld(w, h, w, h, cam);
+      const rx = Math.max(2, ox + (wxL - midX) * s);
+      const ry = Math.max(2, oy - (wyT - midY) * s);
+      const rw = Math.min(ew - 2 - rx, ox + (wxR - midX) * s - rx);
+      const rh = Math.min(eh - 2 - ry, oy - (wyB - midY) * s - ry);
+      g.fillStyle = "rgba(56, 189, 248, 0.16)";
+      g.strokeStyle = "#38bdf8";
+      g.lineWidth = 1.3;
+      g.fillRect(rx, ry, Math.max(6, rw), Math.max(6, rh));
+      g.strokeRect(rx, ry, Math.max(6, rw), Math.max(6, rh));
+      g.font = "600 9px ui-monospace, monospace";
+      g.fillStyle = "#7dd3fc";
+      g.fillText(`鹰眼 · ${Math.round(cam.k * 100)}%`, 6, 12);
+    }
+
+    function paintFx(now: number) {
+      if (!fxEl) return;
+      const w = el.clientWidth,
+        h = el.clientHeight;
+      if (!w || !h) return;
+      if (fxEl.width !== 2 * w || fxEl.height !== 2 * h) {
+        fxEl.width = 2 * w;
+        fxEl.height = 2 * h;
+      }
+      const g = fxEl.getContext("2d")!;
+      g.setTransform(2, 0, 0, 2, 0, 0);
+      g.clearRect(0, 0, w, h);
+
+      const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+      const pr = projRef.current;
+      let keepAlive = false;
+
+      // 1. Subtle brushed box outline (persists while spatial brush is active!)
+      const bb = brushWorldRef.current;
+      let anchorScreen: [number, number] | null = null;
+      if (brush?.ids && bb) {
+        const [sx0, sy0] = worldToScreen(bb[0], bb[3], w, h, cam);
+        const [sx1, sy1] = worldToScreen(bb[2], bb[1], w, h, cam);
+        g.save();
+        g.fillStyle = "rgba(56, 189, 248, 0.08)";
+        g.fillRect(sx0, sy0, sx1 - sx0, sy1 - sy0);
+        g.strokeStyle = "rgba(56, 189, 248, 0.9)";
+        g.lineWidth = 1.6;
+        g.setLineDash([6, 4]);
+        g.strokeRect(sx0, sy0, sx1 - sx0, sy1 - sy0);
+        g.setLineDash([]);
+        for (const [cx, cy] of [
+          [sx0, sy0],
+          [sx1, sy0],
+          [sx0, sy1],
+          [sx1, sy1],
+        ]) {
+          g.fillStyle = "#38bdf8";
+          g.fillRect(cx - 3, cy - 3, 6, 6);
+        }
+        g.restore();
+        anchorScreen = [sx1, sy0 + (sy1 - sy0) * 0.24];
+      }
+
+      // 2. Continuous water-ripple sonar waves on active topic / focused point / event peaks
+      const drawSonar = (sx: number, sy: number, color: string, maxR: number, speed = 0.00062, rings = 3) => {
+        if (sx < -maxR || sx > w + maxR || sy < -maxR || sy > h + maxR) return;
+        for (let k = 0; k < rings; k++) {
+          const ph = reduced ? 0.35 + k * 0.22 : (now * speed + k / rings) % 1;
+          const ease = 1 - Math.pow(1 - ph, 2.2);
+          const rad = 6 + ease * maxR;
+          g.beginPath();
+          g.arc(sx, sy, rad, 0, Math.PI * 2);
+          g.strokeStyle = color;
+          g.globalAlpha = (1 - ph) * 0.72;
+          g.lineWidth = 2.0 - ph * 1.25;
+          g.stroke();
+        }
+        g.globalAlpha = 1;
+        g.beginPath();
+        g.arc(sx, sy, 4.2, 0, Math.PI * 2);
+        g.fillStyle = "#ffffff";
+        g.fill();
+        g.lineWidth = 2;
+        g.strokeStyle = color;
+        g.stroke();
+      };
+
+      // Transient click/fly water-ripple bursts
+      const aliveRipples: typeof ripplesRef.current = [];
+      for (const rp of ripplesRef.current) {
+        const age = now - rp.born;
+        if (age > 2400) continue;
+        aliveRipples.push(rp);
+        keepAlive = true;
+        const [sx, sy] = worldToScreen(rp.wx, rp.wy, w, h, cam);
+        for (let k = 0; k < 3; k++) {
+          const local = (age - k * 280) / 1500;
+          if (local <= 0 || local >= 1) continue;
+          const ease = 1 - Math.pow(1 - local, 2.4);
+          g.beginPath();
+          g.arc(sx, sy, 6 + ease * 62, 0, Math.PI * 2);
+          g.strokeStyle = rp.color;
+          g.globalAlpha = (1 - local) * 0.85;
+          g.lineWidth = 2.3 - local * 1.5;
+          g.stroke();
+        }
+        g.globalAlpha = 1;
+      }
+      ripplesRef.current = aliveRipples;
+
+      // Persistent focused point beacon & ripple
+      if (focusedPoint) {
+        const [sx, sy] = worldToScreen(focusedPoint.x, focusedPoint.y, w, h, cam);
+        drawSonar(sx, sy, ink(focusedPoint.primaryTopic), 44, 0.00072, 3);
+        keepAlive = !reduced;
+        if (!anchorScreen) anchorScreen = [sx, sy];
+      }
+
+      // Event surging/retreating peak sonar waves & floating delta pills
+      if (rippleBadges && rippleBadges.length > 0) {
+        keepAlive = !reduced;
+        rippleBadges.forEach((rb, idx) => {
+          const anc = pr.anchors.find((a) => a.id === rb.topic);
+          if (!anc) return;
+          const [sx, sy] = worldToScreen(anc.wx, anc.wy, w, h, cam);
+          drawSonar(sx, sy, rb.color, 64, 0.00056 + idx * 0.00006, 3);
+          if (idx === 0 && !anchorScreen) anchorScreen = [sx, sy];
+          g.font = "700 11px system-ui, sans-serif";
+          const tw = g.measureText(rb.text).width + 18;
+          const bx = Math.max(12, Math.min(w - tw - 12, sx - tw / 2));
+          const by = Math.max(48, sy - 44);
+          g.fillStyle = rb.color;
+          g.beginPath();
+          g.roundRect(bx, by, tw, 23, 999);
+          g.fill();
+          g.fillStyle = "#ffffff";
+          g.textAlign = "center";
+          g.fillText(rb.text, bx + tw / 2, by + 15.5);
+        });
+      } else if (topic) {
+        const anc = pr.anchors.find((a) => a.id === topic);
+        if (anc) {
+          const [sx, sy] = worldToScreen(anc.wx, anc.wy, w, h, cam);
+          drawSonar(sx, sy, ink(topic), 52, 0.00052, 3);
+          keepAlive = !reduced;
+          if (!anchorScreen) anchorScreen = [sx, sy];
+        }
+      }
+
+      // 2.5 Crisp 1:1 native-scale territory pills on fxLayer in brush mode (never blur or scale mid-zoom!)
+      const leftPad = brush && w >= 1100 && !(fold & 1) ? Math.min(276, w * 0.195) + 64 : 70;
+      const rightPad = brush && w >= 1100 && !(fold & 2) ? Math.min(276, w * 0.195) + 28 : 28;
+      if (brush && labels && w > 520 && h > 220) {
+        const fxTags: { id: string; x: number; y: number; w: number }[] = [];
+        for (const a of pr.anchors) {
+          const [sx, sy] = worldToScreen(a.wx, a.wy, w, h, cam);
+          if (sx < leftPad || sx > w - rightPad || sy < 52 || sy > h - 42) continue;
+          const isAct = topic === a.id;
+          const col = ink(a.id);
+          g.font = (isAct ? "700 12px" : "600 11px") + " system-ui, sans-serif";
+          const tw = g.measureText(a.name).width;
+          const cntTxt = a.count.toLocaleString();
+          g.font = "600 10px ui-monospace, monospace";
+          const cw = g.measureText(cntTxt).width;
+          const bw = tw + cw + 26;
+          const bh = 23;
+          const bx = sx - bw / 2;
+          const by = sy - bh / 2;
+          g.fillStyle = isAct ? "rgba(10, 22, 42, 0.94)" : "rgba(7, 16, 31, 0.80)";
+          g.strokeStyle = isAct ? col : col + "66";
+          g.lineWidth = isAct ? 1.5 : 1;
+          g.beginPath();
+          g.roundRect(bx, by, bw, bh, 999);
+          g.fill();
+          g.stroke();
+          g.fillStyle = col;
+          g.beginPath();
+          g.arc(bx + 10, sy, 3.2, 0, Math.PI * 2);
+          g.fill();
+          g.font = (isAct ? "700 12px" : "600 11px") + " system-ui, sans-serif";
+          g.textAlign = "left";
+          g.fillStyle = isAct ? "#ffffff" : "#e2eefc";
+          g.fillText(a.name, bx + 17, sy + 4);
+          g.font = "600 10px ui-monospace, monospace";
+          g.textAlign = "right";
+          g.fillStyle = col;
+          g.fillText(cntTxt, bx + bw - 8, sy + 3.5);
+          fxTags.push({ x: bx, y: sy, w: bw, id: a.id });
+        }
+        tagsRef.current = fxTags;
+      }
+
+      // 3. Precision 45-degree elbow leader line connecting anchor to floating SubRegionLens
+      if (brush && subLensOn && anchorScreen && lensRef?.current) {
+        const containerRect = fxEl.getBoundingClientRect();
+        const lr = lensRef.current.getBoundingClientRect();
+        if (lr.width > 0 && lr.height > 0) {
+          const lxLeft = lr.left - containerRect.left;
+          const lxRight = lr.right - containerRect.left;
+          const lx = anchorScreen[0] < lxLeft ? lxLeft : lxRight;
+          const ly = lr.top - containerRect.top + 32;
+          const dx = lx - anchorScreen[0];
+          const midX = anchorScreen[0] + dx * 0.44;
+          g.save();
+          g.beginPath();
+          g.moveTo(anchorScreen[0], anchorScreen[1]);
+          g.lineTo(midX, ly);
+          g.lineTo(lx, ly);
+          g.strokeStyle = "rgba(125, 211, 252, 0.85)";
+          g.lineWidth = 1.45;
+          g.stroke();
+          g.beginPath();
+          g.arc(anchorScreen[0], anchorScreen[1], 4.2, 0, Math.PI * 2);
+          g.fillStyle = "#38bdf8";
+          g.fill();
+          g.beginPath();
+          g.arc(anchorScreen[0], anchorScreen[1], 8.2, 0, Math.PI * 2);
+          g.strokeStyle = "rgba(56, 189, 248, 0.48)";
+          g.lineWidth = 1.2;
+          g.stroke();
+          g.beginPath();
+          g.arc(lx, ly, 3.2, 0, Math.PI * 2);
+          g.fillStyle = "#38bdf8";
+          g.fill();
+          g.restore();
+        }
+      }
+
+      // 4. Delicate precision coordinate crosshair on hover (Pan mode, optical lens off)
+      const ptr = pointerRef.current;
+      if (brush && ptr && !action && tool === "平移" && !lens) {
+        g.save();
+        g.strokeStyle = "rgba(125, 211, 252, 0.16)";
+        g.lineWidth = 1;
+        g.setLineDash([3, 4]);
+        g.beginPath();
+        g.moveTo(ptr.sx, 0);
+        g.lineTo(ptr.sx, h);
+        g.moveTo(0, ptr.sy);
+        g.lineTo(w, ptr.sy);
+        g.stroke();
+        g.setLineDash([]);
+        g.restore();
+      }
+
+      if (keepAlive) {
+        fxLoop = requestAnimationFrame(paintFx);
+      } else {
+        fxLoop = 0;
+      }
+    }
+
+    function wakeFx() {
+      if (!fxLoop) fxLoop = requestAnimationFrame(paintFx);
+    }
+
     function draw() {
       cancelAnimationFrame(raf);
       const w = el.clientWidth,
@@ -152,7 +585,11 @@ function MapView({
       flight = 0;
       const switching = method !== lastMethod.current;
       lastMethod.current = method;
-      if (switching) Object.assign(cam, { k: 1, x: 0, y: 0 });
+      if (switching) {
+        Object.assign(cam, { k: 1, x: 0, y: 0 });
+        Object.assign(target, { k: 1, x: 0, y: 0 });
+        setZoomed(false);
+      }
       const animate =
         switching &&
         positions.current.size &&
@@ -160,20 +597,44 @@ function MapView({
       el.style.transform = "";
       if (percent.current)
         percent.current.textContent = Math.round(cam.k * 100) + "%";
-      const scale = cam.k * 0.92 * Math.min(w / (x1 - x0), h / (y1 - y0));
+      const { cx0, cy0, baseScale } = metrics(w, h);
+      const scale = cam.k * baseScale;
       el.width = 2 * w;
       el.height = 2 * h;
       c.scale(2, 2);
+
+      // Subtle phase-space coordinate grid (Observatory precision touch)
+      if (brush) {
+        c.save();
+        c.strokeStyle = "rgba(148, 163, 184, 0.055)";
+        c.lineWidth = 1;
+        const gStep = cam.k > 2.1 ? 1 : 2;
+        const [minWx, maxWy] = screenToWorld(0, 0, w, h, cam);
+        const [maxWx, minWy] = screenToWorld(w, h, w, h, cam);
+        c.beginPath();
+        for (let gx = Math.floor(minWx / gStep) * gStep; gx <= maxWx; gx += gStep) {
+          const [sx] = worldToScreen(gx, 0, w, h, cam);
+          c.moveTo(sx, 0);
+          c.lineTo(sx, h);
+        }
+        for (let gy = Math.floor(minWy / gStep) * gStep; gy <= maxWy; gy += gStep) {
+          const [, sy] = worldToScreen(0, gy, w, h, cam);
+          c.moveTo(0, sy);
+          c.lineTo(w, sy);
+        }
+        c.stroke();
+        c.restore();
+      }
+
       const dots = points.map((p) => ({
         p,
-        x: w / 2 + cam.x * w + scale * (p.x - (x1 + x0) / 2),
-        y: h / 2 + cam.y * h - scale * (p.y - (y1 + y0) / 2),
+        x: cx0 + cam.x * w + scale * (p.x - midX),
+        y: cy0 + cam.y * h - scale * (p.y - midY),
         on:
           (!topic || topic === p.primaryTopic) &&
           (!brush?.ids || brush.ids.has(p.bodyId)),
       }));
       if (brush) {
-        // Use projected coordinates so the transition respects pan and zoom.
         const centers: Record<string, number[]> = {};
         for (const { p, x, y } of dots) {
           if (x < 0 || y < 0 || x > w || y > h) continue;
@@ -208,6 +669,8 @@ function MapView({
         id: string;
         x: number;
         y: number;
+        wx: number;
+        wy: number;
         count: number;
         name: string;
       }[] = [];
@@ -220,19 +683,20 @@ function MapView({
         if (!group.length) continue;
         const x = group.reduce((s, d) => s + d.x, 0) / group.length,
           y = group.reduce((s, d) => s + d.y, 0) / group.length;
-        anchors.push({ id: t.topic, x, y, count: group.length, name: t.label });
+        const wx = group.reduce((s, d) => s + d.p.x, 0) / group.length,
+          wy = group.reduce((s, d) => s + d.p.y, 0) / group.length;
+        anchors.push({ id: t.topic, x, y, wx, wy, count: group.length, name: t.label });
         const radius = Math.max(
           28,
           Math.min(h * 0.3, Math.sqrt(group.length) * 4),
         );
         const g = c.createRadialGradient(x, y, 0, x, y, radius);
-        g.addColorStop(0, ink(t.topic) + "37");
+        g.addColorStop(0, ink(t.topic) + "3a");
         g.addColorStop(1, ink(t.topic) + "00");
         c.fillStyle = g;
         c.fillRect(x - radius, y - radius, 2 * radius, 2 * radius);
       }
       if (terrain && chosen.length) {
-        // Gaussian density on a four-pixel grid. Levels are relative to this view.
         const step = 4,
           n = Math.ceil(w / step) + 1,
           m = Math.ceil(h / step) + 1;
@@ -241,6 +705,7 @@ function MapView({
             Math.exp(-((i - 7) ** 2) / 12),
           );
         for (const d of chosen) {
+          if (d.x < -30 || d.x > w + 30 || d.y < -30 || d.y > h + 30) continue;
           const a = Math.round(d.x / step),
             b = Math.round(d.y / step);
           for (let j = Math.max(0, b - 7); j <= Math.min(m - 1, b + 7); j++)
@@ -248,7 +713,7 @@ function MapView({
               field[j * n + i] += kernel[i - a + 7] * kernel[j - b + 7];
         }
         const peak = field.reduce((a, b) => Math.max(a, b), 0);
-        for (const f of [0.016, 0.055, 0.14, 0.31, 0.58]) {
+        for (const f of [0.015, 0.045, 0.1, 0.2, 0.35, 0.56, 0.78]) {
           const level = peak * f;
           c.beginPath();
           for (let j = 0; j < m - 1; j++)
@@ -268,87 +733,125 @@ function MapView({
                 start = !start;
               }
             }
-          c.strokeStyle = "rgba(158,210,255," + (0.29 + f * 0.42) + ")";
-          c.lineWidth = 0.85;
+          c.strokeStyle = "rgba(135, 208, 255, " + (0.16 + f * 0.46) + ")";
+          c.lineWidth = f > 0.3 ? 1.0 : 0.75;
           c.stroke();
         }
       }
       for (const d of dots) {
+        if (d.x < -6 || d.x > w + 6 || d.y < -6 || d.y > h + 6) continue;
         c.fillStyle = ink(d.p.primaryTopic);
-        c.globalAlpha = d.on ? (points.length > 5000 ? 0.69 : 0.9) : 0.08;
+        c.globalAlpha = d.on ? (points.length > 5000 ? 0.72 : 0.92) : 0.08;
         c.beginPath();
-        c.arc(d.x, d.y, points.length > 5000 ? 1.08 : 2, 0, Math.PI * 2);
+        c.arc(d.x, d.y, points.length > 5000 ? 1.15 : 2.1, 0, Math.PI * 2);
         c.fill();
       }
       c.globalAlpha = 1;
-      const tags: { id: string; x: number; y: number }[] = [];
-      anchors.sort((a, b) => a.x - b.x);
-      const split =
-        anchors.length < 4
-          ? anchors.filter((a) => a.x < w / 2).length
-          : Math.ceil(anchors.length / 2);
-      if (labels && w > 660 && h > 260)
+
+      // Side-pinned compact callout labels for Event Replay small dual maps (brush mode labels live crisp 1:1 on fxLayer!)
+      const tags: { id: string; x: number; y: number; w: number }[] = [];
+      if (!brush && labels && w > 520 && h > 220) {
+        anchors.sort((a, b) => a.x - b.x);
+        const split =
+          anchors.length < 4
+            ? anchors.filter((a) => a.x < w / 2).length
+            : Math.ceil(anchors.length / 2);
         for (const left of [true, false]) {
           const side = anchors
             .filter((_, i) => i < split === left)
             .sort((a, b) => a.y - b.y);
-          const gap = Math.min(31, (h - 40) / side.length);
-          let prev = 12;
+          const gap = Math.min(28, (h - 36) / Math.max(1, side.length));
+          let prev = 10;
           side.forEach((a, i) => {
             const y = Math.min(
-                h - 18 - (side.length - i - 1) * gap,
+                h - 16 - (side.length - i - 1) * gap,
                 Math.max(prev + gap, a.y),
               ),
-              x = left ? 14 : w - 14;
+              x = left ? 10 : w - 10;
             prev = y;
             const col = ink(a.id),
-              end = left ? 165 : w - 165;
+              end = left ? 148 : w - 148;
             c.strokeStyle = col + "88";
             c.beginPath();
             c.moveTo(a.x, a.y);
             c.lineTo(end, y);
             c.lineTo(x, y);
             c.stroke();
-            c.fillStyle = "#081426";
-            c.fillRect(left ? x : x - 150, y - 12, 150, 24);
+            c.fillStyle = "rgba(8, 20, 38, 0.9)";
+            c.fillRect(left ? x : x - 138, y - 11, 138, 22);
             c.fillStyle = col;
             c.beginPath();
-            c.arc(a.x, a.y, 3.5, 0, Math.PI * 2);
+            c.arc(a.x, a.y, 3.2, 0, Math.PI * 2);
             c.fill();
-            c.strokeStyle = "#fff";
-            c.stroke();
-            c.font = "600 12px system-ui";
+            c.font = "600 11px system-ui";
             c.textAlign = left ? "left" : "right";
-            c.fillText(a.name, x + (left ? 4 : -4), y + 4, 98);
+            c.fillText(a.name, x + (left ? 4 : -4), y + 4, 92);
             c.textAlign = left ? "right" : "left";
-            c.fillText(
-              a.count.toLocaleString(),
-              x + (left ? 146 : -146),
-              y + 4,
-            );
-            tags.push({ x: left ? x : x - 150, y, id: a.id });
+            c.fillText(a.count.toLocaleString(), x + (left ? 134 : -134), y + 4);
+            tags.push({ x: left ? x : x - 138, y, w: 138, id: a.id });
           });
         }
-      const base = document.createElement("canvas");
+      }
+
+      base = document.createElement("canvas");
       base.width = el.width;
       base.height = el.height;
       base.getContext("2d")!.drawImage(el, 0, 0);
+      initial = { ...cam };
+      projRef.current = {
+        w,
+        h,
+        cx0,
+        cy0,
+        baseScale,
+        midX,
+        midY,
+        x0,
+        x1,
+        y0,
+        y1,
+        anchors: anchors.map((a) => ({
+          id: a.id,
+          wx: a.wx,
+          wy: a.wy,
+          count: a.count,
+          name: a.name,
+        })),
+        baseCanvas: base,
+        initialCam: { ...cam },
+      };
+
       function clear() {
         info.hidden = true;
         c.clearRect(0, 0, w, h);
-        c.drawImage(base, 0, 0, w, h);
+        if (base) c.drawImage(base, 0, 0, w, h);
       }
+
       function inspect(x: number, y: number, click = false) {
         clear();
-        const tag = tags.find(
-          (t) => x >= t.x && x < t.x + 150 && Math.abs(y - t.y) < 12,
+        const activeTags = brush ? tagsRef.current : tags;
+        const tag = activeTags.find(
+          (t) => x >= t.x && x <= t.x + t.w && Math.abs(y - t.y) < 13,
         );
         if (tag) {
-          if (click) pick(tag.id);
+          if (click) {
+            const anc = anchors.find((a) => a.id === tag.id);
+            if (anc) {
+              ripplesRef.current.push({
+                wx: anc.wx,
+                wy: anc.wy,
+                color: ink(tag.id),
+                born: performance.now(),
+              });
+              wakeFx();
+            }
+            onPointFocus?.(null);
+            pick(tag.id);
+          }
           return;
         }
         let near: Point | undefined,
-          best = 100,
+          best = 144,
           count = 0,
           blue = 0,
           red = 0;
@@ -390,7 +893,17 @@ function MapView({
           c.stroke();
         }
         if (click) {
-          if (near) pick(near.primaryTopic);
+          if (near) {
+            ripplesRef.current.push({
+              wx: near.x,
+              wy: near.y,
+              color: ink(near.primaryTopic),
+              born: performance.now(),
+            });
+            wakeFx();
+            onPointFocus?.(near);
+            if (!topic || topic !== near.primaryTopic) pick(near.primaryTopic);
+          }
           return;
         }
         if (!near && !lens) return;
@@ -438,9 +951,9 @@ function MapView({
           const hit = dots.find((d) => d.p === near);
           if (hit) {
             c.beginPath();
-            c.arc(hit.x, hit.y, 5, 0, 2 * Math.PI);
+            c.arc(hit.x, hit.y, 5.5, 0, 2 * Math.PI);
             c.strokeStyle = "#fff";
-            c.lineWidth = 1.4;
+            c.lineWidth = 1.6;
             c.stroke();
           }
         }
@@ -461,35 +974,88 @@ function MapView({
               : Math.min(h - info.offsetHeight, y + (lens ? 82 : 16)),
           ) + "px";
       }
-      const initial = { ...cam };
+
       function preview() {
         info.hidden = true;
         const ratio = cam.k / initial.k;
-        el.style.transform =
-          "translate(" +
-          (cam.x - initial.x * ratio) * w +
-          "px," +
-          (cam.y - initial.y * ratio) * h +
-          "px) scale(" +
-          ratio +
-          ")";
+        const tx = (cam.x - initial.x * ratio) * w + (cx0 - w / 2) * (1 - ratio);
+        const ty = (cam.y - initial.y * ratio) * h + (cy0 - h / 2) * (1 - ratio);
+        el.style.transform = `translate3d(${tx}px, ${ty}px, 0) scale(${ratio})`;
         if (percent.current)
           percent.current.textContent = Math.round(cam.k * 100) + "%";
+        setZoomed(cam.k > 1.22);
+        paintEagle(w, h);
+        wakeFx();
       }
-      function adjust(f: number, x = w / 2, y = h / 2) {
+
+      let lastSpringMs = 0;
+      function runSpring(now: number) {
+        spring = 0;
+        const dt = lastSpringMs ? Math.min(64, Math.max(8, now - lastSpringMs)) : 16;
+        lastSpringMs = now;
+        const dk = target.k - cam.k;
+        const dx = target.x - cam.x;
+        const dy = target.y - cam.y;
+        const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+        if (
+          reduced ||
+          (Math.abs(dk) < 0.015 && Math.abs(dx) < 0.0025 && Math.abs(dy) < 0.0025)
+        ) {
+          cam.k = target.k;
+          cam.x = target.x;
+          cam.y = target.y;
+          lastSpringMs = 0;
+          setZoomed(cam.k > 1.22);
+          draw();
+          return;
+        }
+        const alpha = 1 - Math.exp(-dt * 0.014);
+        cam.k += dk * alpha;
+        cam.x += dx * alpha;
+        cam.y += dy * alpha;
+        preview();
+        spring = requestAnimationFrame(runSpring);
+      }
+
+      function scheduleSpring() {
+        if (!spring) {
+          lastSpringMs = 0;
+          spring = requestAnimationFrame(runSpring);
+        }
+      }
+
+      function adjust(f: number, x = cx0, y = cy0) {
         if (action) return;
         window.clearTimeout(single);
         cancelAnimationFrame(raf);
-        const k = Math.min(16, Math.max(1, cam.k * f)),
-          ratio = k / cam.k;
-        cam.x = k === 1 ? 0 : cam.x * ratio + (x / w - 0.5) * (1 - ratio);
-        cam.y = k === 1 ? 0 : cam.y * ratio + (y / h - 0.5) * (1 - ratio);
-        cam.k = k;
-        preview();
-        window.clearTimeout(timer);
-        timer = window.setTimeout(draw, 90);
+        if (f === 0) {
+          target.k = 1;
+          target.x = 0;
+          target.y = 0;
+          scheduleSpring();
+          return;
+        }
+        const k = Math.min(14, Math.max(1, target.k * f));
+        const ratio = k / target.k;
+        target.x = k === 1 ? 0 : target.x * ratio + ((x - cx0) / w) * (1 - ratio);
+        target.y = k === 1 ? 0 : target.y * ratio + ((y - cy0) / h) * (1 - ratio);
+        target.k = k;
+        scheduleSpring();
       }
+
+      function flyTo(wx: number, wy: number, kVal: number) {
+        if (action) return;
+        const k = Math.min(12, Math.max(1, kVal));
+        const s = k * baseScale;
+        target.k = k;
+        target.x = (-s * (wx - midX)) / w;
+        target.y = (s * (wy - midY)) / h;
+        scheduleSpring();
+      }
+
       zoom.current = adjust;
+      flyRef.current = flyTo;
+
       if (brush) {
         el.onwheel = (e) => {
           if (e.ctrlKey || e.metaKey) return;
@@ -499,9 +1065,9 @@ function MapView({
           adjust(
             Math.exp(
               -Math.max(
-                -180,
-                Math.min(180, e.deltaY * (e.deltaMode ? 16 : 1)),
-              ) * 0.0025,
+                -140,
+                Math.min(140, e.deltaY * (e.deltaMode ? 16 : 1)),
+              ) * 0.0022,
             ),
             e.clientX - r.left,
             e.clientY - r.top,
@@ -513,8 +1079,12 @@ function MapView({
         }
         el.onpointerdown = (e) => {
           if (e.button !== 0 || action) return;
-          if (el.style.transform) {
-            window.clearTimeout(timer);
+          if (spring || el.style.transform) {
+            cancelAnimationFrame(spring);
+            spring = 0;
+            target.k = cam.k;
+            target.x = cam.x;
+            target.y = cam.y;
             draw();
             el.onpointerdown!.call(el, e);
             return;
@@ -535,8 +1105,8 @@ function MapView({
           if (!moved && Math.hypot(x - a, y - b) < 4) return;
           moved = dragged.current = true;
           if (action === "平移") {
-            cam.x = initial.x + (x - a) / w;
-            cam.y = initial.y + (y - b) / h;
+            cam.x = target.x = initial.x + (x - a) / w;
+            cam.y = target.y = initial.y + (y - b) / h;
             preview();
             return;
           }
@@ -548,23 +1118,29 @@ function MapView({
             for (const pt of path) c.lineTo(pt[0], pt[1]);
             c.closePath();
           }
-          c.fillStyle = "#6bdcff26";
-          c.strokeStyle = "#85eaff";
-          c.lineWidth = 1.5;
+          c.fillStyle = "rgba(56, 189, 248, 0.14)";
+          c.strokeStyle = "#38bdf8";
+          c.lineWidth = 1.7;
+          c.setLineDash([6, 4]);
           c.fill();
           c.stroke();
+          c.setLineDash([]);
         };
         el.onpointerup = (e) => {
           if (!action) return;
-          const pan = action === "平移";
+          const act = action;
           action = "";
           el.releasePointerCapture(e.pointerId);
           if (!moved) return;
-          if (pan) {
+          if (act === "平移") {
             draw();
             return;
           }
           const ids = new Set<number>();
+          let bMinX = Infinity,
+            bMaxX = -Infinity,
+            bMinY = Infinity,
+            bMaxY = -Infinity;
           for (const d of dots)
             if (
               d.x >= 0 &&
@@ -573,10 +1149,27 @@ function MapView({
               d.y <= h &&
               (!topic || topic === d.p.primaryTopic) &&
               c.isPointInPath(d.x * 2, d.y * 2)
-            )
+            ) {
               ids.add(d.p.bodyId);
+              if (d.p.x < bMinX) bMinX = d.p.x;
+              if (d.p.x > bMaxX) bMaxX = d.p.x;
+              if (d.p.y < bMinY) bMinY = d.p.y;
+              if (d.p.y > bMaxY) bMaxY = d.p.y;
+            }
+          if (ids.size > 0 && Number.isFinite(bMinX)) {
+            brushWorldRef.current = [bMinX, bMinY, bMaxX, bMaxY];
+            ripplesRef.current.push({
+              wx: (bMinX + bMaxX) / 2,
+              wy: (bMinY + bMaxY) / 2,
+              color: "#38bdf8",
+              born: performance.now(),
+            });
+          } else {
+            brushWorldRef.current = null;
+          }
           clear();
-          brush.change(ids);
+          brush.change(ids.size > 0 ? ids : null);
+          wakeFx();
         };
         el.onpointercancel = () => {
           action = "";
@@ -585,27 +1178,32 @@ function MapView({
         el.ondblclick = (e) => {
           window.clearTimeout(single);
           const hit = dots.some(
-            (d) => d.on && Math.hypot(d.x - e.offsetX, d.y - e.offsetY) < 16,
+            (d) => d.on && Math.hypot(d.x - e.offsetX, d.y - e.offsetY) < 18,
           );
           if (!hit) {
             adjust(0);
             return;
           }
-          const k = Math.min(16, cam.k * 2.4);
-          cam.x = ((cam.x + 0.5 - e.offsetX / w) * k) / cam.k;
-          cam.y = ((cam.y + 0.5 - e.offsetY / h) * k) / cam.k;
-          cam.k = k;
-          draw();
+          adjust(2.2, e.offsetX, e.offsetY);
         };
       }
       el.onmousemove = (e) => {
-        if (flight || action || el.style.transform) return;
+        if (flight || action || spring) return;
+        const [wx, wy] = screenToWorld(e.offsetX, e.offsetY, w, h, cam);
+        pointerRef.current = { sx: e.offsetX, sy: e.offsetY, wx, wy };
         cancelAnimationFrame(raf);
-        raf = requestAnimationFrame(() => inspect(e.offsetX, e.offsetY));
+        raf = requestAnimationFrame(() => {
+          inspect(e.offsetX, e.offsetY);
+          wakeFx();
+        });
       };
       el.onmouseleave = () => {
+        pointerRef.current = null;
         cancelAnimationFrame(raf);
-        if (!flight && !action) clear();
+        if (!flight && !action) {
+          clear();
+          wakeFx();
+        }
       };
       el.onclick = (e) => {
         if (!brush) {
@@ -617,21 +1215,22 @@ function MapView({
         const x = e.offsetX,
           y = e.offsetY;
         if (e.detail < 2)
-          single = window.setTimeout(() => inspect(x, y, true), 260);
+          single = window.setTimeout(() => inspect(x, y, true), 230);
       };
       clear();
+      paintEagle(w, h);
+      wakeFx();
       if (!method) return;
       const previous = positions.current;
-      const target = new Map(dots.map((d) => [d.p.bodyId, { x: d.x, y: d.y }]));
-      positions.current = target;
+      const targetPos = new Map(dots.map((d) => [d.p.bodyId, { x: d.x, y: d.y }]));
+      positions.current = targetPos;
       if (!animate || !dots.length) return;
-      // Keep the displayed positions for a reversal mid-flight.
       const tracks = dots.map((d) => {
         const start = previous.get(d.p.bodyId) ?? d;
         return {
           start,
           end: d,
-          current: target.get(d.p.bodyId)!,
+          current: targetPos.get(d.p.bodyId)!,
           color: ink(d.p.primaryTopic),
         };
       });
@@ -653,11 +1252,12 @@ function MapView({
         if (t === 1) {
           flight = 0;
           clear();
+          wakeFx();
           return;
         }
         if (t > 0.84) {
           c.globalAlpha = (t - 0.84) / 0.16;
-          c.drawImage(base, 0, 0, w, h);
+          if (base) c.drawImage(base, 0, 0, w, h);
           c.globalAlpha = 1;
         }
         flight = requestAnimationFrame(frame);
@@ -671,7 +1271,8 @@ function MapView({
     });
     obs.observe(el);
     return () => {
-      window.clearTimeout(timer);
+      cancelAnimationFrame(spring);
+      cancelAnimationFrame(fxLoop);
       window.clearTimeout(single);
       obs.disconnect();
       cancelAnimationFrame(flight);
@@ -690,65 +1291,127 @@ function MapView({
     labels,
     lens,
     terrain,
+    fold,
+    focusedPoint,
+    rippleBadges,
+    subLensOn,
+    lensRef,
+    onPointFocus,
   ]);
+
   return (
-    <>
+    <div className="amap">
+      <canvas
+        ref={ref}
+        style={
+          brush
+            ? {
+                touchAction: "none",
+                cursor: tool === "平移" ? "grab" : "crosshair",
+              }
+            : undefined
+        }
+      />
+      <canvas className="fxLayer" ref={fxRef} aria-hidden="true" />
+      {today && <div className="dayGlow" ref={halo} />}
+      <div className="lensInfo" ref={tip} hidden />
+      {!points.length && <small className="emptyHint">该窗口无抽样正文</small>}
+
+      {/* Prominent Floating Vertical Left Tool Dock (Pan / Box Brush / Lasso / Smooth Zoom) */}
       {brush && (
-        <div className="mapTools">
-          {["平移", "框选", "套索"].map((t) => (
+        <div className="mapDock" role="toolbar" aria-label="图面交互与框选工具">
+          {(
+            [
+              ["平移", "✥", "漫游平移与滚轮平滑缩放"],
+              ["框选", "⬚", "矩形框选图面子集 (按住 Shift)"],
+              ["套索", "◯", "自由套索圈选图面子集 (按住 Alt)"],
+            ] as const
+          ).map(([t, icon, desc]) => (
             <button
               key={t}
+              type="button"
               className={tool === t ? "on" : ""}
+              title={desc}
               onClick={() => setTool(t)}
             >
-              {t}
+              <span>{icon}</span>
+              <small>{t}</small>
             </button>
           ))}
-          <button disabled={!brush.ids} onClick={() => brush.change(null)}>
-            清除选区
+          <button
+            type="button"
+            disabled={!brush.ids}
+            title="清除当前图面框选/套索 (Esc)"
+            onClick={() => {
+              brushWorldRef.current = null;
+              brush.change(null);
+            }}
+          >
+            <span>✕</span>
+            <small>清选</small>
           </button>
-          <button aria-label="缩小" onClick={() => zoom.current(0.8)}>
-            −
+          <i className="dockDiv" aria-hidden="true" />
+          <button type="button" aria-label="平滑放大" title="平滑放大" onClick={() => zoom.current(1.3)}>
+            <span>＋</span>
           </button>
           <output ref={percent}>100%</output>
-          <button aria-label="放大" onClick={() => zoom.current(1.25)}>
-            ＋
+          <button type="button" aria-label="平滑缩小" title="平滑缩小" onClick={() => zoom.current(0.77)}>
+            <span>−</span>
           </button>
-          <button onClick={() => zoom.current(0)}>全景</button>
+          <button type="button" title="平滑复位全景" onClick={() => zoom.current(0)}>
+            <span>↺</span>
+            <small>全景</small>
+          </button>
         </div>
       )}
-      <div className="amap">
-        <canvas
-          ref={ref}
-          style={
-            brush
-              ? {
-                  touchAction: "none",
-                  cursor: tool === "平移" ? "grab" : "crosshair",
-                }
-              : undefined
-          }
-        />
-        {today && <div className="dayGlow" ref={halo} />}
-        <div className="lensInfo" ref={tip} hidden />
-        {!points.length && <small>该窗口无抽样正文</small>}
-        <div className="layers">
+
+      {/* Floating Top-Right Layer Controls */}
+      <div className="layers">
+        <button
+          type="button"
+          aria-pressed={terrain}
+          title="相对密度按当前视图峰值归一化"
+          onClick={() => D(!terrain)}
+        >
+          ≈ 等高线
+        </button>
+        {brush && onToggleSubLens && (
           <button
-            aria-pressed={terrain}
-            title="相对密度按当前视图峰值归一化"
-            onClick={() => D(!terrain)}
+            type="button"
+            aria-pressed={subLensOn}
+            title="选中主题、点或框选区域时显示原位局部镜头"
+            onClick={onToggleSubLens}
           >
-            等高线
+            ◎ 局部镜头
           </button>
-          <button aria-pressed={lens} onClick={() => L(!lens)}>
-            放大镜
-          </button>
-          <button aria-pressed={labels} onClick={() => N(!labels)}>
-            标注
-          </button>
-        </div>
+        )}
+        <button
+          type="button"
+          aria-pressed={lens}
+          title="开启 3× 跟随鼠标光学放大镜"
+          onClick={() => L(!lens)}
+        >
+          ⌖ 光学镜
+        </button>
+        <button
+          type="button"
+          aria-pressed={labels}
+          onClick={() => N(!labels)}
+        >
+          标注
+        </button>
       </div>
-    </>
+
+      {/* Floating Sub-Region Lens (anchored by 45° leader line on fxLayer!) */}
+      {lensNode}
+
+      {/* Floating Eagle-Eye Minimap (visible smoothly when zoomed in) */}
+      {brush && (
+        <div className={"eagleEye" + (zoomed ? " visible" : "")} aria-hidden={!zoomed}>
+          <canvas ref={eagleRef} />
+        </div>
+      )}
+    </div>
   );
 }
 function Constellation({ points }: { points?: Point[] }) {
@@ -774,10 +1437,10 @@ function Constellation({ points }: { points?: Point[] }) {
         Math.max(0, 1 - desk.getBoundingClientRect().top / cover.offsetHeight),
       );
       const u = k * k * (3 - 2 * k);
-      cover.style.opacity = String(Math.max(0, 1 - u * 1.7));
+      cover.style.opacity = String(Math.max(0, 1 - u * 1.8));
       desk.style.opacity = String(0.35 + 0.65 * u);
-      el.style.opacity = String(Math.min(1, (1 - u) * 7));
-      if (k >= 1 || !points) return;
+      el.style.opacity = String(Math.max(0, Math.min(1, (0.94 - u) * 7.5)));
+      if (k >= 0.94 || !points) return;
       if (el.width !== Math.round(w * d) || el.height !== Math.round(h * d)) {
         el.width = w * d;
         el.height = h * d;
@@ -1347,21 +2010,31 @@ function ContextLines({
   );
 }
 function Words({
+  group,
   contexts,
   close,
   rows,
   word,
   choose,
+  autoHighlight,
+  accentTerms,
+  topics,
+  onLocatePeak,
 }: {
+  group: "L" | "C";
   contexts: boolean;
   close: () => void;
   rows: Row[];
   word: string;
   choose: (w: string) => void;
+  autoHighlight: boolean;
+  accentTerms: Set<string>;
+  topics: Topic[];
+  onLocatePeak: (r: Row) => void;
 }) {
   const [page, set] = useState(0);
   const matchIndex = useRef(0);
-  const quote = useRef<HTMLAnchorElement>(null);
+  const quote = useRef<HTMLDivElement>(null);
   const counts = new Map<string, number>();
   for (const r of rows)
     for (const w of new Set(tokens(r))) counts.set(w, (counts.get(w) || 0) + 1);
@@ -1422,12 +2095,13 @@ function Words({
   useEffect(() => {
     const el = quote.current;
     if (!el) return;
-    const mark = el.querySelectorAll("mark")[matchIndex.current];
+    const selector = word ? "mark.hlFocus" : "mark";
+    const mark = el.querySelectorAll(selector)[matchIndex.current];
     matchIndex.current = 0;
     el.querySelector(".hitFocus")?.classList.remove("hitFocus");
     mark?.classList.add("hitFocus");
-    el.scrollTop = mark ? Math.max(0, mark.offsetTop - el.clientHeight / 3) : 0;
-  }, [r, word, contexts]);
+    el.scrollTop = mark ? Math.max(0, (mark as HTMLElement).offsetTop - el.clientHeight / 3) : 0;
+  }, [r, word, contexts, autoHighlight]);
   if (contexts && word)
     return (
       <ContextLines
@@ -1440,40 +2114,116 @@ function Words({
         }}
       />
     );
+  const sentimentLabel =
+    r?.sentiment === "positive"
+      ? "正面"
+      : r?.sentiment === "negative"
+        ? "负面"
+        : "中性";
+  const sentimentCls =
+    r?.sentiment === "positive"
+      ? "pos"
+      : r?.sentiment === "negative"
+        ? "neg"
+        : "neu";
+  const rowTopics = r?.topics ? r.topics.split(" ").filter(Boolean).slice(0, 2) : [];
   return (
     <>
       <svg className="cloud" viewBox="0 0 480 278">
         {cloud}
       </svg>
-      <div className="evid">
-        <b>
-          {word || "摘录"} · {hits.length} 篇
-        </b>{" "}
-        {r && (
+      <div className="evid evidCard">
+        <div className="evidTop">
+          <span className={"evidCamp " + (group === "L" ? "isL" : "isC")}>
+            {group === "L" ? "自由派 L" : "保守派 C"}
+          </span>
+          {r ? (
+            <span className="evidMeta">
+              {r.source} · {r.date_utc}
+            </span>
+          ) : (
+            <span className="evidMeta">{word || "摘录"} · 0 篇</span>
+          )}
+          {r && <span className={"evidSent " + sentimentCls}>{sentimentLabel}</span>}
+          {r && (
+            <span className="evidPager">
+              <button
+                type="button"
+                aria-label="上一条摘录"
+                onClick={() => set(i + hits.length - 1)}
+              >
+                ‹
+              </button>
+              <small>
+                {i + 1}/{hits.length}
+              </small>
+              <button
+                type="button"
+                aria-label="下一条摘录"
+                onClick={() => set(i + 1)}
+              >
+                ›
+              </button>
+            </span>
+          )}
+        </div>
+        {r ? (
           <>
-            <button onClick={() => set(i + hits.length - 1)}>‹</button> {i + 1}{" "}
-            / {hits.length} <button onClick={() => set(i + 1)}>›</button>　
-            {r.source} · {r.date_utc}
-            <a
-              className="aquote"
-              ref={quote}
-              href={/^https?:\/\//i.test(r.url) ? r.url : undefined}
-              target="_blank"
-              rel="noreferrer"
-            >
-              {r.excerpt
-                .split(/([a-z]+)/i)
-                .map((s, k) =>
-                  word && s.toLowerCase() === word ? (
-                    <mark key={k}>{s}</mark>
-                  ) : (
-                    s
-                  ),
-                )}
-            </a>
+            <div className="aquote" ref={quote}>
+              {r.excerpt.split(/([a-z]+)/i).map((s, k) => {
+                const low = s.toLowerCase();
+                if (word && low === word) {
+                  return (
+                    <mark
+                      key={k}
+                      className="hlFocus"
+                      title={`当前聚焦词：${word}（点击取消筛选）`}
+                      onClick={() => choose("")}
+                    >
+                      {s}
+                    </mark>
+                  );
+                }
+                if (autoHighlight && low.length >= 4 && accentTerms.has(low)) {
+                  return (
+                    <mark
+                      key={k}
+                      className="hlKey"
+                      title={`高区分度关键词：${low}（点击在词云与上下文中聚焦）`}
+                      onClick={() => choose(low)}
+                    >
+                      {s}
+                    </mark>
+                  );
+                }
+                return s;
+              })}
+            </div>
+            <div className="evidFoot">
+              {rowTopics.map((tid) => (
+                <span key={tid} className="evidTopic" title={topics.find((t) => t.topic === tid)?.label}>
+                  {tid}
+                </span>
+              ))}
+              <span className="evidHash">#{r.body_hash.slice(0, 7)}</span>
+              {/^https?:\/\//i.test(r.url) && (
+                <a className="evidExt" href={r.url} target="_blank" rel="noreferrer">
+                  原文 ↗
+                </a>
+              )}
+              <button
+                type="button"
+                className="evidLocate"
+                onClick={() => onLocatePeak(r)}
+                title="飞跃回全局投影定位该语义峰并触发水波扩散"
+              >
+                定位语义峰 ↗
+              </button>
+            </div>
           </>
+        ) : (
+          <div className="aquote">暂无匹配摘录</div>
         )}
-        {!r && " 暂无匹配摘录"}
       </div>
     </>
   );
@@ -1855,7 +2605,18 @@ function Desk({
     setLoading(false);
   }
   const [resetView, resetCamera] = useState(0);
-  useEffect(() => change(null), [low, high, group, topic, mode]);
+  const [subLensOn, setSubLensOn] = useState(true);
+  const [autoHighlight, setAutoHighlight] = useState(true);
+  const [focusedPoint, setFocusedPoint] = useState<Point | null>(null);
+  const [focusTarget, setFocusTarget] = useState<FocusTarget | null>(null);
+  const lensRef = useRef<HTMLDivElement>(null);
+  const focusSeq = useRef(0);
+  function triggerFocus(opts: Omit<FocusTarget, "seq">) {
+    setFocusTarget({ seq: ++focusSeq.current, ...opts });
+  }
+  useEffect(() => {
+    change(null);
+  }, [low, high, group, topic, mode]);
   useEffect(() => {
     const key = (e: KeyboardEvent) => {
       if (
@@ -1878,7 +2639,10 @@ function Desk({
         });
       }
       if (scrollY < 4 || document.querySelector("dialog[open]")) return;
-      if (mode === 0 && e.key === "Escape") change(null);
+      if (mode === 0 && e.key === "Escape") {
+        change(null);
+        setFocusedPoint(null);
+      }
       if (e.key.toLowerCase() === "f" && (mode === 0 || innerWidth >= 1100))
         F((v) => (v === 3 ? 0 : 3));
     };
@@ -1897,6 +2661,7 @@ function Desk({
   function select(t: string) {
     T(t);
     W("");
+    if (t) setSubLensOn(true);
   }
   const [contexts, setContexts] = useState(false);
   useEffect(() => setContexts(false), [word, topic, mode]);
@@ -1921,10 +2686,47 @@ function Desk({
     buttons.forEach((b) => resize.observe(b));
     return () => resize.disconnect();
   }, [mode]);
+
+  // Two-stage Focus+Context Event Transition:
+  // When on Global Projection (mode === 0), focus the event right on the map with spring fly + sonar ripples + Event Focus Lens first;
+  // clicking "进入事件双投影对比 →" (or 02 事件演化 tab) morphs smoothly into side-by-side Pre/Post replay!
   function focus(e: string) {
+    const coreTopic = events.find((v) => v[0] === e)?.[2] || "";
+    if (!e) {
+      E("");
+      P(2);
+      G("");
+      setFocusedPoint(null);
+      if (mode === 1) swap(() => m(0), "");
+      return;
+    }
+    if (mode === 0) {
+      E(e);
+      P(2);
+      G("");
+      setFocusedPoint(null);
+      select(coreTopic);
+      setSubLensOn(true);
+      triggerFocus({ topic: coreTopic, k: 1.55 });
+      return;
+    }
+    swap(() => applyEvent(e), "");
+  }
+  function enterEventCompare(evId?: string) {
+    const targetEv = evId || event || events[2][0];
+    const coreTopic =
+      (evId ? events.find((v) => v[0] === evId)?.[2] : topic) ||
+      events.find((v) => v[0] === targetEv)?.[2] ||
+      "T06";
     swap(
-      () => applyEvent(e),
-      mode === 0 ? events.find((v) => v[0] === e)?.[2] : "",
+      () => {
+        E(targetEv);
+        P(2);
+        G("");
+        select(coreTopic);
+        m(1);
+      },
+      mode === 0 ? coreTopic : "",
     );
   }
   function applyEvent(e: string) {
@@ -1969,6 +2771,117 @@ function Desk({
     P(2);
     W("");
   }
+
+  // Locate an excerpt's exact article or primary semantic peak back on Global Projection with spring fly + water-ripple wave!
+  function locateFromExcerpt(r: Row) {
+    const hit = points.find((p) => p.bodyHash && p.bodyHash === r.body_hash) || null;
+    const tId = hit?.primaryTopic || r.topics?.split(" ").find(Boolean) || topic || "T06";
+    swap(() => {
+      G("");
+      E("");
+      T(tId);
+      setFocusedPoint(hit);
+      setSubLensOn(true);
+      m(0);
+    }, "");
+    window.setTimeout(() => {
+      if (hit) {
+        triggerFocus({ bodyId: hit.bodyId, x: hit.x, y: hit.y, topic: tId, k: 2.2 });
+      } else {
+        triggerFocus({ topic: tId, k: 1.75 });
+      }
+    }, 80);
+  }
+
+  // Live differential terms for SubRegionLens + automatic keyword highlighting in Words view
+  const lexicalInsights = useMemo(() => {
+    const dedup = (g: string, tFilter: string) => [
+      ...new Map(
+        records
+          .filter(
+            (r) =>
+              r.g === g &&
+              r.date_utc >= low &&
+              r.date_utc < high &&
+              (!tFilter || r.topics?.split(" ").includes(tFilter)) &&
+              r.excerpt,
+          )
+          .map((r) => [r.body_hash, r]),
+      ).values(),
+    ];
+    let tKey = topic;
+    if (!tKey && ids && selected.length) {
+      const tc = new Map<string, number>();
+      for (const p of selected) tc.set(p.primaryTopic, (tc.get(p.primaryTopic) || 0) + 1);
+      tKey = [...tc.entries()].sort((a, b) => b[1] - a[1])[0]?.[0] || "";
+    }
+    const a = dedup("L", tKey);
+    const b = dedup("C", tKey);
+    const cnt = (rows: Row[]) => {
+      const f = new Map<string, number>();
+      for (const row of rows)
+        for (const w of new Set(tokens(row))) f.set(w, (f.get(w) || 0) + 1);
+      return f;
+    };
+    const lMap = cnt(a);
+    const rMap = cnt(b);
+    const la = Math.max(1, a.length);
+    const lb = Math.max(1, b.length);
+    const diffs = [...new Set([...lMap.keys(), ...rMap.keys()])]
+      .map((w) => {
+        const lx = (lMap.get(w) || 0) / la;
+        const rx = (rMap.get(w) || 0) / lb;
+        return { w, diff: lx - rx, tot: (lMap.get(w) || 0) + (rMap.get(w) || 0) };
+      })
+      .filter((d) => d.tot >= 2);
+    const libTop: LensTerm[] = diffs
+      .filter((d) => d.diff > 0)
+      .sort((p, q) => q.diff - p.diff)
+      .slice(0, 14)
+      .map((d) => ({ w: d.w, score: d.diff }));
+    const conTop: LensTerm[] = diffs
+      .filter((d) => d.diff < 0)
+      .sort((p, q) => p.diff - q.diff)
+      .slice(0, 14)
+      .map((d) => ({ w: d.w, score: -d.diff }));
+    return {
+      libTerms: libTop.slice(0, 3),
+      conTerms: conTop.slice(0, 3),
+      libSet: new Set(libTop.map((x) => x.w)),
+      conSet: new Set(conTop.map((x) => x.w)),
+    };
+  }, [records, low, high, topic, ids, selected]);
+
+  // Event sonar badges on Global Projection when an event is focused!
+  const eventRippleBadges = useMemo<RippleBadge[] | undefined>(() => {
+    if (mode !== 0 || !event) return undefined;
+    const rows = topic_changes
+      .filter((c) => c.event_id === event && c.width_days === 28)
+      .map((c) => ({ ...c, delta: 100 * (c.share_after - c.share_before) }));
+    const topUp = rows.filter((r) => r.delta > 2).sort((a, b) => b.delta - a.delta)[0];
+    const topDn = rows
+      .filter((r) => r.delta < -2 && r.topic_id !== topUp?.topic_id)
+      .sort((a, b) => a.delta - b.delta)[0];
+    const out: RippleBadge[] = [];
+    if (topUp) {
+      const name = topics.find((t) => t.topic === topUp.topic_id)?.label ?? topUp.topic_id;
+      out.push({
+        topic: topUp.topic_id,
+        text: `▲ ${name} ${topUp.g} +${topUp.delta.toFixed(1)}pp`,
+        color: "#f43f5e",
+      });
+    }
+    if (topDn) {
+      const name = topics.find((t) => t.topic === topDn.topic_id)?.label ?? topDn.topic_id;
+      out.push({
+        topic: topDn.topic_id,
+        text: `▼ ${name} ${topDn.g} ${topDn.delta.toFixed(1)}pp`,
+        color: "#38bdf8",
+      });
+    }
+    return out.length ? out : undefined;
+  }, [mode, event, topic_changes, topics]);
+
   const q = (x: number) =>
     Math.max(0, Math.min(quarters.length - 1, Math.floor(x * quarters.length)));
   const x = (i: number) => ((i + 0.5) * 1000) / quarters.length;
@@ -2183,9 +3096,19 @@ function Desk({
               .sort((a, b) => b.n - a.n)
               .map(({ t, n }) => (
                 <button
-                  className="arow"
+                  className={"arow" + (topic === t.topic ? " isAct" : "")}
                   key={t.topic}
-                  onClick={() => select(t.topic)}
+                  aria-pressed={topic === t.topic}
+                  onClick={() => {
+                    const next = topic === t.topic ? "" : t.topic;
+                    select(next);
+                    if (next && mode === 0) {
+                      setSubLensOn(true);
+                      triggerFocus({ topic: next, k: 1.6 });
+                    } else {
+                      setFocusedPoint(null);
+                    }
+                  }}
                 >
                   {t.label}
                   <b>{n}</b>
@@ -2289,6 +3212,15 @@ function Desk({
               {new Date(Date.parse(high) - 86400000).toISOString().slice(0, 10)}{" "}
               UTC
             </small>
+            {mode === 0 && event && (
+              <button
+                className="eventJumpBtn"
+                onClick={() => enterEventCompare()}
+                title="带着当前事件聚焦视角平滑切入事件前后双投影对比"
+              >
+                ⚡ 进入事件双投影对比 →
+              </button>
+            )}
             {mode === 2 &&
               event &&
               ["前 28 天", "后 28 天", "前后合计"].map((v, i) => (
@@ -2311,8 +3243,11 @@ function Desk({
                 setLoading(false);
                 setProblem(false);
                 setMethod("UMAP");
+                setFocusedPoint(null);
+                setFocusTarget(null);
                 resetCamera((v) => v + 1);
                 focus("");
+                T("");
                 showRanking(false);
                 R([0, quarters.length - 1]);
                 B(undefined);
@@ -2344,17 +3279,177 @@ function Desk({
                     <button onClick={() => page(4)}>核对摘录 →</button>
                   )}
                   {mode === 1 && (
-                    <button onClick={() => showRanking(!ranking)}>
-                      {ranking ? "返回双投影" : "13 个主题变化"}
-                    </button>
+                    <div className="researchBtns">
+                      <button
+                        onClick={() => {
+                          swap(() => m(0), "");
+                          if (topic) {
+                            window.setTimeout(() => triggerFocus({ topic, k: 1.55 }), 80);
+                          }
+                        }}
+                      >
+                        ← 返回全域聚焦
+                      </button>
+                      <button onClick={() => showRanking(!ranking)}>
+                        {ranking ? "返回双投影" : "13 个主题变化"}
+                      </button>
+                    </div>
                   )}
                 </div>
               )}
-              {mode < 2 ? (
+              {mode === 0 ? (
+                <div className="fullMapStage">
+                  {/* Floating Top-Center HUD Island (above full-bleed map!) */}
+                  <div className="mapTopBar">
+                    <span className="axesChoice">
+                      {["UMAP", "PCA"].map((name) => (
+                        <button
+                          key={name}
+                          type="button"
+                          aria-pressed={method === name}
+                          disabled={loading && name === "PCA"}
+                          onClick={() => project(name)}
+                        >
+                          {loading && name === "PCA" ? "加载中…" : name}
+                        </button>
+                      ))}
+                    </span>
+                    {problem && (
+                      <small role="alert">PCA 加载失败，请重试</small>
+                    )}
+                    <strong className="mapScopeBadge">
+                      {event ? events.find((v) => v[0] === event)?.[1] + " · " : ""}
+                      {label}
+                    </strong>
+                    <span className="mapCountPill">
+                      {ids ? "选区" : "匹配"} <b>{selected.length.toLocaleString()}</b> /{" "}
+                      {visible.length.toLocaleString()} 篇
+                    </span>
+                    {event && (
+                      <button
+                        type="button"
+                        className="mapCtaBtn"
+                        onClick={() => enterEventCompare()}
+                      >
+                        ⚡ 事件双投影 →
+                      </button>
+                    )}
+                    <button
+                      type="button"
+                      onClick={() => page(2)}
+                    >
+                      比较用词 →
+                    </button>
+                    <button
+                      type="button"
+                      className={fold === 3 ? "on" : ""}
+                      title="收起/展开两侧悬浮栏，体验全屏相空间 (快捷键 F)"
+                      onClick={() => F(fold === 3 ? 0 : 3)}
+                    >
+                      {fold === 3 ? "展开边栏" : "沉浸"} · F
+                    </button>
+                  </div>
+
+                  <MapView
+                    key={resetView}
+                    method={method}
+                    brush={{ ids, change }}
+                    all={projected}
+                    points={shown}
+                    topic={topic}
+                    topics={topics}
+                    fold={fold}
+                    focusTarget={focusTarget}
+                    focusedPoint={focusedPoint}
+                    onPointFocus={(pt) => {
+                      setFocusedPoint(pt);
+                      if (pt) setSubLensOn(true);
+                    }}
+                    rippleBadges={eventRippleBadges}
+                    subLensOn={subLensOn}
+                    onToggleSubLens={() => setSubLensOn((v) => !v)}
+                    lensRef={lensRef}
+                    lensNode={
+                      subLensOn && (ids || topic || event || focusedPoint) && selected.length > 0 ? (
+                        <SubRegionLens
+                          lensRef={lensRef}
+                          title={
+                            ids
+                              ? "图面自选区域"
+                              : event
+                                ? (events.find((v) => v[0] === event)?.[1] ?? "重大事件") +
+                                  " · " +
+                                  label
+                                : focusedPoint
+                                  ? label + " · #" + focusedPoint.bodyId
+                                  : label
+                          }
+                          subtitle={`匹配 ${selected.length.toLocaleString()} 篇抽样正文 · 占当前时段 ${pct(selected.length / Math.max(1, visible.length))}`}
+                          badgeText={
+                            event && eventRippleBadges?.[0]
+                              ? eventRippleBadges[0].text
+                              : topic
+                                ? `${topic} 局部`
+                                : "局部选区"
+                          }
+                          points={selected}
+                          topics={topics}
+                          libTerms={lexicalInsights.libTerms}
+                          conTerms={lexicalInsights.conTerms}
+                          eventCTA={
+                            event
+                              ? {
+                                  label: "⚡ 进入事件前后双投影对比 →",
+                                  summary: `已聚焦 ${events.find((v) => v[0] === event)?.[1]} 窗口（±28 天）核心波动峰`,
+                                  onEnter: () => enterEventCompare(),
+                                }
+                              : undefined
+                          }
+                          onSelectTerm={(term) => {
+                            if (!topic) {
+                              const dom = selected[0]?.primaryTopic || "T06";
+                              T(dom);
+                            }
+                            W(term);
+                            swap(() => {
+                              G("");
+                              m(2);
+                              P(2);
+                            }, topic);
+                          }}
+                          onCompareWords={() => page(2)}
+                          onViewExcerpts={() => page(4)}
+                          onClose={() => {
+                            setSubLensOn(false);
+                            setFocusedPoint(null);
+                            if (ids) change(null);
+                          }}
+                        />
+                      ) : null
+                    }
+                    pick={(id) => {
+                      const next = topic === id ? "" : id;
+                      select(next);
+                      if (next) {
+                        setSubLensOn(true);
+                        triggerFocus({ topic: next, k: 1.55 });
+                      } else {
+                        setFocusedPoint(null);
+                      }
+                    }}
+                  />
+
+                  <small className="mapFootNote">
+                    219,191 篇去重正文按主主题分层抽取 19,941 篇 · 滚轮平滑缩放 ·
+                    双击聚焦或复位 · 左侧工具坞或 Shift 框选 / Alt 套索 · Esc 清除 ·
+                    距离不代表立场
+                  </small>
+                </div>
+              ) : mode === 1 ? (
                 <>
                   <div>
                     <strong>
-                      {mode ? "事件前后 · 同坐标" : "新闻主题投影"}{" "}
+                      事件前后 · 同坐标{" "}
                       <span className="axesChoice">
                         {["UMAP", "PCA"].map((name) => (
                           <button
@@ -2374,42 +3469,40 @@ function Desk({
                     </strong>
                     　<button onClick={() => page(2)}>比较用词 →</button>
                   </div>
-                  {mode === 1 && (
-                    <div className="findings">
-                      <b>28 天变化</b>
-                      {["L", "C"].map((g) => {
-                        const row = topic_changes.find(
-                          (c) =>
-                            c.event_id === event &&
-                            c.g === g &&
-                            c.topic_id === topic &&
-                            c.width_days === 28,
-                        );
-                        const n = g === "L" ? "nL" : "nC";
-                        const v = wins[1][n] - wins[0][n],
-                          delta = row
-                            ? 100 * (row.share_after - row.share_before)
-                            : 0;
-                        return (
-                          <span
-                            key={g}
-                            style={{ color: g === "L" ? "#70b5ff" : "#ff8174" }}
-                          >
-                            {g === "L" ? "自由派" : "保守派"}分享{" "}
-                            {v > 0 ? "+" : ""}
-                            {v} 次{" "}
-                            {row &&
-                              " · 主题占比 " +
-                                (delta > 0 ? "+" : "") +
-                                delta.toFixed(2) +
-                                " 个百分点"}
-                            　
-                          </span>
-                        );
-                      })}
-                    </div>
-                  )}
-                  {mode === 1 && ranking ? (
+                  <div className="findings">
+                    <b>28 天变化</b>
+                    {["L", "C"].map((g) => {
+                      const row = topic_changes.find(
+                        (c) =>
+                          c.event_id === event &&
+                          c.g === g &&
+                          c.topic_id === topic &&
+                          c.width_days === 28,
+                      );
+                      const n = g === "L" ? "nL" : "nC";
+                      const v = wins[1][n] - wins[0][n],
+                        delta = row
+                          ? 100 * (row.share_after - row.share_before)
+                          : 0;
+                      return (
+                        <span
+                          key={g}
+                          style={{ color: g === "L" ? "#70b5ff" : "#ff8174" }}
+                        >
+                          {g === "L" ? "自由派" : "保守派"}分享{" "}
+                          {v > 0 ? "+" : ""}
+                          {v} 次{" "}
+                          {row &&
+                            " · 主题占比 " +
+                              (delta > 0 ? "+" : "") +
+                              delta.toFixed(2) +
+                              " 个百分点"}
+                          　
+                        </span>
+                      );
+                    })}
+                  </div>
+                  {ranking ? (
                     <div className="changes">
                       <small>
                         按两组最大绝对变化排序 · 事件后减事件前（百分点） ·
@@ -2471,57 +3564,15 @@ function Desk({
                         ))}
                     </div>
                   ) : (
-                    <>
-                      {" "}
-                      {mode === 1 ? (
-                        <Replay
-                          key={event + topic}
-                          all={projected}
-                          wins={wins}
-                          visible={shown}
-                          topic={topic}
-                          topics={topics}
-                          pick={(id) => select(topic === id ? "" : id)}
-                        />
-                      ) : (
-                        <>
-                          <div className="asplit">
-                            <section>
-                              <div className="foldTools">
-                                <button onClick={() => F(fold ^ 1)}>
-                                  {fold & 1 ? "展开" : "收起"}左栏
-                                </button>
-                                <strong>
-                                  {ids ? "选区" : "匹配"} {selected.length} /{" "}
-                                  {visible.length} 篇
-                                </strong>
-                                <button onClick={() => F(fold === 3 ? 0 : 3)}>
-                                  {fold === 3 ? "退出沉浸" : "沉浸"} · F
-                                </button>
-                                <button onClick={() => F(fold ^ 2)}>
-                                  {fold & 2 ? "展开" : "收起"}右栏
-                                </button>
-                              </div>
-                              <MapView
-                                key={resetView}
-                                method={method}
-                                brush={{ ids, change }}
-                                all={projected}
-                                points={shown}
-                                topic={topic}
-                                topics={topics}
-                                pick={(id) => select(topic === id ? "" : id)}
-                              />
-                            </section>
-                          </div>
-                          <small>
-                            219,191 篇去重正文按主主题分层抽取 19,941 篇 ·
-                            滚轮缩放 · 双击聚焦或复位 · Shift 框选 / Alt 套索 ·
-                            Esc 清除 · Home 返回 · 距离不代表立场
-                          </small>
-                        </>
-                      )}
-                    </>
+                    <Replay
+                      key={event + topic}
+                      all={projected}
+                      wins={wins}
+                      visible={shown}
+                      topic={topic}
+                      topics={topics}
+                      pick={(id) => select(topic === id ? "" : id)}
+                    />
                   )}
                 </>
               ) : mode === 2 ? (
@@ -2550,6 +3601,15 @@ function Desk({
                         {contexts ? "返回词云" : "关键词上下文 · KWIC"}
                       </button>
                     )}
+                    {!detail && !contexts && (
+                      <button
+                        className={autoHighlight ? "hlToggle on" : "hlToggle"}
+                        title="在下方新闻摘录中自动高亮各阵营高区分度特征词（点击高亮词可联动词云）"
+                        onClick={() => setAutoHighlight((v) => !v)}
+                      >
+                        ✦ 关键词高亮
+                      </button>
+                    )}
                     {word && <button onClick={() => W("")}>{word} ×</button>}
                   </div>
                   <small>
@@ -2564,7 +3624,7 @@ function Desk({
                       ? "点击词语核对摘录"
                       : contexts
                         ? "点击任一行，返回对应摘录"
-                        : "字号表示组内覆盖率，点击词语筛选"}
+                        : "字号表示组内覆盖率，点击词云或摘录内高亮词联动筛选"}
                   </small>
                   <Contrast
                     detail={detail}
@@ -2578,7 +3638,7 @@ function Desk({
                   />
                   {!detail && (
                     <div className="asplit clouds">
-                      {["L", "C"].map((g) => (
+                      {(["L", "C"] as const).map((g) => (
                         <section
                           key={g}
                           style={{ color: g === "L" ? "#70b5ff" : "#ff8174" }}
@@ -2586,11 +3646,20 @@ function Desk({
                           <b>{g === "L" ? "自由派" : "保守派"} · 摘录样本</b>
                           <Words
                             key={word + low + high + topic}
+                            group={g}
                             contexts={contexts}
                             close={() => setContexts(false)}
                             rows={excerpts(g)}
                             word={word}
                             choose={W}
+                            autoHighlight={autoHighlight}
+                            accentTerms={
+                              g === "L"
+                                ? lexicalInsights.libSet
+                                : lexicalInsights.conSet
+                            }
+                            topics={topics}
+                            onLocatePeak={locateFromExcerpt}
                           />
                         </section>
                       ))}

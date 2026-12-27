@@ -1540,7 +1540,7 @@ html.atlasSwap.atlasZoom::view-transition-old(atlas-content) {
 }
 .xbar {
   display: grid;
-  grid-template-columns: 86px minmax(0, 1fr) 32px;
+  grid-template-columns: 122px minmax(0, 1fr) 32px;
   align-items: center;
   gap: 8px;
   color: #cfe2f8;
@@ -1733,9 +1733,766 @@ html.atlasSwap.atlasZoom::view-transition-old(atlas-content) {
 }
 @media (max-width: 1100px) {
   .xbar {
-    grid-template-columns: 76px minmax(0, 1fr) 28px;
+    grid-template-columns: 104px minmax(0, 1fr) 28px;
   }
   .xcharts {
     grid-template-columns: 1fr;
   }
 }
+
+/* ==================== OBSERVATORY × FLOATING SPATIAL HUD FUSION ==================== */
+
+/* Full-bleed edge-to-edge projection map underneath floating frosted-glass sidebars */
+@media (min-width: 1100px) {
+  #desk main.atlasRails.floatMap {
+    --rail: clamp(210px, 18.5%, 272px);
+    background: #050a14;
+    border: 1px solid rgba(148, 184, 224, 0.16);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05);
+  }
+  #desk main.atlasRails.floatMap > article.study0 {
+    padding: 0;
+    border: 0;
+    background: transparent;
+    overflow: hidden;
+    gap: 0;
+  }
+  #desk main.atlasRails.floatMap > aside {
+    top: 12px;
+    bottom: 12px;
+    border-radius: 18px;
+    background: linear-gradient(
+      158deg,
+      rgba(13, 24, 44, 0.74),
+      rgba(6, 12, 25, 0.84)
+    );
+    backdrop-filter: blur(24px) saturate(165%);
+    -webkit-backdrop-filter: blur(24px) saturate(165%);
+    border: 1px solid rgba(148, 197, 255, 0.2);
+    box-shadow:
+      0 20px 52px rgba(0, 0, 0, 0.54),
+      inset 0 1px 0 rgba(255, 255, 255, 0.09);
+    z-index: 6;
+  }
+  #desk main.atlasRails.floatMap > aside:first-child {
+    left: 12px;
+    border-top: 2px solid #38bdf8;
+  }
+  #desk main.atlasRails.floatMap > aside:last-child {
+    right: 12px;
+    border-top: 2px solid #fb7185;
+  }
+  #desk main.atlasRails.floatMap .railGrip.west {
+    left: calc(var(--left) + 8px);
+    z-index: 7;
+  }
+  #desk main.atlasRails.floatMap .railGrip.east {
+    right: calc(var(--right) + 8px);
+    z-index: 7;
+  }
+  #desk main.atlasRails.floatMap:is(.fold1, .fold3) .railGrip.west {
+    left: 8px;
+  }
+  #desk main.atlasRails.floatMap:is(.fold2, .fold3) .railGrip.east {
+    right: 8px;
+  }
+}
+
+#desk .arow.isAct {
+  background: rgba(56, 189, 248, 0.16);
+  box-shadow: inset 0 0 0 1px rgba(125, 211, 252, 0.35);
+  color: #ffffff;
+}
+
+.fullMapStage {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  min-height: 440px;
+  display: flex;
+  flex-direction: column;
+}
+.fullMapStage .amap {
+  width: 100%;
+  height: 100%;
+  border-radius: 14px;
+  background:
+    radial-gradient(ellipse 74% 68% at 50% 48%, #0f203a 0%, #07101f 58%, #040812 100%);
+}
+.amap .fxLayer {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 2;
+}
+.amap .emptyHint {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  padding: 6px 14px;
+  border-radius: 999px;
+  background: rgba(9, 18, 34, 0.85);
+  border: 1px solid rgba(148, 184, 224, 0.2);
+}
+
+/* Floating Top-Center HUD Capsule (above full-bleed map) */
+#desk .mapTopBar {
+  position: absolute;
+  top: 12px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 5px 10px;
+  border-radius: 999px;
+  background: rgba(9, 18, 34, 0.78);
+  backdrop-filter: blur(22px) saturate(160%);
+  -webkit-backdrop-filter: blur(22px) saturate(160%);
+  border: 1px solid rgba(148, 197, 255, 0.18);
+  box-shadow:
+    0 12px 32px rgba(0, 0, 0, 0.44),
+    inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  white-space: nowrap;
+  max-width: calc(100% - 24px);
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+#desk .mapTopBar button {
+  padding: 4px 9px;
+  font-size: 11.5px;
+  border-radius: 999px;
+  background: rgba(30, 52, 82, 0.72);
+  border: 1px solid rgba(148, 184, 224, 0.16);
+}
+#desk .mapTopBar button.on {
+  background: #38bdf8;
+  color: #041222;
+  border-color: #7dd3fc;
+  font-weight: 700;
+}
+#desk .mapTopBar .axesChoice {
+  border-radius: 999px;
+  padding: 2px;
+}
+#desk .mapTopBar .axesChoice button {
+  border: 0;
+  padding: 3px 9px;
+  background: transparent;
+}
+#desk .mapTopBar .axesChoice button[aria-pressed="true"] {
+  background: #275382;
+  color: #ffffff;
+  box-shadow: none;
+}
+.mapScopeBadge {
+  font-size: 12px;
+  color: #eef6ff;
+  font-weight: 700;
+  padding: 0 2px;
+}
+.mapCountPill {
+  font-size: 11px;
+  color: #9bb8d9;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: rgba(148, 184, 224, 0.1);
+}
+.mapCountPill b {
+  color: #7dd3fc;
+}
+#desk .mapCtaBtn,
+#desk .eventJumpBtn {
+  background: linear-gradient(120deg, rgba(56, 189, 248, 0.28), rgba(244, 63, 94, 0.26));
+  border: 1px solid rgba(125, 211, 252, 0.52) !important;
+  color: #f0f9ff;
+  font-weight: 700;
+}
+#desk .mapCtaBtn:hover,
+#desk .eventJumpBtn:hover {
+  filter: brightness(1.18);
+}
+
+/* Prominent Floating Vertical Left Tool Dock (Pan / Box Brush / Lasso / Smooth Zoom) */
+#desk .mapDock {
+  position: absolute;
+  left: calc(var(--left, 0%) + 38px);
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 5;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 7px 5px;
+  border-radius: 16px;
+  background: rgba(9, 18, 34, 0.78);
+  backdrop-filter: blur(22px) saturate(160%);
+  -webkit-backdrop-filter: blur(22px) saturate(160%);
+  border: 1px solid rgba(148, 197, 255, 0.2);
+  box-shadow:
+    0 14px 36px rgba(0, 0, 0, 0.48),
+    inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  transition: left 0.3s ease;
+}
+#desk main.atlasRails.floatMap:is(.fold1, .fold3) .mapDock {
+  left: 40px;
+}
+#desk .mapDock button {
+  width: 44px;
+  min-height: 36px;
+  padding: 4px 2px;
+  border-radius: 10px;
+  background: transparent;
+  color: #c2d8f0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1px;
+  line-height: 1.05;
+  transition: background 0.16s ease, color 0.16s ease, transform 0.14s ease;
+}
+#desk .mapDock button span {
+  font-size: 15px;
+}
+#desk .mapDock button small {
+  font-size: 9.5px;
+  color: inherit;
+  opacity: 0.85;
+}
+#desk .mapDock button:hover:not(:disabled) {
+  background: rgba(148, 197, 255, 0.14);
+  color: #ffffff;
+}
+#desk .mapDock button.on {
+  background: #38bdf8;
+  color: #041222;
+  font-weight: 700;
+  box-shadow: 0 4px 14px rgba(56, 189, 248, 0.35);
+}
+#desk .mapDock button:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+#desk .mapDock output {
+  font-size: 10.5px;
+  font-weight: 700;
+  color: #7dd3fc;
+  font-variant-numeric: tabular-nums;
+  padding: 1px 0;
+}
+#desk .mapDock .dockDiv {
+  display: block;
+  width: 24px;
+  height: 1px;
+  background: rgba(148, 184, 224, 0.22);
+  margin: 2px 0;
+}
+
+/* Floating Bottom-Right Layer Controls on Full-Bleed Map (zero collision with TopBar & SubLens!) */
+#desk .floatMap .layers {
+  top: auto;
+  bottom: 36px;
+  right: calc(var(--right, 0%) + 38px);
+  z-index: 5;
+  padding: 4px 6px;
+  border-radius: 999px;
+  background: rgba(9, 18, 34, 0.78);
+  backdrop-filter: blur(20px) saturate(155%);
+  -webkit-backdrop-filter: blur(20px) saturate(155%);
+  border: 1px solid rgba(148, 197, 255, 0.18);
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.42);
+  transition: right 0.3s ease;
+}
+#desk main.atlasRails.floatMap:is(.fold2, .fold3) .layers {
+  right: 40px;
+}
+#desk .floatMap .layers button {
+  border-radius: 999px;
+  background: transparent;
+  border-color: transparent;
+  font-size: 11px;
+  padding: 4px 9px;
+}
+#desk .floatMap .layers button[aria-pressed="true"] {
+  background: rgba(56, 189, 248, 0.2);
+  color: #93ddff;
+  border-color: rgba(125, 211, 252, 0.38);
+}
+
+/* Floating Bottom-Center Subtle Map Caption */
+.mapFootNote {
+  position: absolute;
+  left: 50%;
+  bottom: 7px;
+  transform: translateX(-50%);
+  z-index: 4;
+  padding: 3px 12px;
+  border-radius: 999px;
+  background: rgba(6, 13, 26, 0.72);
+  border: 1px solid rgba(148, 184, 224, 0.14);
+  white-space: nowrap;
+  max-width: calc(100% - var(--left, 0%) - var(--right, 0%) - 110px);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  pointer-events: none;
+}
+
+/* Override generic .amap small rule for interactive dock & sub-lens labels */
+#desk .amap :is(.mapDock, .subLens, .subLensEventBox) small {
+  position: static;
+  bottom: auto;
+  background: transparent;
+  pointer-events: auto;
+}
+
+/* Floating Eagle-Eye Minimap (smoothly appears when zoomed in) */
+.eagleEye {
+  position: absolute;
+  left: calc(var(--left, 0%) + 96px);
+  bottom: 36px;
+  width: 152px;
+  height: 104px;
+  padding: 5px;
+  border-radius: 13px;
+  background: rgba(7, 15, 29, 0.88);
+  backdrop-filter: blur(20px);
+  border: 1px solid rgba(125, 211, 252, 0.28);
+  box-shadow: 0 14px 32px rgba(0, 0, 0, 0.56);
+  z-index: 5;
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(8px);
+  transition: opacity 0.22s ease, transform 0.22s ease, left 0.3s ease;
+}
+.eagleEye.visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+#desk main.atlasRails.floatMap:is(.fold1, .fold3) .eagleEye {
+  left: 98px;
+}
+.eagleEye canvas {
+  position: static !important;
+  width: 100%;
+  height: 100%;
+  border-radius: 8px;
+  display: block;
+  cursor: default !important;
+}
+
+/* Floating In-Situ Sub-Region Lens (matching user's uploaded image.png!) */
+.subLens {
+  position: absolute;
+  top: 52px;
+  right: calc(var(--right, 0%) + 38px);
+  width: 292px;
+  max-height: calc(100% - 122px);
+  overflow-y: auto;
+  scrollbar-width: thin;
+  z-index: 5;
+  padding: 11px 12px;
+  border-radius: 16px;
+  background: linear-gradient(
+    160deg,
+    rgba(11, 21, 39, 0.88),
+    rgba(7, 13, 26, 0.94)
+  );
+  backdrop-filter: blur(24px) saturate(165%);
+  -webkit-backdrop-filter: blur(24px) saturate(165%);
+  border: 1px solid rgba(125, 211, 252, 0.26);
+  box-shadow:
+    0 20px 50px rgba(0, 0, 0, 0.58),
+    inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  transition: right 0.3s ease;
+  animation: subLensIn 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+}
+@media (max-height: 820px) {
+  .subLens {
+    gap: 5px;
+    padding: 9px 11px;
+  }
+  .subLensKde svg {
+    height: 30px;
+  }
+}
+@keyframes subLensIn {
+  from {
+    opacity: 0;
+    transform: translateY(-6px) scale(0.98);
+  }
+}
+#desk main.atlasRails.floatMap:is(.fold2, .fold3) .subLens {
+  right: 40px;
+}
+.subLensHead {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 8px;
+}
+.subLensTitle {
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.4px;
+  color: #7dd3fc;
+}
+.subLensSub {
+  font-size: 10.5px;
+  color: #93aecb;
+  margin-top: 2px;
+}
+#desk .subLensClose {
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  border-radius: 6px;
+  background: rgba(148, 184, 224, 0.14);
+  color: #cbd5e1;
+  font-size: 13px;
+  flex-shrink: 0;
+}
+.subLensKpis {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+}
+.subLensKpi {
+  background: rgba(20, 34, 58, 0.68);
+  border: 1px solid rgba(148, 184, 224, 0.14);
+  border-radius: 9px;
+  padding: 5px 7px;
+  display: flex;
+  flex-direction: column;
+}
+.subLensKpi span {
+  font-size: 9.5px;
+  color: #8ba5c4;
+}
+.subLensKpi strong {
+  font-size: 13px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+.subLens .isLib {
+  color: #38bdf8;
+}
+.subLens .isPos {
+  color: #2dd4bf;
+}
+.subLens .isNeg {
+  color: #fb7185;
+}
+.subLensKde {
+  background: rgba(20, 34, 58, 0.62);
+  border: 1px solid rgba(148, 184, 224, 0.14);
+  border-radius: 10px;
+  padding: 6px 8px;
+}
+.subLensKdeHead {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 9.5px;
+  color: #8ba5c4;
+  margin-bottom: 2px;
+}
+.subLensKdeHead em {
+  font-style: normal;
+  color: #fbbf24;
+  font-weight: 700;
+}
+.subLensKde svg {
+  width: 100%;
+  height: 38px;
+  display: block;
+}
+.subLensTerms {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+.subLensTermHead {
+  display: block;
+  font-size: 9.5px;
+  font-weight: 700;
+  margin-bottom: 3px;
+}
+#desk .subLensTermRow {
+  width: 100%;
+  padding: 2px 3px;
+  margin: 0;
+  border-radius: 5px;
+  background: transparent;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 10.5px;
+  text-align: left;
+}
+#desk .subLensTermRow:hover {
+  background: rgba(148, 197, 255, 0.12);
+}
+.subLensTermRow b {
+  width: 54px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: #d8e7f8;
+  font-weight: 600;
+}
+.subLensBar {
+  flex: 1;
+  height: 5px;
+  border-radius: 99px;
+  background: rgba(148, 184, 224, 0.16);
+  overflow: hidden;
+}
+#desk .subLensBar i {
+  display: block;
+  height: 100%;
+  border-radius: 99px;
+}
+#desk .subLensBar i.isLib {
+  background: linear-gradient(90deg, #0ea5e9, #38bdf8);
+}
+#desk .subLensBar i.isNeg {
+  background: linear-gradient(90deg, #f43f5e, #fb7185);
+}
+.subLensTags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+.subLensTags span {
+  font-size: 9.5px;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: rgba(148, 184, 224, 0.12);
+  color: #c7dbf4;
+  font-weight: 600;
+}
+.subLensEventBox {
+  background: rgba(251, 191, 36, 0.1);
+  border: 1px solid rgba(251, 191, 36, 0.34);
+  border-radius: 10px;
+  padding: 7px 9px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.subLensEventBox small {
+  color: #fde68a !important;
+  font-size: 10.5px !important;
+}
+#desk .subLensPrimaryBtn {
+  width: 100%;
+  padding: 6px 10px;
+  border-radius: 8px;
+  font-size: 11.5px;
+  font-weight: 700;
+  background: linear-gradient(120deg, #38bdf8, #818cf8);
+  color: #041222;
+}
+.subLensActions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+}
+#desk .subLensActions button {
+  padding: 5px 6px;
+  border-radius: 8px;
+  font-size: 11px;
+  background: rgba(30, 52, 82, 0.72);
+  color: #cbe3fc;
+  border: 1px solid rgba(148, 184, 224, 0.18);
+}
+
+/* Research header buttons (← 返回全域聚焦 + 13 个主题变化) */
+.researchBtns {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+/* Upgraded Evidence Excerpt Cards in 01 用词与情感 (matching uploaded 32c409fb...png!) */
+#desk .evidCard {
+  background: rgba(9, 18, 34, 0.82);
+  border: 1px solid rgba(148, 184, 224, 0.18);
+  border-radius: 12px;
+  padding: 8px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.evidTop {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.evidCamp {
+  font-size: 10.5px;
+  font-weight: 800;
+  padding: 1px 7px;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+.evidCamp.isL {
+  background: rgba(56, 189, 248, 0.18);
+  color: #7dd3fc;
+}
+.evidCamp.isC {
+  background: rgba(251, 113, 133, 0.2);
+  color: #fda4af;
+}
+.evidMeta {
+  font-size: 11px;
+  color: #93aecb;
+  font-weight: 600;
+  margin-right: auto;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.evidSent {
+  font-size: 10.5px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.evidSent.pos {
+  color: #2dd4bf;
+}
+.evidSent.neg {
+  color: #fb7185;
+}
+.evidSent.neu {
+  color: #94a3b8;
+}
+.evidPager {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+#desk .evidPager button {
+  padding: 0 6px;
+  font-size: 14px;
+  line-height: 1.3;
+  border-radius: 5px;
+}
+#desk .evidCard .aquote {
+  margin-top: 0;
+  padding: 7px 9px;
+  height: clamp(72px, 10vh, 116px);
+  background: rgba(6, 13, 25, 0.68);
+  border-radius: 8px;
+  border-left: 2px solid var(--accent);
+  color: #dce8f7;
+  font-size: 12.5px;
+  line-height: 1.62;
+}
+#desk .clouds .aquote mark.hlFocus {
+  background: rgba(251, 191, 36, 0.28);
+  color: #fde68a;
+  border: 1px solid rgba(251, 191, 36, 0.5);
+  border-radius: 4px;
+  padding: 0 4px;
+  font-weight: 700;
+  cursor: pointer;
+}
+#desk .clouds .aquote mark.hlKey {
+  background: rgba(251, 191, 36, 0.16);
+  color: #fef08a;
+  border-bottom: 1px dashed rgba(251, 191, 36, 0.65);
+  border-radius: 3px;
+  padding: 0 3px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.15s ease;
+}
+#desk .clouds .aquote mark.hlKey:hover {
+  background: rgba(251, 191, 36, 0.34);
+  color: #ffffff;
+}
+.evidFoot {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 10.5px;
+  color: #8ba5c4;
+}
+.evidTopic {
+  background: rgba(148, 184, 224, 0.14);
+  color: #cfe2f8;
+  font-weight: 700;
+  padding: 1px 7px;
+  border-radius: 999px;
+}
+.evidHash {
+  font-family: ui-monospace, monospace;
+  color: #7c95b5;
+}
+.evidExt {
+  color: #93b5db !important;
+  font-size: 10.5px;
+}
+#desk .evidLocate {
+  margin-left: auto;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 10.5px;
+  font-weight: 700;
+  background: rgba(56, 189, 248, 0.16);
+  color: #7dd3fc;
+  border: 1px solid rgba(56, 189, 248, 0.34);
+}
+#desk .evidLocate:hover {
+  background: rgba(56, 189, 248, 0.3);
+  color: #ffffff;
+}
+#desk .switcher button.hlToggle {
+  font-size: 12px;
+  padding: 5px 10px;
+  border-radius: 999px;
+  border: 1px solid rgba(251, 191, 36, 0.35);
+}
+#desk .switcher button.hlToggle.on {
+  background: rgba(251, 191, 36, 0.22);
+  color: #fde68a;
+  border-color: rgba(251, 191, 36, 0.6);
+}
+
+/* Subtle horizontal fade on KWIC concordance spans to avoid harsh edge clipping */
+#desk .contexts span:first-child {
+  mask-image: linear-gradient(90deg, transparent, black 18%);
+}
+#desk .contexts span:last-child {
+  mask-image: linear-gradient(270deg, transparent, black 18%);
+}
+
+@media (max-width: 1099px) {
+  #desk .mapDock {
+    left: 10px;
+  }
+  #desk .floatMap .layers {
+    right: 10px;
+    bottom: 34px;
+  }
+  .subLens {
+    right: 10px;
+    width: min(290px, calc(100% - 80px));
+  }
+  .eagleEye {
+    display: none;
+  }
+}
+
