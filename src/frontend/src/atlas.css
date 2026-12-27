@@ -1740,84 +1740,63 @@ html.atlasSwap.atlasZoom::view-transition-old(atlas-content) {
   }
 }
 
-/* ==================== OBSERVATORY × FLOATING SPATIAL HUD FUSION ==================== */
+/* ==================== FULL-BLEED OBSIDIAN SPATIAL OBSERVATORY SYSTEM ==================== */
 
-/* Full-bleed edge-to-edge projection map underneath floating frosted-glass sidebars */
-@media (min-width: 1100px) {
-  #desk main.atlasRails.floatMap {
-    --rail: clamp(210px, 18.5%, 272px);
-    background: #050a14;
-    border: 1px solid rgba(148, 184, 224, 0.16);
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05);
-  }
-  #desk main.atlasRails.floatMap > article.study0 {
-    padding: 0;
-    border: 0;
-    background: transparent;
-    overflow: hidden;
-    gap: 0;
-  }
-  #desk main.atlasRails.floatMap > aside {
-    top: 12px;
-    bottom: 12px;
-    border-radius: 18px;
-    background: linear-gradient(
-      158deg,
-      rgba(13, 24, 44, 0.74),
-      rgba(6, 12, 25, 0.84)
-    );
-    backdrop-filter: blur(24px) saturate(165%);
-    -webkit-backdrop-filter: blur(24px) saturate(165%);
-    border: 1px solid rgba(148, 197, 255, 0.2);
-    box-shadow:
-      0 20px 52px rgba(0, 0, 0, 0.54),
-      inset 0 1px 0 rgba(255, 255, 255, 0.09);
-    z-index: 6;
-  }
-  #desk main.atlasRails.floatMap > aside:first-child {
-    left: 12px;
-    border-top: 2px solid #38bdf8;
-  }
-  #desk main.atlasRails.floatMap > aside:last-child {
-    right: 12px;
-    border-top: 2px solid #fb7185;
-  }
-  #desk main.atlasRails.floatMap .railGrip.west {
-    left: calc(var(--left) + 8px);
-    z-index: 7;
-  }
-  #desk main.atlasRails.floatMap .railGrip.east {
-    right: calc(var(--right) + 8px);
-    z-index: 7;
-  }
-  #desk main.atlasRails.floatMap:is(.fold1, .fold3) .railGrip.west {
-    left: 8px;
-  }
-  #desk main.atlasRails.floatMap:is(.fold2, .fold3) .railGrip.east {
-    right: 8px;
-  }
+body:has(#atlas) {
+  background: #040812;
+}
+.acover {
+  background:
+    radial-gradient(ellipse 72% 62% at 76% 46%, rgba(18, 52, 86, 0.65), transparent 62%),
+    radial-gradient(ellipse 60% 54% at 24% 66%, rgba(12, 26, 52, 0.5), transparent 64%),
+    #040812;
 }
 
-#desk .arow.isAct {
-  background: rgba(56, 189, 248, 0.16);
-  box-shadow: inset 0 0 0 1px rgba(125, 211, 252, 0.35);
-  color: #ffffff;
+/* Unified obsidian smoked-glass atmosphere for modes 1–4 (01/02/03/Explorer) */
+#desk:where(:not(:has(> .obsStage))) {
+  background: radial-gradient(ellipse 76% 60% at 50% 10%, #0b1629 0%, #050a14 58%, #04070e 100%);
+}
+#desk:where(:not(:has(> .atlas)):not(:has(> .obsStage))) :is(aside, article, footer) {
+  background: rgba(9, 17, 32, 0.78);
+  backdrop-filter: blur(18px) saturate(145%);
+  -webkit-backdrop-filter: blur(18px) saturate(145%);
+  border: 1px solid rgba(148, 175, 214, 0.16);
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.36), inset 0 1px 0 rgba(125, 211, 252, 0.08);
 }
 
-.fullMapStage {
+/* ==================== MODE 0: UNBROKEN 100vw × 100svh OBSERVATORY STAGE ==================== */
+#desk:has(> .obsStage) {
+  padding: 0;
+  display: block;
+  position: relative;
+  height: 100svh;
+  min-height: 680px;
+  overflow: hidden;
+  background: #040812;
+}
+
+.obsStage {
   position: relative;
   width: 100%;
   height: 100%;
-  min-height: 440px;
-  display: flex;
-  flex-direction: column;
+  overflow: hidden;
+  background: radial-gradient(
+    ellipse 76% 68% at 45% 48%,
+    #0e1b31 0%,
+    #070d19 56%,
+    #03060c 100%
+  );
+  color: #f1f5f9;
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Inter", "Noto Sans SC", "PingFang SC", system-ui, sans-serif;
 }
-.fullMapStage .amap {
+
+/* Edge-to-edge live glowing starfield canvas (ZERO walls, ZERO boxes!) */
+.obsStage > .amap {
+  position: absolute;
+  inset: 0;
   width: 100%;
   height: 100%;
-  border-radius: 14px;
-  background:
-    radial-gradient(ellipse 74% 68% at 50% 48%, #0f203a 0%, #07101f 58%, #040812 100%);
+  background: transparent;
 }
 .amap .fxLayer {
   position: absolute;
@@ -1826,6 +1805,14 @@ html.atlasSwap.atlasZoom::view-transition-old(atlas-content) {
   height: 100%;
   pointer-events: none;
   z-index: 2;
+}
+#desk .amap .lensInfo {
+  z-index: 35;
+  background: rgba(9, 16, 30, 0.94);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border-radius: 12px;
+  box-shadow: 0 16px 38px rgba(0, 0, 0, 0.62);
 }
 .amap .emptyHint {
   position: absolute;
@@ -1838,282 +1825,1329 @@ html.atlasSwap.atlasZoom::view-transition-old(atlas-content) {
   border: 1px solid rgba(148, 184, 224, 0.2);
 }
 
-/* Floating Top-Center HUD Capsule (above full-bleed map) */
-#desk .mapTopBar {
-  position: absolute;
-  top: 12px;
-  left: 50%;
-  transform: translateX(-50%);
-  z-index: 5;
-  display: flex;
-  align-items: center;
-  gap: 7px;
-  padding: 5px 10px;
-  border-radius: 999px;
-  background: rgba(9, 18, 34, 0.78);
-  backdrop-filter: blur(22px) saturate(160%);
-  -webkit-backdrop-filter: blur(22px) saturate(160%);
-  border: 1px solid rgba(148, 197, 255, 0.18);
-  box-shadow:
-    0 12px 32px rgba(0, 0, 0, 0.44),
-    inset 0 1px 0 rgba(255, 255, 255, 0.08);
-  white-space: nowrap;
-  max-width: calc(100% - 24px);
-  overflow-x: auto;
-  scrollbar-width: none;
-}
-#desk .mapTopBar button {
-  padding: 4px 9px;
-  font-size: 11.5px;
-  border-radius: 999px;
-  background: rgba(30, 52, 82, 0.72);
-  border: 1px solid rgba(148, 184, 224, 0.16);
-}
-#desk .mapTopBar button.on {
-  background: #38bdf8;
-  color: #041222;
-  border-color: #7dd3fc;
-  font-weight: 700;
-}
-#desk .mapTopBar .axesChoice {
-  border-radius: 999px;
-  padding: 2px;
-}
-#desk .mapTopBar .axesChoice button {
-  border: 0;
-  padding: 3px 9px;
-  background: transparent;
-}
-#desk .mapTopBar .axesChoice button[aria-pressed="true"] {
-  background: #275382;
-  color: #ffffff;
+/* Reset legacy #desk defaults inside the floating Observatory HUD */
+#desk .obsStage :is(aside, nav, button, input, small, i) {
   box-shadow: none;
 }
-.mapScopeBadge {
-  font-size: 12px;
-  color: #eef6ff;
-  font-weight: 700;
-  padding: 0 2px;
-}
-.mapCountPill {
-  font-size: 11px;
-  color: #9bb8d9;
-  padding: 2px 8px;
-  border-radius: 999px;
-  background: rgba(148, 184, 224, 0.1);
-}
-.mapCountPill b {
-  color: #7dd3fc;
-}
-#desk .mapCtaBtn,
-#desk .eventJumpBtn {
-  background: linear-gradient(120deg, rgba(56, 189, 248, 0.28), rgba(244, 63, 94, 0.26));
-  border: 1px solid rgba(125, 211, 252, 0.52) !important;
-  color: #f0f9ff;
-  font-weight: 700;
-}
-#desk .mapCtaBtn:hover,
-#desk .eventJumpBtn:hover {
-  filter: brightness(1.18);
-}
-
-/* Prominent Floating Vertical Left Tool Dock (Pan / Box Brush / Lasso / Smooth Zoom) */
-#desk .mapDock {
-  position: absolute;
-  left: calc(var(--left, 0%) + 38px);
-  top: 50%;
-  transform: translateY(-50%);
-  z-index: 5;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 4px;
-  padding: 7px 5px;
-  border-radius: 16px;
-  background: rgba(9, 18, 34, 0.78);
-  backdrop-filter: blur(22px) saturate(160%);
-  -webkit-backdrop-filter: blur(22px) saturate(160%);
-  border: 1px solid rgba(148, 197, 255, 0.2);
-  box-shadow:
-    0 14px 36px rgba(0, 0, 0, 0.48),
-    inset 0 1px 0 rgba(255, 255, 255, 0.08);
-  transition: left 0.3s ease;
-}
-#desk main.atlasRails.floatMap:is(.fold1, .fold3) .mapDock {
-  left: 40px;
-}
-#desk .mapDock button {
-  width: 44px;
-  min-height: 36px;
-  padding: 4px 2px;
-  border-radius: 10px;
+#desk .obsStage i {
+  height: auto;
   background: transparent;
-  color: #c2d8f0;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 1px;
-  line-height: 1.05;
-  transition: background 0.16s ease, color 0.16s ease, transform 0.14s ease;
+  border-radius: 0;
 }
-#desk .mapDock button span {
-  font-size: 15px;
-}
-#desk .mapDock button small {
-  font-size: 9.5px;
-  color: inherit;
-  opacity: 0.85;
-}
-#desk .mapDock button:hover:not(:disabled) {
-  background: rgba(148, 197, 255, 0.14);
-  color: #ffffff;
-}
-#desk .mapDock button.on {
-  background: #38bdf8;
-  color: #041222;
-  font-weight: 700;
-  box-shadow: 0 4px 14px rgba(56, 189, 248, 0.35);
-}
-#desk .mapDock button:disabled {
-  opacity: 0.35;
-  cursor: not-allowed;
-}
-#desk .mapDock output {
-  font-size: 10.5px;
-  font-weight: 700;
-  color: #7dd3fc;
-  font-variant-numeric: tabular-nums;
-  padding: 1px 0;
-}
-#desk .mapDock .dockDiv {
-  display: block;
-  width: 24px;
-  height: 1px;
-  background: rgba(148, 184, 224, 0.22);
-  margin: 2px 0;
-}
-
-/* Floating Bottom-Right Layer Controls on Full-Bleed Map (zero collision with TopBar & SubLens!) */
-#desk .floatMap .layers {
-  top: auto;
-  bottom: 36px;
-  right: calc(var(--right, 0%) + 38px);
-  z-index: 5;
-  padding: 4px 6px;
-  border-radius: 999px;
-  background: rgba(9, 18, 34, 0.78);
-  backdrop-filter: blur(20px) saturate(155%);
-  -webkit-backdrop-filter: blur(20px) saturate(155%);
-  border: 1px solid rgba(148, 197, 255, 0.18);
-  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.42);
-  transition: right 0.3s ease;
-}
-#desk main.atlasRails.floatMap:is(.fold2, .fold3) .layers {
-  right: 40px;
-}
-#desk .floatMap .layers button {
-  border-radius: 999px;
-  background: transparent;
-  border-color: transparent;
-  font-size: 11px;
-  padding: 4px 9px;
-}
-#desk .floatMap .layers button[aria-pressed="true"] {
-  background: rgba(56, 189, 248, 0.2);
-  color: #93ddff;
-  border-color: rgba(125, 211, 252, 0.38);
-}
-
-/* Floating Bottom-Center Subtle Map Caption */
-.mapFootNote {
-  position: absolute;
-  left: 50%;
-  bottom: 7px;
-  transform: translateX(-50%);
-  z-index: 4;
-  padding: 3px 12px;
-  border-radius: 999px;
-  background: rgba(6, 13, 26, 0.72);
-  border: 1px solid rgba(148, 184, 224, 0.14);
-  white-space: nowrap;
-  max-width: calc(100% - var(--left, 0%) - var(--right, 0%) - 110px);
-  overflow: hidden;
-  text-overflow: ellipsis;
-  pointer-events: none;
-}
-
-/* Override generic .amap small rule for interactive dock & sub-lens labels */
-#desk .amap :is(.mapDock, .subLens, .subLensEventBox) small {
+#desk .obsStage .amap :is(.obsLeftDock, .subLens, .subLensEventBox, .obsBrandIsland) small {
   position: static;
   bottom: auto;
   background: transparent;
   pointer-events: auto;
 }
 
-/* Floating Eagle-Eye Minimap (smoothly appears when zoomed in) */
+/* Shared Smoked-Glass Island Surface */
+#desk .obsBrandIsland,
+#desk .obsNavCapsule,
+#desk .obsLeftDock,
+#desk .obsInspector,
+#desk .obsCapsuleDock,
+#desk .obsRiverDrawer,
+#desk .obsSearchBox,
+#desk .obsPillBtn,
+#desk .obsLeftPeek {
+  background: rgba(9, 15, 29, 0.68);
+  backdrop-filter: blur(26px) saturate(168%);
+  -webkit-backdrop-filter: blur(26px) saturate(168%);
+  border: 1px solid rgba(148, 175, 214, 0.17);
+  box-shadow:
+    0 22px 54px rgba(0, 0, 0, 0.56),
+    inset 0 1px 0 rgba(125, 211, 252, 0.13);
+}
+
+/* 1. Floating Top-Left Brand & Quick Space Switcher Capsule */
+.obsBrandIsland {
+  position: absolute;
+  top: 16px;
+  left: 16px;
+  z-index: 30;
+  border-radius: 18px;
+  padding: 9px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  width: max-content;
+  max-width: 344px;
+}
+.obsBrandRow {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.obsBrandOrb {
+  width: 33px;
+  height: 33px;
+  border-radius: 10px;
+  flex-shrink: 0;
+  background: linear-gradient(135deg, #0ea5e9 0%, #14b8a6 52%, #f43f5e 100%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #ffffff !important;
+  font-weight: 800;
+  font-size: 12px;
+  letter-spacing: 0.6px;
+  box-shadow: 0 6px 18px rgba(14, 165, 233, 0.34);
+  transition: transform 0.18s ease;
+}
+.obsBrandOrb:hover {
+  transform: scale(1.06);
+}
+.obsBrandText {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+}
+.obsBrandKicker {
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: 0.9px;
+  color: #7e92ad;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+}
+.obsLiveDot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #2dd4bf;
+  box-shadow: 0 0 8px #2dd4bf;
+}
+.obsBackCover {
+  margin-left: 4px;
+  padding: 0 6px;
+  border-radius: 999px;
+  background: rgba(56, 189, 248, 0.14);
+  color: #7dd3fc !important;
+  font-size: 9.5px;
+  font-weight: 700;
+}
+.obsBackCover:hover {
+  background: rgba(56, 189, 248, 0.28);
+  color: #ffffff !important;
+}
+.obsBrandName {
+  font-size: 13.5px;
+  font-weight: 700;
+  color: #f1f5f9;
+  letter-spacing: -0.2px;
+  white-space: nowrap;
+}
+.obsQuickControls {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: nowrap;
+}
+.obsSegPill {
+  display: inline-flex;
+  gap: 2px;
+  padding: 2.5px;
+  border-radius: 9px;
+  background: rgba(148, 163, 184, 0.12);
+}
+#desk .obsSegPill button {
+  border: none;
+  background: transparent;
+  padding: 3.5px 8px;
+  border-radius: 6.5px;
+  font-size: 10.5px;
+  font-weight: 600;
+  color: #cbd5e1;
+  transition: all 0.18s ease;
+  white-space: nowrap;
+}
+#desk .obsSegPill button:hover:not(:disabled) {
+  color: #ffffff;
+  box-shadow: none;
+}
+#desk .obsSegPill button.active {
+  background: #38bdf8;
+  color: #04101f;
+  font-weight: 700;
+  box-shadow: 0 2px 10px rgba(56, 189, 248, 0.3);
+}
+.obsErrTag {
+  font-size: 10px;
+  color: #fda4af;
+  font-weight: 600;
+}
+
+/* 2. Floating Top-Center Mode Navigation Capsule */
+#desk .obsNavCapsule {
+  position: absolute;
+  top: 16px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 29;
+  border-radius: 999px;
+  padding: 4px 5px;
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  border-bottom: 1px solid rgba(148, 175, 214, 0.17);
+  overflow: visible;
+}
+#desk .obsNavCapsule button {
+  border: none;
+  background: transparent;
+  padding: 6px 12px;
+  border-radius: 999px;
+  font-size: 11.5px;
+  font-weight: 600;
+  color: #cbd5e1;
+  white-space: nowrap;
+  transition: all 0.2s ease;
+}
+#desk .obsNavCapsule button:hover {
+  background: rgba(148, 163, 184, 0.14);
+  color: #ffffff;
+  box-shadow: none;
+}
+#desk .obsNavCapsule button.active {
+  background: #38bdf8;
+  color: #04101f;
+  font-weight: 700;
+  box-shadow: 0 0 18px rgba(56, 189, 248, 0.36);
+}
+
+/* 3. Floating Top-Right Search & Immersive Actions */
+.obsTopRight {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  z-index: 32;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+.obsSearchBox {
+  position: relative;
+  border-radius: 999px;
+  padding: 0 12px;
+  height: 35px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: 192px;
+}
+.obsSearchIcon {
+  font-size: 14px;
+  color: #7e92ad;
+  line-height: 1;
+}
+.obsSearchBox input {
+  border: none;
+  outline: none;
+  background: transparent;
+  width: 100%;
+  font-size: 11.5px;
+  color: #f1f5f9;
+}
+.obsSearchBox input::placeholder {
+  color: #7e92ad;
+}
+.obsSearchDrop {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  width: 268px;
+  border-radius: 14px;
+  padding: 6px;
+  background: rgba(10, 17, 31, 0.94);
+  backdrop-filter: blur(24px);
+  border: 1px solid rgba(125, 211, 252, 0.24);
+  box-shadow: 0 20px 48px rgba(0, 0, 0, 0.66);
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  z-index: 40;
+}
+#desk .obsSearchDrop button {
+  width: 100%;
+  border: none;
+  background: transparent;
+  padding: 6px 8px;
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  text-align: left;
+  font-size: 11.5px;
+  color: #e2eefc;
+}
+#desk .obsSearchDrop button:hover {
+  background: rgba(56, 189, 248, 0.16);
+  color: #ffffff;
+  box-shadow: none;
+}
+.obsDropTag {
+  font-size: 9.5px;
+  font-weight: 700;
+  padding: 1px 6px;
+  border-radius: 999px;
+  flex-shrink: 0;
+}
+.obsDropTag.isTopic {
+  background: rgba(56, 189, 248, 0.18);
+  color: #7dd3fc;
+}
+.obsDropTag.isEv {
+  background: rgba(251, 191, 36, 0.18);
+  color: #fde68a;
+}
+.obsDropTag.isWord {
+  background: rgba(251, 113, 133, 0.18);
+  color: #fda4af;
+}
+.obsDropEmpty {
+  padding: 8px;
+  font-size: 11px;
+  color: #7e92ad;
+  text-align: center;
+}
+#desk .obsPillBtn {
+  border-radius: 999px;
+  height: 35px;
+  padding: 0 12px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 11.5px;
+  font-weight: 600;
+  color: #e2e8f0;
+  white-space: nowrap;
+  transition: transform 0.15s ease, background 0.18s ease, border-color 0.18s ease;
+}
+#desk .obsPillBtn:hover {
+  transform: translateY(-1px);
+  border-color: rgba(125, 211, 252, 0.44);
+  color: #ffffff;
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.48);
+}
+#desk .obsPillBtn.active,
+#desk .obsPillBtn.isGlow {
+  background: #38bdf8;
+  color: #04101f;
+  border-color: #7dd3fc;
+  font-weight: 700;
+}
+
+/* 4. Slim 48px Floating Vertical Left Tool & Layer Dock */
+.obsLeftDock {
+  position: absolute;
+  left: 16px;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 30;
+  border-radius: 16px;
+  padding: 7px 6px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+#desk .obsDockBtn {
+  position: relative;
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  border-radius: 10px;
+  border: none;
+  background: transparent;
+  color: #b7c9df;
+  font-size: 14.5px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.16s ease;
+}
+#desk .obsDockBtn:hover {
+  background: rgba(148, 163, 184, 0.16);
+  color: #ffffff;
+  box-shadow: none;
+}
+#desk .obsDockBtn.active {
+  background: #38bdf8;
+  color: #04101f;
+  box-shadow: 0 4px 14px rgba(56, 189, 248, 0.34);
+}
+#desk .obsDockBtn.isWarn {
+  background: rgba(251, 113, 133, 0.22);
+  color: #fda4af;
+}
+.obsDockSep {
+  width: 20px;
+  height: 1px;
+  background: rgba(148, 163, 184, 0.2);
+  margin: 2px 0;
+}
+#desk .obsDockBtn::after {
+  content: attr(data-tip);
+  position: absolute;
+  left: 46px;
+  top: 50%;
+  transform: translateY(-50%);
+  background: rgba(10, 17, 32, 0.94);
+  color: #f1f5f9;
+  border: 1px solid rgba(125, 211, 252, 0.24);
+  padding: 5px 10px;
+  border-radius: 8px;
+  font-size: 11px;
+  font-weight: 600;
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.16s ease;
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.5);
+  z-index: 40;
+}
+#desk .obsDockBtn:hover::after {
+  opacity: 1;
+}
+
+/* 5. Floating Left Translucent Camp & Topic Telemetry Island (Hovers right over glowing galaxy!) */
+#desk aside.obsLeftTelemetry {
+  position: absolute;
+  left: 72px;
+  top: 120px;
+  bottom: 88px;
+  width: 206px;
+  z-index: 26;
+  border-radius: 20px;
+  padding: 11px 11px 10px;
+  background: rgba(6, 12, 25, 0.50);
+  backdrop-filter: blur(20px) saturate(160%);
+  -webkit-backdrop-filter: blur(20px) saturate(160%);
+  border: 1px solid rgba(148, 175, 214, 0.15);
+  box-shadow:
+    0 20px 48px rgba(0, 0, 0, 0.46),
+    inset 0 1px 0 rgba(125, 211, 252, 0.12);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  overflow: hidden;
+  transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.24s ease;
+}
+#desk aside.obsLeftTelemetry.collapsed {
+  transform: translateX(-256px);
+  opacity: 0;
+  pointer-events: none;
+}
+.obsLeftHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.obsLeftKicker {
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.7px;
+  text-transform: uppercase;
+  color: #cbd5e1;
+}
+.obsCampStrip {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+}
+.obsCampCol {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+.obsCampCol.isRight {
+  align-items: flex-end;
+}
+.obsCampLbl {
+  font-size: 10px;
+  font-weight: 700;
+}
+.obsCampCol strong {
+  font-size: 15px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+.obsStage .isLib {
+  color: #38bdf8;
+}
+.obsStage .isCon {
+  color: #fb7185;
+}
+.obsStage .isCyan {
+  color: #38bdf8;
+}
+.obsStage .isGold {
+  color: #fbbf24;
+}
+.obsCampBar {
+  display: flex;
+  height: 5px;
+  border-radius: 999px;
+  overflow: hidden;
+  background: rgba(148, 163, 184, 0.14);
+  gap: 2px;
+}
+.obsCampFillL {
+  background: linear-gradient(90deg, #0ea5e9, #38bdf8);
+  border-radius: 999px;
+}
+.obsCampFillC {
+  background: linear-gradient(90deg, #f43f5e, #fb7185);
+  border-radius: 999px;
+}
+.obsSharedLine {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 10.5px;
+  color: #93aecb;
+  padding: 4px 8px;
+  border-radius: 9px;
+  background: rgba(251, 191, 36, 0.08);
+  border: 1px solid rgba(251, 191, 36, 0.18);
+}
+.obsTopicList {
+  flex: 1;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding-right: 2px;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(148, 175, 214, 0.22) transparent;
+}
+#desk .obsTopicRow {
+  width: 100%;
+  border: 1px solid transparent;
+  background: transparent;
+  border-radius: 9px;
+  padding: 4.5px 6px;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  text-align: left;
+  transition: background 0.15s ease, border-color 0.15s ease;
+}
+#desk .obsTopicRow:hover {
+  background: rgba(148, 197, 255, 0.10);
+  box-shadow: none;
+}
+#desk .obsTopicRow.isAct {
+  background: rgba(56, 189, 248, 0.16);
+  border-color: rgba(125, 211, 252, 0.42);
+}
+.obsTopicTop {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+  font-size: 11px;
+  color: #dbeafe;
+}
+.obsTopicName {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: 600;
+}
+.obsTopicDot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+.obsTopicTop b {
+  font-size: 10.5px;
+  color: #93b4d4;
+  font-variant-numeric: tabular-nums;
+}
+.obsTopicDualBar {
+  display: flex;
+  height: 3.5px;
+  border-radius: 999px;
+  background: rgba(148, 163, 184, 0.12);
+  overflow: hidden;
+  gap: 1px;
+}
+.obsTopicDualBar span.isLib {
+  background: #38bdf8;
+}
+.obsTopicDualBar span.isCon {
+  background: #fb7185;
+}
+#desk .obsLeftPeek {
+  position: absolute;
+  left: 72px;
+  top: 122px;
+  z-index: 26;
+  border-radius: 999px;
+  padding: 5px 11px;
+  font-size: 11px;
+  font-weight: 700;
+  color: #7dd3fc;
+}
+#desk .obsLeftPeek:hover {
+  border-color: rgba(125, 211, 252, 0.48);
+  color: #ffffff;
+}
+
+/* 6. Floating Right Observatory Inspector Glass Island (Hovers right over glowing galaxy!) */
+#desk aside.obsInspector {
+  position: absolute;
+  top: 66px;
+  right: 16px;
+  bottom: 16px;
+  width: 342px;
+  z-index: 29;
+  border-radius: 22px;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.24s ease;
+}
+#desk aside.obsInspector.collapsed {
+  transform: translateX(380px);
+  opacity: 0;
+  pointer-events: none;
+}
+.obsInspHead {
+  padding: 12px 14px 10px;
+  border-bottom: 1px solid rgba(148, 163, 184, 0.13);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  flex-shrink: 0;
+}
+.obsInspTitleRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+.obsInspKicker {
+  font-size: 10.5px;
+  font-weight: 800;
+  letter-spacing: 0.85px;
+  color: #f1f5f9;
+  white-space: nowrap;
+}
+.obsInspHeadRight {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+.obsScopeChip {
+  font-size: 10px;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: rgba(148, 163, 184, 0.13);
+  color: #7dd3fc;
+  max-width: 122px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+#desk .obsCloseBtn {
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border-radius: 7px;
+  border: none;
+  background: rgba(148, 163, 184, 0.14);
+  color: #cbd5e1;
+  font-size: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+#desk .obsCloseBtn:hover {
+  background: rgba(148, 163, 184, 0.26);
+  color: #ffffff;
+  box-shadow: none;
+}
+.obsInspTabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 4px;
+  padding: 3px;
+  border-radius: 10px;
+  background: rgba(148, 163, 184, 0.11);
+}
+#desk .obsInspTabs button {
+  border: none;
+  background: transparent;
+  padding: 5.5px 4px;
+  border-radius: 7.5px;
+  font-size: 11px;
+  font-weight: 600;
+  color: #cbd5e1;
+  white-space: nowrap;
+  transition: all 0.18s ease;
+}
+#desk .obsInspTabs button:hover {
+  color: #ffffff;
+  box-shadow: none;
+}
+#desk .obsInspTabs button.active {
+  background: rgba(16, 26, 46, 0.92);
+  color: #ffffff;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.28);
+}
+.obsInspBody {
+  flex: 1;
+  overflow-y: auto;
+  padding: 11px 14px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(148, 175, 214, 0.22) transparent;
+}
+.obsKpiTrio {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 6px;
+}
+.obsKpiCell {
+  background: rgba(18, 29, 50, 0.56);
+  border: 1px solid rgba(148, 163, 184, 0.13);
+  border-radius: 11px;
+  padding: 7px 9px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.obsKpiK {
+  font-size: 9.5px;
+  color: #7e92ad;
+  font-weight: 600;
+}
+.obsKpiV {
+  font-size: 14px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+.obsSection {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.obsSecRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  font-size: 11px;
+  font-weight: 700;
+  color: #f1f5f9;
+}
+.obsSecMeta {
+  font-size: 10px;
+  color: #7e92ad;
+  font-weight: 600;
+}
+#desk .obsLinkBtn {
+  border: none;
+  background: rgba(56, 189, 248, 0.14);
+  color: #7dd3fc;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 10px;
+  font-weight: 700;
+}
+#desk .obsLinkBtn:hover {
+  background: rgba(56, 189, 248, 0.28);
+  color: #ffffff;
+  box-shadow: none;
+}
+.obsMiniSeg {
+  display: inline-flex;
+  gap: 2px;
+  padding: 2px;
+  border-radius: 7px;
+  background: rgba(148, 163, 184, 0.12);
+}
+#desk .obsMiniSeg button {
+  border: none;
+  background: transparent;
+  font-size: 9.5px;
+  font-weight: 600;
+  padding: 2px 7px;
+  border-radius: 5px;
+  color: #cbd5e1;
+}
+#desk .obsMiniSeg button:hover {
+  color: #ffffff;
+  box-shadow: none;
+}
+#desk .obsMiniSeg button.on {
+  background: #38bdf8;
+  color: #04101f;
+  font-weight: 700;
+}
+.obsInnerCard {
+  background: rgba(18, 29, 50, 0.54);
+  border: 1px solid rgba(148, 163, 184, 0.13);
+  border-radius: 12px;
+  padding: 7px 9px;
+}
+.obsKdeSvg {
+  width: 100%;
+  height: 54px;
+  display: block;
+}
+.obsSecCaption {
+  margin: 4px 0 0 !important;
+  font-size: 10px;
+  line-height: 1.4;
+  color: #9bb1cc;
+}
+.obsLolliCard {
+  padding: 4px 6px 5px;
+}
+.obsLolliSvg {
+  width: 100%;
+  height: 86px;
+  display: block;
+}
+.obsLolliItem {
+  cursor: pointer;
+  transition: opacity 0.15s ease;
+}
+.obsLolliItem:hover {
+  opacity: 0.78;
+}
+.obsPtcGrid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 7px;
+}
+.obsPtcBox {
+  background: rgba(18, 29, 50, 0.54);
+  border: 1px solid rgba(148, 163, 184, 0.13);
+  border-radius: 11px;
+  padding: 7px 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.obsPtcTitle {
+  font-size: 10px;
+  font-weight: 700;
+}
+.obsPtcTags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 3px 5px;
+}
+#desk .obsPtcTag {
+  border: none;
+  background: transparent;
+  padding: 1px 4px;
+  border-radius: 5px;
+  font-weight: 700;
+  line-height: 1.3;
+}
+#desk .obsPtcTag:hover {
+  background: rgba(148, 163, 184, 0.16);
+  box-shadow: none;
+}
+.obsLayerGrid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+}
+#desk .obsLayerChip {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 6px 9px;
+  border-radius: 10px;
+  background: rgba(18, 29, 50, 0.54);
+  border: 1px solid rgba(148, 163, 184, 0.14);
+  font-size: 10.5px;
+  font-weight: 600;
+  color: #93a8c4;
+  transition: all 0.16s ease;
+}
+#desk .obsLayerChip.on {
+  color: #f1f5f9;
+  border-color: rgba(56, 189, 248, 0.55);
+  background: rgba(20, 36, 64, 0.72);
+}
+#desk .obsLayerChip:hover {
+  box-shadow: none;
+  border-color: rgba(125, 211, 252, 0.65);
+}
+.obsLayerDot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+.obsLegendBlock {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-top: 2px;
+}
+.obsLegendLabels {
+  display: flex;
+  justify-content: space-between;
+  font-size: 9.5px;
+  color: #8ca4c2;
+  font-weight: 600;
+}
+.obsLegendBar {
+  height: 4px;
+  border-radius: 999px;
+}
+.obsLegendBar.isGroup {
+  background: linear-gradient(90deg, #38bdf8 0%, #2dd4bf 36%, #fbbf24 54%, #fb7185 100%);
+}
+.obsLegendBar.isSent {
+  background: linear-gradient(90deg, #34d399 0%, #94a3b8 50%, #fb7185 100%);
+}
+.obsLegendBar.isTopic {
+  background: linear-gradient(90deg, #5adcc0, #78b6ff, #b39afb, #f39262, #ff96bc);
+}
+
+/* Evidence Tab inside Inspector */
+.obsEvidenceList,
+.obsEventList {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+.obsExCard {
+  background: rgba(18, 29, 50, 0.56);
+  border: 1px solid rgba(148, 163, 184, 0.14);
+  border-radius: 12px;
+  padding: 9px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+.obsExMeta {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 10px;
+}
+.obsExCamp {
+  font-weight: 800;
+  padding: 1px 6px;
+  border-radius: 999px;
+}
+.obsExCamp.isLib {
+  background: rgba(56, 189, 248, 0.18);
+  color: #7dd3fc;
+}
+.obsExCamp.isCon {
+  background: rgba(251, 113, 133, 0.2);
+  color: #fda4af;
+}
+.obsExSent {
+  color: #93aecb;
+  font-weight: 600;
+}
+.obsExDate {
+  color: #7e92ad;
+  font-variant-numeric: tabular-nums;
+  margin-right: auto;
+}
+#desk .obsLocateMini {
+  border: 1px solid rgba(56, 189, 248, 0.36);
+  background: rgba(56, 189, 248, 0.14);
+  color: #7dd3fc;
+  padding: 1.5px 7px;
+  border-radius: 999px;
+  font-size: 10px;
+  font-weight: 700;
+}
+#desk .obsLocateMini:hover {
+  background: #38bdf8;
+  color: #04101f;
+  box-shadow: none;
+}
+.obsExText {
+  margin: 0 !important;
+  font-size: 11px;
+  line-height: 1.5;
+  color: #d6e4f5;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.obsMark {
+  background: rgba(251, 191, 36, 0.24);
+  color: #fde68a;
+  padding: 0 3px;
+  border-radius: 3px;
+  font-weight: 600;
+}
+.obsExFoot {
+  display: flex;
+  justify-content: space-between;
+  font-size: 9.5px;
+  color: #7e92ad;
+}
+.obsExTopic {
+  color: #7dd3fc;
+  font-weight: 600;
+}
+
+/* Events Tab inside Inspector */
+.obsEventCard {
+  background: rgba(18, 29, 50, 0.56);
+  border: 1px solid rgba(148, 163, 184, 0.15);
+  border-radius: 13px;
+  overflow: hidden;
+  transition: border-color 0.18s ease;
+}
+.obsEventCard.isAct {
+  border-color: rgba(56, 189, 248, 0.62);
+  background: rgba(16, 30, 56, 0.78);
+}
+#desk .obsEventMain {
+  width: 100%;
+  border: none;
+  background: transparent;
+  padding: 10px 11px;
+  text-align: left;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+#desk .obsEventMain:hover {
+  background: rgba(56, 189, 248, 0.08);
+  box-shadow: none;
+}
+.obsEventTop {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 12px;
+  color: #f1f5f9;
+}
+.obsEventTop span {
+  font-size: 10px;
+  color: #7e92ad;
+  font-family: ui-monospace, monospace;
+}
+.obsEventDeltas {
+  display: flex;
+  gap: 10px;
+  font-size: 10.5px;
+  font-weight: 700;
+}
+.obsEventPeaks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+.obsPeakUp {
+  font-size: 10px;
+  font-weight: 700;
+  padding: 1.5px 7px;
+  border-radius: 999px;
+  background: rgba(244, 63, 94, 0.22);
+  color: #fda4af;
+}
+.obsPeakDn {
+  font-size: 10px;
+  font-weight: 700;
+  padding: 1.5px 7px;
+  border-radius: 999px;
+  background: rgba(56, 189, 248, 0.18);
+  color: #7dd3fc;
+}
+#desk .obsEventCompareBtn {
+  width: 100%;
+  border: none;
+  border-top: 1px solid rgba(125, 211, 252, 0.24);
+  border-radius: 0;
+  padding: 8px 10px;
+  font-size: 11.5px;
+  font-weight: 800;
+  background: linear-gradient(120deg, #38bdf8, #818cf8);
+  color: #04101f;
+}
+#desk .obsEventCompareBtn:hover {
+  filter: brightness(1.08);
+  box-shadow: none;
+}
+
+/* 7. Floating Bottom Capsule Timeline Scrubber + Expandable ThemeRiver Drawer */
+.obsTimelineWrap {
+  position: absolute;
+  left: 50%;
+  bottom: 16px;
+  transform: translateX(-50%);
+  z-index: 30;
+  width: min(740px, calc(100vw - 140px));
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  transition: left 0.3s ease, width 0.3s ease;
+}
+.obsTimelineWrap.withInsp {
+  left: calc(50% - 148px);
+  width: min(720px, calc(100vw - 456px));
+}
+.obsCapsuleDock {
+  height: 58px;
+  border-radius: 999px;
+  padding: 0 14px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+#desk .obsPlayBtn {
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  border-radius: 50%;
+  border: none;
+  flex-shrink: 0;
+  background: #38bdf8;
+  color: #04101f;
+  font-size: 11.5px;
+  font-weight: 800;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 4px 16px rgba(56, 189, 248, 0.38);
+  transition: transform 0.15s ease;
+}
+#desk .obsPlayBtn:hover {
+  transform: scale(1.07);
+  box-shadow: 0 6px 20px rgba(56, 189, 248, 0.5);
+}
+#desk .obsPlayBtn.isPlaying {
+  background: #fbbf24;
+  color: #1c1204;
+}
+.obsTlReadout {
+  min-width: 106px;
+  display: flex;
+  flex-direction: column;
+  flex-shrink: 0;
+}
+.obsTlQ {
+  font-size: 11.5px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  color: #f1f5f9;
+  white-space: nowrap;
+}
+.obsTlSub {
+  font-size: 9.5px;
+  color: #7e92ad;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.obsMiniTrack {
+  flex: 1;
+  min-width: 96px;
+  height: 40px;
+  cursor: crosshair;
+  touch-action: none;
+}
+.obsMiniTrack svg {
+  width: 100%;
+  height: 40px;
+  display: block;
+}
+.obsQuickEvents {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex-shrink: 0;
+}
+#desk .obsEvPill,
+#desk .obsDockPill {
+  border: 1px solid rgba(148, 163, 184, 0.16);
+  background: rgba(148, 163, 184, 0.11);
+  color: #cbd5e1;
+  padding: 4px 8px;
+  border-radius: 999px;
+  font-size: 10px;
+  font-weight: 700;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+#desk .obsEvPill:hover,
+#desk .obsDockPill:hover {
+  color: #ffffff;
+  border-color: rgba(125, 211, 252, 0.45);
+  box-shadow: none;
+}
+#desk .obsEvPill.on,
+#desk .obsDockPill.on {
+  background: #38bdf8;
+  color: #04101f;
+  border-color: #7dd3fc;
+}
+.obsZoomPill {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex-shrink: 0;
+  font-size: 11px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: #cbd5e1;
+}
+.obsZoomPill span {
+  min-width: 30px;
+  text-align: center;
+}
+#desk .obsZoomBtn {
+  width: 23px;
+  height: 23px;
+  padding: 0;
+  border-radius: 50%;
+  border: 1px solid rgba(148, 163, 184, 0.2);
+  background: rgba(148, 163, 184, 0.12);
+  color: #f1f5f9;
+  font-size: 13px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+#desk .obsZoomBtn:hover {
+  border-color: #38bdf8;
+  color: #ffffff;
+  box-shadow: none;
+}
+
+/* Expandable Floating Frosted-Glass Full ThemeRiver Drawer */
+.obsRiverDrawer {
+  border-radius: 18px;
+  padding: 10px 14px 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  animation: subLensIn 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.obsRiverDrawerHead {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 11.5px;
+  color: #f1f5f9;
+}
+.obsDrawerHint {
+  font-size: 10px;
+  color: #7e92ad;
+  margin-right: auto;
+}
+#desk .obsDrawerPill {
+  border: 1px solid rgba(148, 163, 184, 0.2);
+  background: rgba(148, 163, 184, 0.14);
+  color: #e2e8f0;
+  padding: 2.5px 9px;
+  border-radius: 999px;
+  font-size: 10px;
+  font-weight: 700;
+}
+.obsRiverSvg {
+  width: 100%;
+  height: 112px;
+  display: block;
+  cursor: crosshair;
+  touch-action: none;
+}
+
+/* 8. Floating Eagle-Eye Minimap (automatically positions clear of left rail & dock) */
 .eagleEye {
   position: absolute;
-  left: calc(var(--left, 0%) + 96px);
-  bottom: 36px;
+  left: 74px;
+  bottom: 20px;
   width: 152px;
   height: 104px;
   padding: 5px;
-  border-radius: 13px;
-  background: rgba(7, 15, 29, 0.88);
-  backdrop-filter: blur(20px);
-  border: 1px solid rgba(125, 211, 252, 0.28);
-  box-shadow: 0 14px 32px rgba(0, 0, 0, 0.56);
-  z-index: 5;
+  border-radius: 14px;
+  background: rgba(9, 15, 29, 0.80);
+  backdrop-filter: blur(22px);
+  border: 1px solid rgba(125, 211, 252, 0.24);
+  box-shadow: 0 16px 36px rgba(0, 0, 0, 0.56);
+  z-index: 25;
   opacity: 0;
   pointer-events: none;
   transform: translateY(8px);
-  transition: opacity 0.22s ease, transform 0.22s ease, left 0.3s ease;
+  transition: opacity 0.22s ease, transform 0.22s ease, left 0.3s ease, bottom 0.3s ease;
+}
+.eagleEye.shiftRight {
+  left: 290px;
+  bottom: 86px;
 }
 .eagleEye.visible {
   opacity: 1;
   transform: translateY(0);
 }
-#desk main.atlasRails.floatMap:is(.fold1, .fold3) .eagleEye {
-  left: 98px;
-}
 .eagleEye canvas {
   position: static !important;
   width: 100%;
   height: 100%;
-  border-radius: 8px;
+  border-radius: 9px;
   display: block;
   cursor: default !important;
 }
 
-/* Floating In-Situ Sub-Region Lens (matching user's uploaded image.png!) */
+/* 9. Floating In-Situ Sub-Region Lens (Tethered by 45° cyan leader line!) */
 .subLens {
   position: absolute;
-  top: 52px;
-  right: calc(var(--right, 0%) + 38px);
-  width: 292px;
-  max-height: calc(100% - 122px);
+  top: 68px;
+  right: 374px;
+  width: 296px;
+  max-height: calc(100svh - 158px);
   overflow-y: auto;
   scrollbar-width: thin;
-  z-index: 5;
-  padding: 11px 12px;
-  border-radius: 16px;
-  background: linear-gradient(
-    160deg,
-    rgba(11, 21, 39, 0.88),
-    rgba(7, 13, 26, 0.94)
-  );
-  backdrop-filter: blur(24px) saturate(165%);
-  -webkit-backdrop-filter: blur(24px) saturate(165%);
+  z-index: 27;
+  padding: 11px 13px;
+  border-radius: 18px;
+  background: rgba(9, 15, 29, 0.78);
+  backdrop-filter: blur(26px) saturate(168%);
+  -webkit-backdrop-filter: blur(26px) saturate(168%);
   border: 1px solid rgba(125, 211, 252, 0.26);
   box-shadow:
-    0 20px 50px rgba(0, 0, 0, 0.58),
-    inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    0 22px 54px rgba(0, 0, 0, 0.6),
+    inset 0 1px 0 rgba(125, 211, 252, 0.14);
   display: flex;
   flex-direction: column;
   gap: 7px;
   transition: right 0.3s ease;
   animation: subLensIn 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.obsStage:has(.obsInspector.collapsed) .subLens {
+  right: 22px;
+}
+@keyframes subLensIn {
+  from {
+    opacity: 0;
+    transform: translateY(-6px) scale(0.98);
+  }
 }
 @media (max-height: 820px) {
   .subLens {
@@ -2123,15 +3157,6 @@ html.atlasSwap.atlasZoom::view-transition-old(atlas-content) {
   .subLensKde svg {
     height: 30px;
   }
-}
-@keyframes subLensIn {
-  from {
-    opacity: 0;
-    transform: translateY(-6px) scale(0.98);
-  }
-}
-#desk main.atlasRails.floatMap:is(.fold2, .fold3) .subLens {
-  right: 40px;
 }
 .subLensHead {
   display: flex;
@@ -2146,7 +3171,7 @@ html.atlasSwap.atlasZoom::view-transition-old(atlas-content) {
   color: #7dd3fc;
 }
 .subLensSub {
-  font-size: 10.5px;
+  font-size: 10px;
   color: #93aecb;
   margin-top: 2px;
 }
@@ -2166,7 +3191,7 @@ html.atlasSwap.atlasZoom::view-transition-old(atlas-content) {
   gap: 6px;
 }
 .subLensKpi {
-  background: rgba(20, 34, 58, 0.68);
+  background: rgba(18, 29, 50, 0.62);
   border: 1px solid rgba(148, 184, 224, 0.14);
   border-radius: 9px;
   padding: 5px 7px;
@@ -2192,7 +3217,7 @@ html.atlasSwap.atlasZoom::view-transition-old(atlas-content) {
   color: #fb7185;
 }
 .subLensKde {
-  background: rgba(20, 34, 58, 0.62);
+  background: rgba(18, 29, 50, 0.60);
   border: 1px solid rgba(148, 184, 224, 0.14);
   border-radius: 10px;
   padding: 6px 8px;
@@ -2212,7 +3237,7 @@ html.atlasSwap.atlasZoom::view-transition-old(atlas-content) {
 }
 .subLensKde svg {
   width: 100%;
-  height: 38px;
+  height: 36px;
   display: block;
 }
 .subLensTerms {
@@ -2240,6 +3265,7 @@ html.atlasSwap.atlasZoom::view-transition-old(atlas-content) {
 }
 #desk .subLensTermRow:hover {
   background: rgba(148, 197, 255, 0.12);
+  box-shadow: none;
 }
 .subLensTermRow b {
   width: 54px;
@@ -2251,19 +3277,22 @@ html.atlasSwap.atlasZoom::view-transition-old(atlas-content) {
 }
 .subLensBar {
   flex: 1;
-  height: 5px;
+  height: 4.5px;
   border-radius: 99px;
   background: rgba(148, 184, 224, 0.16);
   overflow: hidden;
 }
+#desk .obsStage .subLensBar i,
 #desk .subLensBar i {
   display: block;
   height: 100%;
   border-radius: 99px;
 }
+#desk .obsStage .subLensBar i.isLib,
 #desk .subLensBar i.isLib {
   background: linear-gradient(90deg, #0ea5e9, #38bdf8);
 }
+#desk .obsStage .subLensBar i.isNeg,
 #desk .subLensBar i.isNeg {
   background: linear-gradient(90deg, #f43f5e, #fb7185);
 }
@@ -2281,7 +3310,7 @@ html.atlasSwap.atlasZoom::view-transition-old(atlas-content) {
   font-weight: 600;
 }
 .subLensEventBox {
-  background: rgba(251, 191, 36, 0.1);
+  background: rgba(251, 191, 36, 0.10);
   border: 1px solid rgba(251, 191, 36, 0.34);
   border-radius: 10px;
   padding: 7px 9px;
@@ -2291,16 +3320,16 @@ html.atlasSwap.atlasZoom::view-transition-old(atlas-content) {
 }
 .subLensEventBox small {
   color: #fde68a !important;
-  font-size: 10.5px !important;
+  font-size: 10px !important;
 }
 #desk .subLensPrimaryBtn {
   width: 100%;
-  padding: 6px 10px;
+  padding: 6.5px 10px;
   border-radius: 8px;
-  font-size: 11.5px;
-  font-weight: 700;
+  font-size: 11px;
+  font-weight: 800;
   background: linear-gradient(120deg, #38bdf8, #818cf8);
-  color: #041222;
+  color: #04101f;
 }
 .subLensActions {
   display: grid;
@@ -2310,13 +3339,13 @@ html.atlasSwap.atlasZoom::view-transition-old(atlas-content) {
 #desk .subLensActions button {
   padding: 5px 6px;
   border-radius: 8px;
-  font-size: 11px;
-  background: rgba(30, 52, 82, 0.72);
+  font-size: 10.5px;
+  background: rgba(24, 42, 72, 0.72);
   color: #cbe3fc;
   border: 1px solid rgba(148, 184, 224, 0.18);
 }
 
-/* Research header buttons (← 返回全域聚焦 + 13 个主题变化) */
+/* Research header buttons in 02 事件演化 */
 .researchBtns {
   display: flex;
   align-items: center;
@@ -2324,9 +3353,9 @@ html.atlasSwap.atlasZoom::view-transition-old(atlas-content) {
   flex-shrink: 0;
 }
 
-/* Upgraded Evidence Excerpt Cards in 01 用词与情感 (matching uploaded 32c409fb...png!) */
+/* Upgraded Focus+Context Evidence Excerpt Cards in 01 用词与情感 */
 #desk .evidCard {
-  background: rgba(9, 18, 34, 0.82);
+  background: rgba(9, 17, 32, 0.84);
   border: 1px solid rgba(148, 184, 224, 0.18);
   border-radius: 12px;
   padding: 8px 10px;
@@ -2393,7 +3422,7 @@ html.atlasSwap.atlasZoom::view-transition-old(atlas-content) {
   margin-top: 0;
   padding: 7px 9px;
   height: clamp(72px, 10vh, 116px);
-  background: rgba(6, 13, 25, 0.68);
+  background: rgba(6, 12, 24, 0.72);
   border-radius: 8px;
   border-left: 2px solid var(--accent);
   color: #dce8f7;
@@ -2471,7 +3500,7 @@ html.atlasSwap.atlasZoom::view-transition-old(atlas-content) {
   border-color: rgba(251, 191, 36, 0.6);
 }
 
-/* Subtle horizontal fade on KWIC concordance spans to avoid harsh edge clipping */
+/* Subtle horizontal fade on KWIC concordance spans */
 #desk .contexts span:first-child {
   mask-image: linear-gradient(90deg, transparent, black 18%);
 }
@@ -2479,20 +3508,67 @@ html.atlasSwap.atlasZoom::view-transition-old(atlas-content) {
   mask-image: linear-gradient(270deg, transparent, black 18%);
 }
 
-@media (max-width: 1099px) {
-  #desk .mapDock {
-    left: 10px;
+/* Compact Laptop Responsive Polish (1280×760 zero-collision layout) */
+@media (max-width: 1380px) {
+  .obsBrandIsland {
+    max-width: 298px;
+    padding: 8px 10px;
   }
-  #desk .floatMap .layers {
-    right: 10px;
-    bottom: 34px;
+  .obsBrandName {
+    font-size: 12.5px;
+  }
+  #desk .obsNavCapsule button {
+    padding: 5.5px 9px;
+    font-size: 11px;
+  }
+  .obsSearchBox {
+    width: 152px;
+  }
+  #desk aside.obsLeftTelemetry {
+    width: 188px;
+    left: 68px;
+    top: 116px;
+    bottom: 84px;
+  }
+  #desk aside.obsInspector {
+    width: 312px;
+  }
+  .obsKpiV {
+    font-size: 12.5px;
+    white-space: nowrap;
   }
   .subLens {
-    right: 10px;
-    width: min(290px, calc(100% - 80px));
+    width: 274px;
+    right: 342px;
   }
+  .obsTimelineWrap.withInsp {
+    left: calc(50% - 142px);
+    width: min(640px, calc(100vw - 420px));
+  }
+  .eagleEye.shiftRight {
+    left: 266px;
+  }
+}
+
+@media (max-width: 1099px) {
+  #desk aside.obsLeftTelemetry,
+  #desk .obsLeftPeek,
+  .obsQuickEvents,
   .eagleEye {
     display: none;
   }
+  .obsSearchBox {
+    width: 136px;
+  }
+  .subLens {
+    right: 16px;
+    width: min(290px, calc(100% - 88px));
+  }
+  .obsTimelineWrap,
+  .obsTimelineWrap.withInsp {
+    left: 50%;
+    width: calc(100vw - 32px);
+  }
 }
+
 
