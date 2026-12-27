@@ -608,8 +608,10 @@ export function EvidenceSpace({scope,rails,folded=0}:{rails?:React.ReactNode;fol
             <b>{picked ? "已选摘录" : "匹配摘录"}</b>
             <button onClick={clear}>取消选择</button>
           </header>
-          <strong>{chosen.length}</strong> 条 ·{" "}
-          {new Set(chosen.map((d) => d.r.share_id)).size} 条分享
+          <strong>{chosen.length}</strong>{" "}
+          <span style={{ whiteSpace: "nowrap" }}>
+            条 · {new Set(chosen.map((d) => d.r.share_id)).size} 条分享
+          </span>
           <div
             className="ratio"
             style={{ background: chosen.length ? colors.C : "#eee" }}

@@ -1,11 +1,26 @@
 import { EvidenceSpace } from "./components/explorer/Explorer";
 import AtlasCrossParticipation from "./components/AtlasCrossParticipation";
-import { useEffect, useState, useRef, useMemo } from "react";
+import SubRegionLens, { type LensTerm } from "./components/SubRegionLens";
+import ObservatoryInspector, {
+  type ColorEncoding,
+  type LayerFlags,
+} from "./components/ObservatoryInspector";
+import ObservatoryTimelineDock from "./components/ObservatoryTimelineDock";
+import {
+  useEffect,
+  useState,
+  useRef,
+  useMemo,
+  type ReactNode,
+  type RefObject,
+  type MutableRefObject,
+} from "react";
 import "./atlas.css";
 import { useLayoutEffect } from "react";
 import { flushSync } from "react-dom";
 type Point = {
   bodyId: number;
+  bodyHash?: string;
   sentiment?: string;
   x: number;
   y: number;
@@ -66,18 +81,362 @@ type Data = {
   windows: Stat[];
   topic_changes: Change[];
 };
+export type ThemeMode = "obsidian" | "alabaster";
+
 const colors =
   "5adcc0 f8b967 78b6ff fa8278 b39afb 43d3ef ff96bc bed972 f39262 929ffc d5af91 88edaa de91f6"
     .split(" ")
     .map((x) => "#" + x);
+const dayColors =
+  "0d9488 d97706 2563eb e11d48 7c3aed 0284c7 db2777 65a30d ea580c 4f46e5 b45309 059669 9333ea"
+    .split(" ")
+    .map((x) => "#" + x);
+
 const events = [
   ["2016-11-08", "2016 大选", "T06"],
   ["2020-05-25", "George Floyd 事件", "T05"],
   ["2020-11-03", "2020 大选", "T06"],
-];
+] as const;
 const pct = (n: number) =>
   Number.isFinite(n) ? (100 * n).toFixed(1) + "%" : "—";
-const ink = (id: string) => colors[Number(id.slice(1)) - 1];
+const ink = (id: string, isDark = true) => {
+  const idx = Number(id.slice(1)) - 1;
+  return (isDark ? colors : dayColors)[idx] || (isDark ? "#38bdf8" : "#2563eb");
+};
+
+function hexToRgb(hex: string): [number, number, number] {
+  const s = hex.startsWith("#") ? hex.slice(1) : hex;
+  const n = parseInt(s, 16);
+  return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+}
+
+// Shared exact Observatory projection framing used by BOTH MapView and Constellation
+// so cover-to-observatory particle convergence lands pixel-for-pixel with zero jump!
+function computeObservatoryMetrics(
+  w: number,
+  h: number,
+  x0: number,
+  x1: number,
+  y0: number,
+  y1: number,
+  fold: number,
+  isObs: boolean,
+) {
+  if (!isObs) {
+    const baseScale =
+      0.9 *
+      Math.min(
+        w / Math.max(1e-5, x1 - x0),
+        h / Math.max(1e-5, y1 - y0),
+      );
+    return { cx0: w / 2, cy0: h / 2, baseScale };
+  }
+  const leftOpen = w >= 1120 && !(fold & 1);
+  const rightOpen = w >= 980 && !(fold & 2);
+  const availW = Math.max(
+    380,
+    w - (rightOpen ? 336 : 72) - (leftOpen ? 236 : 64),
+  );
+  const availH = Math.max(300, h - 144);
+  const baseScale =
+    1.01 *
+    Math.min(
+      availW / Math.max(1e-5, x1 - x0),
+      availH / Math.max(1e-5, y1 - y0),
+    );
+  const cx0 = w / 2 + (leftOpen ? 76 : 16) - (rightOpen ? 122 : 0);
+  const cy0 = h * 0.495;
+  return { cx0, cy0, baseScale };
+}
+
+// Real strongly co-occurring E7 cross-topic pairs for animated glowing filaments
+const E7_FLOW_PAIRS: readonly (readonly [string, string, number])[] = [
+  ["T07", "T10", 1.0],
+  ["T05", "T09", 0.74],
+  ["T05", "T02", 0.6],
+  ["T01", "T04", 0.54],
+  ["T03", "T07", 0.52],
+  ["T10", "T11", 0.46],
+  ["T07", "T12", 0.48],
+  ["T06", "T12", 0.42],
+  ["T08", "T01", 0.38],
+];
+
+// Pre-baked 16x16 radial luminescent sprites (Obsidian additive glow vs Alabaster crisp jewel dot)
+const SPRITE_CACHE = new Map<string, HTMLCanvasElement>();
+function getParticleSprite(hex: string, isDark = true): HTMLCanvasElement {
+  const key = (isDark ? "D:" : "L:") + hex;
+  const hit = SPRITE_CACHE.get(key);
+  if (hit) return hit;
+  const sz = 16;
+  const cv = document.createElement("canvas");
+  cv.width = sz;
+  cv.height = sz;
+  const c = cv.getContext("2d")!;
+  const cx = sz / 2;
+  const grad = c.createRadialGradient(cx, cx, 0.4, cx, cx, cx);
+  if (isDark) {
+    grad.addColorStop(0, "#ffffff");
+    grad.addColorStop(0.24, hex);
+    grad.addColorStop(0.56, hex + "66");
+    grad.addColorStop(1, hex + "00");
+  } else {
+    grad.addColorStop(0, hex);
+    grad.addColorStop(0.46, hex + "dd");
+    grad.addColorStop(0.76, hex + "38");
+    grad.addColorStop(1, hex + "00");
+  }
+  c.fillStyle = grad;
+  c.beginPath();
+  c.arc(cx, cx, cx, 0, Math.PI * 2);
+  c.fill();
+  SPRITE_CACHE.set(key, cv);
+  return cv;
+}
+
+type ObservatoryField = {
+  x0: number;
+  x1: number;
+  y0: number;
+  y1: number;
+  mistCanvas: HTMLCanvasElement | null;
+  isoLevels: { li: number; segs: [number, number, number, number][] }[];
+};
+
+function buildObservatoryField(
+  pts: Point[],
+  colorMode: ColorEncoding,
+  isDark = true,
+): ObservatoryField {
+  if (!pts.length || typeof document === "undefined") {
+    return { x0: -1, x1: 1, y0: -1, y1: 1, mistCanvas: null, isoLevels: [] };
+  }
+  let x0 = Infinity,
+    x1 = -Infinity,
+    y0 = Infinity,
+    y1 = -Infinity;
+  for (const p of pts) {
+    if (p.x < x0) x0 = p.x;
+    if (p.x > x1) x1 = p.x;
+    if (p.y < y0) y0 = p.y;
+    if (p.y > y1) y1 = p.y;
+  }
+  const padX = Math.max(0.5, (x1 - x0) * 0.08);
+  const padY = Math.max(0.5, (y1 - y0) * 0.08);
+  x0 -= padX;
+  x1 += padX;
+  y0 -= padY;
+  y1 += padY;
+
+  const W = 96,
+    H = 72;
+  const rawD = new Float32Array(W * H);
+  const rawA = new Float32Array(W * H);
+  const rawB = new Float32Array(W * H);
+  const isTopicMode = colorMode === "topic";
+  const rawR = isTopicMode ? new Float32Array(W * H) : null;
+  const rawG = isTopicMode ? new Float32Array(W * H) : null;
+  const rawBl = isTopicMode ? new Float32Array(W * H) : null;
+  const topicRgb = (isDark ? colors : dayColors).map(hexToRgb);
+  const invX = (W - 1) / Math.max(1e-5, x1 - x0);
+  const invY = (H - 1) / Math.max(1e-5, y1 - y0);
+
+  for (let i = 0; i < pts.length; i++) {
+    const p = pts[i];
+    const gx = Math.max(0, Math.min(W - 1, Math.round((p.x - x0) * invX)));
+    const gy = Math.max(0, Math.min(H - 1, Math.round((y1 - p.y) * invY)));
+    const idx = gy * W + gx;
+    rawD[idx] += 1;
+    if (isTopicMode && rawR && rawG && rawBl) {
+      const ti = Math.max(0, Math.min(topicRgb.length - 1, Number(p.primaryTopic.slice(1)) - 1));
+      const rgb = topicRgb[ti] || [56, 189, 248];
+      rawR[idx] += rgb[0];
+      rawG[idx] += rgb[1];
+      rawBl[idx] += rgb[2];
+    } else if (colorMode === "sentiment") {
+      if (p.sentiment === "positive") rawA[idx] += 1;
+      else if (p.sentiment === "negative") rawB[idx] += 1;
+    } else {
+      // Weight Liberal shares higher so both camps illuminate the ideological gradient visibly
+      if (p.shareByGroup.liberal > 0) rawA[idx] += 4.2;
+      if (p.shareByGroup.conservative > 0) rawB[idx] += 1.0;
+    }
+  }
+
+  // Fast separable 1D Gaussian blur (sigma = 2.0, radius = 6)
+  const rad = 6;
+  const k1d = Array.from({ length: rad * 2 + 1 }, (_, i) =>
+    Math.exp(-((i - rad) ** 2) / 8),
+  );
+  const blur2d = (src: Float32Array) => {
+    const tmp = new Float32Array(W * H);
+    const dst = new Float32Array(W * H);
+    for (let y = 0; y < H; y++) {
+      const row = y * W;
+      for (let x = 0; x < W; x++) {
+        let sum = 0;
+        const lo = Math.max(0, x - rad),
+          hi = Math.min(W - 1, x + rad);
+        for (let k = lo; k <= hi; k++) sum += src[row + k] * k1d[k - x + rad];
+        tmp[row + x] = sum;
+      }
+    }
+    for (let y = 0; y < H; y++) {
+      const lo = Math.max(0, y - rad),
+        hi = Math.min(H - 1, y + rad);
+      for (let x = 0; x < W; x++) {
+        let sum = 0;
+        for (let k = lo; k <= hi; k++) sum += tmp[k * W + x] * k1d[k - y + rad];
+        dst[y * W + x] = sum;
+      }
+    }
+    return dst;
+  };
+
+  const dens = blur2d(rawD);
+  const fldA = isTopicMode ? null : blur2d(rawA);
+  const fldB = isTopicMode ? null : blur2d(rawB);
+  const fldR = rawR ? blur2d(rawR) : null;
+  const fldG = rawG ? blur2d(rawG) : null;
+  const fldBl = rawBl ? blur2d(rawBl) : null;
+  let maxD = 1e-6;
+  for (let i = 0; i < dens.length; i++) if (dens[i] > maxD) maxD = dens[i];
+
+  // Build bilinear continuous atmospheric KDE nebula / watercolor texture (384x288)
+  const loCv = document.createElement("canvas");
+  loCv.width = W;
+  loCv.height = H;
+  const loCtx = loCv.getContext("2d")!;
+  const img = loCtx.createImageData(W, H);
+  const d = img.data;
+  for (let i = 0; i < W * H; i++) {
+    const dn = dens[i] / maxD;
+    if (dn < 0.028) continue;
+    let r: number, g: number, b: number;
+    if (isTopicMode && fldR && fldG && fldBl) {
+      const norm = dens[i] + 1e-6;
+      r = Math.min(255, fldR[i] / norm);
+      g = Math.min(255, fldG[i] / norm);
+      b = Math.min(255, fldBl[i] / norm);
+    } else if (colorMode === "sentiment" && fldA && fldB) {
+      const bal = fldA[i] / (fldA[i] + fldB[i] + 1e-6);
+      if (bal >= 0.5) {
+        const t = Math.min(1, (bal - 0.5) * 2.4);
+        r = isDark ? 36 + 16 * t : 16 + 0 * t;
+        g = isDark ? 172 + 39 * t : 168 + 16 * t;
+        b = isDark ? 166 - 13 * t : 138 - 10 * t;
+      } else {
+        const t = Math.min(1, (0.5 - bal) * 2.4);
+        r = isDark ? 36 + 208 * t : 20 + 205 * t;
+        g = isDark ? 172 - 109 * t : 164 - 135 * t;
+        b = isDark ? 166 - 72 * t : 136 - 64 * t;
+      }
+    } else if (fldA && fldB) {
+      const bal = fldA[i] / (fldA[i] + fldB[i] + 1e-6);
+      if (bal >= 0.5) {
+        const t = Math.min(1, (bal - 0.5) * 2.3);
+        r = isDark ? 22 + 34 * t : 37 + 12 * t;
+        g = isDark ? 182 + 10 * t : 148 - 32 * t;
+        b = isDark ? 180 + 70 * t : 196 + 44 * t;
+      } else {
+        const t = Math.min(1, (0.5 - bal) * 2.3);
+        r = isDark ? 22 + 222 * t : 37 + 190 * t;
+        g = isDark ? 182 - 119 * t : 148 - 114 * t;
+        b = isDark ? 180 - 82 * t : 196 - 122 * t;
+      }
+    } else {
+      r = 56;
+      g = 189;
+      b = 248;
+    }
+    const alpha = isDark
+      ? Math.pow(dn, 1.2) * (isTopicMode ? 0.52 : 0.48)
+      : Math.pow(dn, 1.32) * (isTopicMode ? 0.30 : 0.25);
+    const o = i * 4;
+    d[o] = r;
+    d[o + 1] = g;
+    d[o + 2] = b;
+    d[o + 3] = Math.round(alpha * 255);
+  }
+  loCtx.putImageData(img, 0, 0);
+  const hiCv = document.createElement("canvas");
+  hiCv.width = W * 4;
+  hiCv.height = H * 4;
+  const hiCtx = hiCv.getContext("2d")!;
+  hiCtx.imageSmoothingEnabled = true;
+  hiCtx.imageSmoothingQuality = "high";
+  hiCtx.filter = "blur(4px)";
+  hiCtx.drawImage(loCv, 0, 0, hiCv.width, hiCv.height);
+
+  // Extract 11 crisp marching-squares isoline contour levels in world coordinates
+  const thresholds = [0.05, 0.1, 0.16, 0.23, 0.31, 0.4, 0.5, 0.6, 0.71, 0.82, 0.91];
+  const wx = (gx: number) => x0 + (gx / (W - 1)) * (x1 - x0);
+  const wy = (gy: number) => y1 - (gy / (H - 1)) * (y1 - y0);
+  const isoLevels = thresholds.map((f, li) => {
+    const thr = maxD * f;
+    const segs: [number, number, number, number][] = [];
+    for (let y = 0; y < H - 1; y++) {
+      for (let x = 0; x < W - 1; x++) {
+        const idx = y * W + x;
+        const tl = dens[idx],
+          tr = dens[idx + 1],
+          br = dens[idx + W + 1],
+          bl = dens[idx + W];
+        const mask =
+          (tl >= thr ? 8 : 0) |
+          (tr >= thr ? 4 : 0) |
+          (br >= thr ? 2 : 0) |
+          (bl >= thr ? 1 : 0);
+        if (mask === 0 || mask === 15) continue;
+        const ip = (a: number, b: number) => (thr - a) / (b - a || 1e-6);
+        const T: [number, number] = [wx(x + ip(tl, tr)), wy(y)];
+        const R: [number, number] = [wx(x + 1), wy(y + ip(tr, br))];
+        const B: [number, number] = [wx(x + ip(bl, br)), wy(y + 1)];
+        const L: [number, number] = [wx(x), wy(y + ip(tl, bl))];
+        const pushSeg = (a: [number, number], b: [number, number]) =>
+          segs.push([a[0], a[1], b[0], b[1]]);
+        switch (mask) {
+          case 1:
+          case 14:
+            pushSeg(L, B);
+            break;
+          case 2:
+          case 13:
+            pushSeg(B, R);
+            break;
+          case 3:
+          case 12:
+            pushSeg(L, R);
+            break;
+          case 4:
+          case 11:
+            pushSeg(T, R);
+            break;
+          case 5:
+            pushSeg(L, T);
+            pushSeg(B, R);
+            break;
+          case 6:
+          case 9:
+            pushSeg(T, B);
+            break;
+          case 7:
+          case 8:
+            pushSeg(L, T);
+            break;
+          case 10:
+            pushSeg(L, B);
+            pushSeg(T, R);
+            break;
+        }
+      }
+    }
+    return { li, segs };
+  });
+
+  return { x0, x1, y0, y1, mistCanvas: hiCv, isoLevels };
+}
+
 async function get(path: string) {
   const r = await fetch(import.meta.env.BASE_URL + "data/" + path);
   if (!r.ok) throw Error(path);
@@ -93,6 +452,19 @@ type Brush = {
   ids: Set<number> | null;
   change: (v: Set<number> | null) => void;
 };
+type FocusTarget = {
+  seq: number;
+  x?: number;
+  y?: number;
+  topic?: string;
+  bodyId?: number;
+  k?: number;
+};
+type RippleBadge = {
+  topic: string;
+  text: string;
+  color: string;
+};
 function MapView({
   method,
   brush,
@@ -102,6 +474,21 @@ function MapView({
   points,
   topic,
   pick,
+  fold = 0,
+  focusTarget,
+  focusedPoint,
+  onPointFocus,
+  rippleBadges,
+  lensNode,
+  lensRef,
+  subLensOn,
+  onToggleSubLens,
+  colorMode = "group",
+  layers,
+  onToggleLayer,
+  onZoomPct,
+  zoomControlRef,
+  theme = "obsidian",
 }: {
   method?: string;
   brush?: Brush;
@@ -111,22 +498,135 @@ function MapView({
   topic: string;
   topics: Topic[];
   pick: (id: string) => void;
+  fold?: number;
+  focusTarget?: FocusTarget | null;
+  focusedPoint?: Point | null;
+  onPointFocus?: (p: Point | null) => void;
+  rippleBadges?: RippleBadge[];
+  lensNode?: ReactNode;
+  lensRef?: RefObject<HTMLDivElement>;
+  subLensOn?: boolean;
+  onToggleSubLens?: () => void;
+  colorMode?: ColorEncoding;
+  layers?: LayerFlags;
+  onToggleLayer?: (key: keyof LayerFlags) => void;
+  onZoomPct?: (pct: number) => void;
+  zoomControlRef?: MutableRefObject<(factor: number) => void>;
+  theme?: ThemeMode;
 }) {
+  const isDark = theme !== "alabaster";
   const [tool, setTool] = useState("平移");
   const lastMethod = useRef(method);
   const positions = useRef(new Map<number, { x: number; y: number }>());
   const camera = useRef({ k: 1, x: 0, y: 0 });
+  const targetCamera = useRef({ k: 1, x: 0, y: 0 });
   const percent = useRef<HTMLOutputElement>(null);
   const dragged = useRef(false);
   const zoom = useRef((_factor: number) => {});
+  const flyRef = useRef((_wx: number, _wy: number, _k: number) => {});
   const [lens, L] = useState(false),
-    [terrain, D] = useState(true),
-    [labels, N] = useState(true);
+    [terrainLocal, D] = useState(true),
+    [labelsLocal, N] = useState(true);
+  const showPts = layers ? layers.pts : true;
+  const terrain = layers ? layers.iso : terrainLocal;
+  const showMist = layers ? layers.mist : Boolean(brush);
+  const showArcs = layers ? layers.arc : Boolean(brush);
+  const labels = layers ? layers.labels : labelsLocal;
+  const effectiveColor: ColorEncoding = brush ? colorMode : "topic";
+  const obsField = useMemo(
+    () => (brush ? buildObservatoryField(all, effectiveColor, isDark) : null),
+    [brush ? all : null, brush ? method : "", brush ? effectiveColor : "", isDark],
+  );
+  const [zoomed, setZoomed] = useState(false);
   const halo = useRef<HTMLDivElement>(null),
     ref = useRef<HTMLCanvasElement>(null),
+    fxRef = useRef<HTMLCanvasElement>(null),
+    eagleRef = useRef<HTMLCanvasElement>(null),
     tip = useRef<HTMLDivElement>(null);
+  const brushWorldRef = useRef<[number, number, number, number] | null>(null);
+  const ripplesRef = useRef<{ wx: number; wy: number; color: string; born: number }[]>([]);
+  const pointerRef = useRef<{ sx: number; sy: number; wx: number; wy: number } | null>(null);
+  const tagsRef = useRef<{ id: string; x: number; y: number; w: number }[]>([]);
+  const projRef = useRef<{
+    w: number;
+    h: number;
+    cx0: number;
+    cy0: number;
+    baseScale: number;
+    midX: number;
+    midY: number;
+    x0: number;
+    x1: number;
+    y0: number;
+    y1: number;
+    anchors: { id: string; wx: number; wy: number; count: number; name: string }[];
+    baseCanvas: HTMLCanvasElement | null;
+    initialCam: { k: number; x: number; y: number };
+  }>({
+    w: 0,
+    h: 0,
+    cx0: 0,
+    cy0: 0,
+    baseScale: 1,
+    midX: 0,
+    midY: 0,
+    x0: -1,
+    x1: 1,
+    y0: -1,
+    y1: 1,
+    anchors: [],
+    baseCanvas: null,
+    initialCam: { k: 1, x: 0, y: 0 },
+  });
+
+  const cbRef = useRef({ pick, onPointFocus, onZoomPct, brushChange: brush?.change });
+  cbRef.current = { pick, onPointFocus, onZoomPct, brushChange: brush?.change };
+  const hasBrush = Boolean(brush);
+  const brushIds = brush?.ids ?? null;
+
+  useEffect(() => {
+    if (!brushIds) brushWorldRef.current = null;
+  }, [brushIds]);
+
+  useEffect(() => {
+    if (!focusTarget) return;
+    const pr = projRef.current;
+    let wx = focusTarget.x;
+    let wy = focusTarget.y;
+    let color = focusTarget.topic ? ink(focusTarget.topic) : "#38bdf8";
+    if ((wx == null || wy == null) && focusTarget.bodyId != null) {
+      const found =
+        points.find((p) => p.bodyId === focusTarget.bodyId) ||
+        all.find((p) => p.bodyId === focusTarget.bodyId);
+      if (found) {
+        wx = found.x;
+        wy = found.y;
+        color = ink(found.primaryTopic);
+      }
+    }
+    if ((wx == null || wy == null) && focusTarget.topic) {
+      const anc = pr.anchors.find((a) => a.id === focusTarget.topic);
+      if (anc) {
+        wx = anc.wx;
+        wy = anc.wy;
+      } else {
+        const grp = all.filter((p) => p.primaryTopic === focusTarget.topic);
+        if (grp.length) {
+          wx = grp.reduce((s, p) => s + p.x, 0) / grp.length;
+          wy = grp.reduce((s, p) => s + p.y, 0) / grp.length;
+        }
+      }
+    }
+    if (wx != null && wy != null) {
+      ripplesRef.current.push({ wx, wy, color, born: performance.now() });
+      if (ripplesRef.current.length > 12) ripplesRef.current.shift();
+      flyRef.current(wx, wy, focusTarget.k ?? 1.75);
+    }
+  }, [focusTarget]);
+
   useLayoutEffect(() => {
     const el = ref.current!,
+      fxEl = fxRef.current,
       info = tip.current!,
       c = el.getContext("2d")!;
     const xs = all.map((p) => p.x),
@@ -135,14 +635,556 @@ function MapView({
       x1 = Math.max(...xs),
       y0 = Math.min(...ys),
       y1 = Math.max(...ys);
+    const midX = (x1 + x0) / 2,
+      midY = (y1 + y0) / 2;
     let raf = 0,
-      timer = 0,
-      single = 0;
-    let flight = 0;
+      spring = 0,
+      single = 0,
+      flight = 0,
+      fxLoop = 0;
     const cam = camera.current;
+    const target = targetCamera.current;
     let path: number[][] = [],
       action = "",
       moved = false;
+    let base: HTMLCanvasElement | null = null;
+    let initial = { ...cam };
+
+    function metrics(w: number, h: number) {
+      return computeObservatoryMetrics(w, h, x0, x1, y0, y1, fold, Boolean(brush));
+    }
+
+    function worldToScreen(wx: number, wy: number, w: number, h: number, cObj = cam) {
+      const { cx0, cy0, baseScale } = metrics(w, h);
+      const scale = cObj.k * baseScale;
+      return [
+        cx0 + cObj.x * w + scale * (wx - midX),
+        cy0 + cObj.y * h - scale * (wy - midY),
+      ] as const;
+    }
+
+    function screenToWorld(sx: number, sy: number, w: number, h: number, cObj = cam) {
+      const { cx0, cy0, baseScale } = metrics(w, h);
+      const scale = cObj.k * baseScale;
+      return [
+        midX + (sx - cx0 - cObj.x * w) / scale,
+        midY - (sy - cy0 - cObj.y * h) / scale,
+      ] as const;
+    }
+
+    function paintEagle(w: number, h: number) {
+      const ec = eagleRef.current;
+      if (!ec || !brush || cam.k <= 1.2 || !base) return;
+      const ew = 148,
+        eh = 100;
+      if (ec.width !== ew * 2) {
+        ec.width = ew * 2;
+        ec.height = eh * 2;
+      }
+      const g = ec.getContext("2d")!;
+      g.setTransform(2, 0, 0, 2, 0, 0);
+      g.clearRect(0, 0, ew, eh);
+      g.fillStyle = isDark ? "rgba(5, 10, 20, 0.90)" : "rgba(248, 250, 252, 0.95)";
+      g.fillRect(0, 0, ew, eh);
+      const fx0 = obsField?.x0 ?? x0,
+        fx1 = obsField?.x1 ?? x1,
+        fy0 = obsField?.y0 ?? y0,
+        fy1 = obsField?.y1 ?? y1;
+      if (obsField?.mistCanvas) {
+        g.globalAlpha = isDark ? 0.88 : 0.92;
+        g.drawImage(obsField.mistCanvas, 4, 4, ew - 8, eh - 8);
+        g.globalAlpha = 1;
+      }
+      const mx = (wx: number) => 4 + ((wx - fx0) / Math.max(1e-5, fx1 - fx0)) * (ew - 8);
+      const my = (wy: number) => 4 + ((fy1 - wy) / Math.max(1e-5, fy1 - fy0)) * (eh - 8);
+      const [wxL, wyT] = screenToWorld(0, 0, w, h, cam);
+      const [wxR, wyB] = screenToWorld(w, h, w, h, cam);
+      const rx = Math.max(2, mx(wxL));
+      const ry = Math.max(2, my(wyT));
+      const rw = Math.min(ew - 4 - rx, mx(wxR) - rx);
+      const rh = Math.min(eh - 4 - ry, my(wyB) - ry);
+      g.fillStyle = isDark ? "rgba(56, 189, 248, 0.16)" : "rgba(37, 99, 235, 0.14)";
+      g.strokeStyle = isDark ? "#38bdf8" : "#2563eb";
+      g.lineWidth = 1.4;
+      g.fillRect(rx, ry, Math.max(6, rw), Math.max(6, rh));
+      g.strokeRect(rx, ry, Math.max(6, rw), Math.max(6, rh));
+      const badgeTxt = `鹰眼 · ${cam.k.toFixed(1)}×`;
+      g.font = "700 8.5px ui-monospace, monospace";
+      const bw = g.measureText(badgeTxt).width + 10;
+      g.fillStyle = isDark ? "rgba(5, 10, 20, 0.86)" : "rgba(255, 255, 255, 0.94)";
+      g.beginPath();
+      g.roundRect(4, 4, bw, 14, 4);
+      g.fill();
+      g.fillStyle = isDark ? "#7dd3fc" : "#1d4ed8";
+      g.fillText(badgeTxt, 9, 13.5);
+    }
+
+    function paintFx(now: number) {
+      if (!fxEl) return;
+      const w = el.clientWidth,
+        h = el.clientHeight;
+      if (!w || !h) return;
+      if (fxEl.width !== 2 * w || fxEl.height !== 2 * h) {
+        fxEl.width = 2 * w;
+        fxEl.height = 2 * h;
+      }
+      const g = fxEl.getContext("2d")!;
+      g.setTransform(2, 0, 0, 2, 0, 0);
+      g.clearRect(0, 0, w, h);
+
+      const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+      const pr = projRef.current;
+      let keepAlive = false;
+      const animT = now * 0.001;
+      const accentCyan = isDark ? "#38bdf8" : "#2563eb";
+
+      // 0. Animated E7 Cross-Topic Co-Occurrence Luminous Flow Arcs + Traveling Photons
+      if (brush && showArcs && pr.anchors.length > 2) {
+        const byTopic = new Map(pr.anchors.map((a) => [a.id, a]));
+        const hasFilter = Boolean(topic || brush.ids || focusedPoint);
+        g.save();
+        for (let li = 0; li < E7_FLOW_PAIRS.length; li++) {
+          const [idA, idB, weight] = E7_FLOW_PAIRS[li];
+          const a = byTopic.get(idA),
+            b = byTopic.get(idB);
+          if (!a || !b) continue;
+          const [ax, ay] = worldToScreen(a.wx, a.wy, w, h, cam);
+          const [bx, by] = worldToScreen(b.wx, b.wy, w, h, cam);
+          const mx = (ax + bx) / 2,
+            my = (ay + by) / 2;
+          const dx = bx - ax,
+            dy = by - ay;
+          const cpx = mx - dy * 0.22,
+            cpy = my + dx * 0.22;
+          const isFocus =
+            Boolean(topic) && (topic === idA || topic === idB);
+
+          const grad = g.createLinearGradient(ax, ay, bx, by);
+          if (effectiveColor === "topic") {
+            grad.addColorStop(0, ink(idA, isDark));
+            grad.addColorStop(1, ink(idB, isDark));
+          } else if (isDark) {
+            grad.addColorStop(0, "rgba(56, 189, 248, 0.90)");
+            grad.addColorStop(0.5, "rgba(45, 212, 191, 0.92)");
+            grad.addColorStop(1, "rgba(251, 113, 133, 0.90)");
+          } else {
+            grad.addColorStop(0, "rgba(37, 99, 235, 0.78)");
+            grad.addColorStop(0.5, "rgba(13, 148, 136, 0.80)");
+            grad.addColorStop(1, "rgba(225, 29, 72, 0.78)");
+          }
+
+          g.beginPath();
+          g.moveTo(ax, ay);
+          g.quadraticCurveTo(cpx, cpy, bx, by);
+          g.strokeStyle = grad;
+          g.globalAlpha = isFocus
+            ? isDark ? 0.9 : 0.85
+            : hasFilter
+              ? 0.12
+              : isDark ? 0.34 : 0.28;
+          g.lineWidth = isFocus ? 2.4 : 0.9 + weight * 1.2;
+          g.stroke();
+
+          if (!reduced && (isFocus || !hasFilter)) {
+            keepAlive = true;
+            const t = (animT * (0.18 + li * 0.022) + li * 0.27) % 1;
+            const u = 1 - t;
+            const px = u * u * ax + 2 * u * t * cpx + t * t * bx;
+            const py = u * u * ay + 2 * u * t * cpy + t * t * by;
+            g.globalAlpha = isFocus ? 1.0 : 0.82;
+            const prR = isFocus ? 8.5 : 5.5;
+            const pg = g.createRadialGradient(px, py, 0.5, px, py, prR);
+            pg.addColorStop(0, "#ffffff");
+            pg.addColorStop(0.45, accentCyan);
+            pg.addColorStop(1, isDark ? "rgba(56, 189, 248, 0)" : "rgba(37, 99, 235, 0)");
+            g.fillStyle = pg;
+            g.beginPath();
+            g.arc(px, py, prR, 0, Math.PI * 2);
+            g.fill();
+          }
+        }
+        g.restore();
+      }
+
+      // 1. Subtle brushed box outline (persists while spatial brush is active!)
+      const bb = brushWorldRef.current;
+      let anchorScreen: [number, number] | null = null;
+      if (brush?.ids && bb) {
+        const [sx0, sy0] = worldToScreen(bb[0], bb[3], w, h, cam);
+        const [sx1, sy1] = worldToScreen(bb[2], bb[1], w, h, cam);
+        g.save();
+        g.fillStyle = isDark ? "rgba(56, 189, 248, 0.08)" : "rgba(37, 99, 235, 0.08)";
+        g.fillRect(sx0, sy0, sx1 - sx0, sy1 - sy0);
+        g.strokeStyle = accentCyan;
+        g.lineWidth = 1.8;
+        g.setLineDash([6, 4]);
+        g.strokeRect(sx0, sy0, sx1 - sx0, sy1 - sy0);
+        g.setLineDash([]);
+        for (const [cx, cy] of [
+          [sx0, sy0],
+          [sx1, sy0],
+          [sx0, sy1],
+          [sx1, sy1],
+        ]) {
+          g.fillStyle = accentCyan;
+          g.fillRect(cx - 3.5, cy - 3.5, 7, 7);
+        }
+        g.restore();
+        anchorScreen = [sx1, sy0 + (sy1 - sy0) * 0.24];
+      }
+
+      // 2. Continuous water-ripple sonar waves on active topic / focused point / event peaks
+      const drawSonar = (
+        sx: number,
+        sy: number,
+        color: string,
+        maxR: number,
+        speed = 0.00062,
+        rings = 3,
+      ) => {
+        if (sx < -maxR || sx > w + maxR || sy < -maxR || sy > h + maxR) return;
+        for (let k = 0; k < rings; k++) {
+          const ph = reduced ? 0.35 + k * 0.22 : (now * speed + k / rings) % 1;
+          const ease = 1 - Math.pow(1 - ph, 2.2);
+          const rad = 7 + ease * maxR;
+          g.beginPath();
+          g.arc(sx, sy, rad, 0, Math.PI * 2);
+          g.strokeStyle = color;
+          g.globalAlpha = (1 - ph) * (isDark ? 0.78 : 0.82);
+          g.lineWidth = 2.2 - ph * 1.35;
+          g.stroke();
+        }
+        g.globalAlpha = 1;
+        g.beginPath();
+        g.arc(sx, sy, 4.5, 0, Math.PI * 2);
+        g.fillStyle = "#ffffff";
+        g.fill();
+        g.lineWidth = 2.1;
+        g.strokeStyle = color;
+        g.stroke();
+      };
+
+      // Transient click/fly water-ripple bursts
+      const aliveRipples: typeof ripplesRef.current = [];
+      for (const rp of ripplesRef.current) {
+        const age = now - rp.born;
+        if (age > 2400) continue;
+        aliveRipples.push(rp);
+        keepAlive = true;
+        const [sx, sy] = worldToScreen(rp.wx, rp.wy, w, h, cam);
+        for (let k = 0; k < 3; k++) {
+          const local = (age - k * 280) / 1550;
+          if (local <= 0 || local >= 1) continue;
+          const ease = 1 - Math.pow(1 - local, 2.4);
+          g.beginPath();
+          g.arc(sx, sy, 6 + ease * 68, 0, Math.PI * 2);
+          g.strokeStyle = rp.color;
+          g.globalAlpha = (1 - local) * 0.88;
+          g.lineWidth = 2.4 - local * 1.5;
+          g.stroke();
+        }
+        g.globalAlpha = 1;
+      }
+      ripplesRef.current = aliveRipples;
+
+      // Persistent focused point beacon & ripple
+      if (focusedPoint) {
+        const [sx, sy] = worldToScreen(focusedPoint.x, focusedPoint.y, w, h, cam);
+        drawSonar(sx, sy, accentCyan, 48, 0.00072, 3);
+        keepAlive = !reduced;
+        if (!anchorScreen) anchorScreen = [sx, sy];
+      }
+
+      // Event surging/retreating peak sonar waves & floating delta pills
+      if (rippleBadges && rippleBadges.length > 0) {
+        keepAlive = !reduced;
+        rippleBadges.forEach((rb, idx) => {
+          const anc = pr.anchors.find((a) => a.id === rb.topic);
+          if (!anc) return;
+          const [sx, sy] = worldToScreen(anc.wx, anc.wy, w, h, cam);
+          drawSonar(sx, sy, rb.color, 68, 0.00056 + idx * 0.00006, 3);
+          if (idx === 0 && !anchorScreen) anchorScreen = [sx, sy];
+          g.font = "700 11px system-ui, sans-serif";
+          const tw = g.measureText(rb.text).width + 18;
+          const bx = Math.max(76, Math.min(w - tw - 20, sx - tw / 2));
+          const by = Math.max(72, sy - 46);
+          g.fillStyle = rb.color;
+          g.beginPath();
+          g.roundRect(bx, by, tw, 23, 999);
+          g.fill();
+          g.fillStyle = "#ffffff";
+          g.textAlign = "center";
+          g.fillText(rb.text, bx + tw / 2, by + 15.5);
+        });
+      } else if (topic) {
+        const anc = pr.anchors.find((a) => a.id === topic);
+        if (anc) {
+          const [sx, sy] = worldToScreen(anc.wx, anc.wy, w, h, cam);
+          drawSonar(
+            sx,
+            sy,
+            effectiveColor === "topic" ? ink(topic, isDark) : accentCyan,
+            56,
+            0.00052,
+            3,
+          );
+          keepAlive = !reduced;
+          if (!anchorScreen) anchorScreen = [sx, sy];
+        }
+      }
+
+      // 2.5 Crisp 1:1 Cartographic Semantic Territory Pills on fxLayer
+      // Includes fast 14-iteration 2D bounding-box repulsion so PCA & UMAP labels NEVER collide!
+      if (brush && labels && w > 520 && h > 220) {
+        const leftOpen = w >= 1120 && !(fold & 1);
+        const rightOpen = w >= 980 && !(fold & 2);
+        const minX = leftOpen ? 290 : 82;
+        const maxX = rightOpen ? w - 374 : w - 26;
+        const minY = 78;
+        const maxY = h - 92;
+        const showDot = effectiveColor === "topic";
+
+        const items: {
+          id: string;
+          sx: number;
+          sy: number;
+          lx: number;
+          ly: number;
+          bw: number;
+          bh: number;
+          isAct: boolean;
+          col: string;
+          labelTitle: string;
+        }[] = [];
+
+        for (const a of pr.anchors) {
+          const [sx, sy] = worldToScreen(a.wx, a.wy, w, h, cam);
+          if (sx < 54 || sx > w - 18 || sy < 56 || sy > h - 76) continue;
+          const isAct = topic === a.id;
+          const col = showDot ? ink(a.id, isDark) : accentCyan;
+          const labelTitle = `${a.id} ${a.name}`;
+          g.font = (isAct ? "700 12px" : "600 11px") + " system-ui, sans-serif";
+          const tw = g.measureText(labelTitle).width;
+          const bw = tw + (showDot ? 30 : 22);
+          const bh = isAct ? 26 : 23;
+          items.push({
+            id: a.id,
+            sx,
+            sy,
+            lx: Math.max(minX + bw / 2, Math.min(maxX - bw / 2, sx)),
+            ly: Math.max(minY + bh / 2, Math.min(maxY - bh / 2, sy)),
+            bw,
+            bh,
+            isAct,
+            col,
+            labelTitle,
+          });
+        }
+
+        // Phase 1: 10 soft positioning passes (stay near true centroids while spreading)
+        // Phase 2: 28 strict zero-spring separation passes so PCA clusters have ZERO overlap!
+        const padX = 8;
+        const padY = 6;
+        for (let iter = 0; iter < 38; iter++) {
+          const pull = iter < 10 ? 0.05 : 0;
+          for (let i = 0; i < items.length; i++) {
+            const A = items[i];
+            if (pull > 0) {
+              A.lx += (A.sx - A.lx) * pull;
+              A.ly += (A.sy - A.ly) * pull;
+            }
+            for (let j = i + 1; j < items.length; j++) {
+              const B = items[j];
+              const ox = (A.bw + B.bw) / 2 + padX - Math.abs(A.lx - B.lx);
+              const oy = (A.bh + B.bh) / 2 + padY - Math.abs(A.ly - B.ly);
+              if (ox > 0 && oy > 0) {
+                const wA = A.isAct ? 0.25 : 0.5;
+                const wB = B.isAct ? 0.25 : 0.5;
+                const wSum = wA + wB;
+                if (oy <= ox * 0.72) {
+                  let dir = A.ly === B.ly ? (i % 2 ? -1 : 1) : A.ly < B.ly ? -1 : 1;
+                  A.ly += dir * (oy + 0.5) * (wA / wSum);
+                  B.ly -= dir * (oy + 0.5) * (wB / wSum);
+                } else {
+                  let dir = A.lx === B.lx ? (j % 2 ? -1 : 1) : A.lx < B.lx ? -1 : 1;
+                  A.lx += dir * (ox + 0.5) * (wA / wSum);
+                  B.lx -= dir * (ox + 0.5) * (wB / wSum);
+                }
+              }
+            }
+            A.lx = Math.max(minX + A.bw / 2, Math.min(maxX - A.bw / 2, A.lx));
+            A.ly = Math.max(minY + A.bh / 2, Math.min(maxY - A.bh / 2, A.ly));
+          }
+        }
+
+        const fxTags: { id: string; x: number; y: number; w: number }[] = [];
+        for (const it of items) {
+          const dist = Math.hypot(it.lx - it.sx, it.ly - it.sy);
+          if (dist > 12) {
+            g.save();
+            g.beginPath();
+            g.moveTo(it.sx, it.sy);
+            g.lineTo(it.lx, it.ly);
+            g.strokeStyle = showDot
+              ? it.col + (isDark ? "88" : "99")
+              : isDark
+                ? "rgba(148, 163, 184, 0.38)"
+                : "rgba(51, 65, 85, 0.34)";
+            g.lineWidth = 1;
+            g.stroke();
+            g.beginPath();
+            g.arc(it.sx, it.sy, 2.6, 0, Math.PI * 2);
+            g.fillStyle = it.col;
+            g.fill();
+            g.restore();
+          }
+
+          const bx = it.lx - it.bw / 2;
+          const by = it.ly - it.bh / 2;
+          g.save();
+          if (!isDark) {
+            g.shadowColor = "rgba(15, 23, 42, 0.12)";
+            g.shadowBlur = 8;
+            g.shadowOffsetY = 2;
+          }
+          g.fillStyle = it.isAct
+            ? isDark
+              ? "rgba(12, 23, 44, 0.94)"
+              : "#0f172a"
+            : isDark
+              ? "rgba(8, 14, 27, 0.82)"
+              : "rgba(255, 255, 255, 0.90)";
+          g.strokeStyle = it.isAct
+            ? it.col
+            : showDot
+              ? it.col + (isDark ? "66" : "88")
+              : isDark
+                ? "rgba(148, 163, 184, 0.24)"
+                : "rgba(15, 23, 42, 0.16)";
+          g.lineWidth = it.isAct ? 1.6 : 1;
+          g.beginPath();
+          g.roundRect(bx, by, it.bw, it.bh, 999);
+          g.fill();
+          g.shadowColor = "transparent";
+          g.stroke();
+
+          if (showDot) {
+            g.beginPath();
+            g.arc(bx + 11.5, it.ly, 3.4, 0, Math.PI * 2);
+            g.fillStyle = it.col;
+            g.fill();
+          }
+
+          g.font = (it.isAct ? "700 12px" : "600 11px") + " system-ui, sans-serif";
+          g.textAlign = "center";
+          g.fillStyle = it.isAct
+            ? "#ffffff"
+            : isDark
+              ? "#e2eefc"
+              : "#0f172a";
+          g.fillText(it.labelTitle, it.lx + (showDot ? 5 : 0), it.ly + 4);
+          g.restore();
+          fxTags.push({ x: bx, y: it.ly, w: it.bw, id: it.id });
+        }
+        tagsRef.current = fxTags;
+      }
+
+      // 3. Precision 45-degree elbow leader line connecting anchor to floating SubRegionLens
+      if (brush && subLensOn && anchorScreen && lensRef?.current) {
+        const containerRect = fxEl.getBoundingClientRect();
+        const lr = lensRef.current.getBoundingClientRect();
+        if (lr.width > 0 && lr.height > 0) {
+          const lxLeft = lr.left - containerRect.left;
+          const lxRight = lr.right - containerRect.left;
+          const lx = anchorScreen[0] < lxLeft ? lxLeft : lxRight;
+          const ly = lr.top - containerRect.top + 32;
+          const dx = lx - anchorScreen[0];
+          const midX = anchorScreen[0] + dx * 0.44;
+          g.save();
+          g.beginPath();
+          g.moveTo(anchorScreen[0], anchorScreen[1]);
+          g.lineTo(midX, ly);
+          g.lineTo(lx, ly);
+          g.strokeStyle = isDark
+            ? "rgba(125, 211, 252, 0.86)"
+            : "rgba(37, 99, 235, 0.82)";
+          g.lineWidth = 1.45;
+          g.stroke();
+          g.beginPath();
+          g.arc(anchorScreen[0], anchorScreen[1], 4.2, 0, Math.PI * 2);
+          g.fillStyle = accentCyan;
+          g.fill();
+          g.beginPath();
+          g.arc(anchorScreen[0], anchorScreen[1], 8.2, 0, Math.PI * 2);
+          g.strokeStyle = isDark
+            ? "rgba(56, 189, 248, 0.48)"
+            : "rgba(37, 99, 235, 0.42)";
+          g.lineWidth = 1.2;
+          g.stroke();
+          g.beginPath();
+          g.arc(lx, ly, 3.2, 0, Math.PI * 2);
+          g.fillStyle = accentCyan;
+          g.fill();
+          g.restore();
+        }
+      }
+
+      // 4. Precision Live Crosshair Reticle + Monospace Coordinate Readout (Pan mode, optical lens off)
+      const ptr = pointerRef.current;
+      if (brush && ptr && !action && tool === "平移" && !lens) {
+        const rightBound = !(fold & 2) && w >= 980 ? w - 368 : w - 24;
+        if (ptr.sx > 68 && ptr.sx < rightBound && ptr.sy > 68 && ptr.sy < h - 86) {
+          g.save();
+          g.strokeStyle = isDark
+            ? "rgba(125, 211, 252, 0.20)"
+            : "rgba(37, 99, 235, 0.22)";
+          g.lineWidth = 1;
+          g.setLineDash([3, 4]);
+          g.beginPath();
+          g.moveTo(ptr.sx, 68);
+          g.lineTo(ptr.sx, h - 84);
+          g.moveTo(68, ptr.sy);
+          g.lineTo(rightBound, ptr.sy);
+          g.stroke();
+          g.setLineDash([]);
+          g.beginPath();
+          g.arc(ptr.sx, ptr.sy, 4, 0, Math.PI * 2);
+          g.strokeStyle = isDark
+            ? "rgba(56, 189, 248, 0.75)"
+            : "rgba(37, 99, 235, 0.80)";
+          g.lineWidth = 1.2;
+          g.stroke();
+          const coordTxt = `u₁ ${ptr.wx >= 0 ? "+" : ""}${ptr.wx.toFixed(2)}  u₂ ${ptr.wy >= 0 ? "+" : ""}${ptr.wy.toFixed(2)}`;
+          g.font = "600 9.5px ui-monospace, SFMono-Regular, Menlo, monospace";
+          const cw = g.measureText(coordTxt).width + 12;
+          g.fillStyle = isDark
+            ? "rgba(10, 17, 30, 0.84)"
+            : "rgba(255, 255, 255, 0.92)";
+          g.beginPath();
+          g.roundRect(ptr.sx + 10, ptr.sy - 22, cw, 17, 6);
+          g.fill();
+          if (!isDark) {
+            g.strokeStyle = "rgba(15, 23, 42, 0.14)";
+            g.stroke();
+          }
+          g.fillStyle = isDark ? "#7dd3fc" : "#1d4ed8";
+          g.textAlign = "left";
+          g.fillText(coordTxt, ptr.sx + 16, ptr.sy - 10);
+          g.restore();
+        }
+      }
+
+      if (keepAlive) {
+        fxLoop = requestAnimationFrame(paintFx);
+      } else {
+        fxLoop = 0;
+      }
+    }
+
+    function wakeFx() {
+      if (!fxLoop) fxLoop = requestAnimationFrame(paintFx);
+    }
+
     function draw() {
       cancelAnimationFrame(raf);
       const w = el.clientWidth,
@@ -152,7 +1194,12 @@ function MapView({
       flight = 0;
       const switching = method !== lastMethod.current;
       lastMethod.current = method;
-      if (switching) Object.assign(cam, { k: 1, x: 0, y: 0 });
+      if (switching) {
+        Object.assign(cam, { k: 1, x: 0, y: 0 });
+        Object.assign(target, { k: 1, x: 0, y: 0 });
+        setZoomed(false);
+        onZoomPct?.(100);
+      }
       const animate =
         switching &&
         positions.current.size &&
@@ -160,20 +1207,67 @@ function MapView({
       el.style.transform = "";
       if (percent.current)
         percent.current.textContent = Math.round(cam.k * 100) + "%";
-      const scale = cam.k * 0.92 * Math.min(w / (x1 - x0), h / (y1 - y0));
+      const { cx0, cy0, baseScale } = metrics(w, h);
+      const scale = cam.k * baseScale;
       el.width = 2 * w;
       el.height = 2 * h;
       c.scale(2, 2);
+
+      // LAYER 0: Precision Phase-Space Coordinate Grid & Edge Axis Ticks
+      if (brush) {
+        c.save();
+        c.strokeStyle = isDark
+          ? "rgba(148, 163, 184, 0.055)"
+          : "rgba(15, 23, 42, 0.055)";
+        c.lineWidth = 1;
+        const gStep = cam.k > 2.1 ? 1 : 2;
+        const [minWx, maxWy] = screenToWorld(0, 0, w, h, cam);
+        const [maxWx, minWy] = screenToWorld(w, h, w, h, cam);
+        c.beginPath();
+        for (let gx = Math.floor(minWx / gStep) * gStep; gx <= maxWx; gx += gStep) {
+          const [sx] = worldToScreen(gx, 0, w, h, cam);
+          c.moveTo(sx, 0);
+          c.lineTo(sx, h);
+        }
+        for (let gy = Math.floor(minWy / gStep) * gStep; gy <= maxWy; gy += gStep) {
+          const [, sy] = worldToScreen(0, gy, w, h, cam);
+          c.moveTo(0, sy);
+          c.lineTo(w, sy);
+        }
+        c.stroke();
+
+        // Subtle architectural monospace axis tick labels along bottom & left edges
+        c.font = "500 9.5px ui-monospace, SFMono-Regular, Menlo, monospace";
+        c.fillStyle = isDark
+          ? "rgba(126, 146, 173, 0.42)"
+          : "rgba(71, 85, 105, 0.56)";
+        c.textAlign = "center";
+        const rightTickMax = !(fold & 2) && w >= 980 ? w - 376 : w - 40;
+        for (let gx = Math.ceil(minWx / gStep) * gStep; gx <= maxWx; gx += gStep) {
+          const [sx] = worldToScreen(gx, 0, w, h, cam);
+          if (sx > 82 && sx < rightTickMax) {
+            c.fillText((gx >= 0 ? "+" : "") + gx.toFixed(0), sx, h - 88);
+          }
+        }
+        c.textAlign = "left";
+        for (let gy = Math.ceil(minWy / gStep) * gStep; gy <= maxWy; gy += gStep) {
+          const [, sy] = worldToScreen(0, gy, w, h, cam);
+          if (sy > 120 && sy < h - 104) {
+            c.fillText((gy >= 0 ? "+" : "") + gy.toFixed(0), 74, sy + 3);
+          }
+        }
+        c.restore();
+      }
+
       const dots = points.map((p) => ({
         p,
-        x: w / 2 + cam.x * w + scale * (p.x - (x1 + x0) / 2),
-        y: h / 2 + cam.y * h - scale * (p.y - (y1 + y0) / 2),
+        x: cx0 + cam.x * w + scale * (p.x - midX),
+        y: cy0 + cam.y * h - scale * (p.y - midY),
         on:
           (!topic || topic === p.primaryTopic) &&
           (!brush?.ids || brush.ids.has(p.bodyId)),
       }));
       if (brush) {
-        // Use projected coordinates so the transition respects pan and zoom.
         const centers: Record<string, number[]> = {};
         for (const { p, x, y } of dots) {
           if (x < 0 || y < 0 || x > w || y > h) continue;
@@ -185,6 +1279,8 @@ function MapView({
         el.dataset.centers = JSON.stringify(centers);
       }
       const chosen = dots.filter((d) => d.on);
+      const hasSubFilter = Boolean(topic || brush?.ids || points.length < all.length * 0.96);
+
       if (today && halo.current) {
         halo.current.replaceChildren(
           ...chosen
@@ -204,151 +1300,322 @@ function MapView({
             }),
         );
       }
+
+      // Compute semantic topic centroids (use full topic group so anchors stay stable during pan/zoom)
       const anchors: {
         id: string;
         x: number;
         y: number;
+        wx: number;
+        wy: number;
         count: number;
         name: string;
       }[] = [];
       for (const t of topics) {
-        const group = chosen.filter(
-          (d) =>
-            d.p.primaryTopic === t.topic &&
-            (!brush || (d.x >= 0 && d.x < w && d.y >= 0 && d.y < h)),
-        );
+        const group = chosen.filter((d) => d.p.primaryTopic === t.topic);
         if (!group.length) continue;
         const x = group.reduce((s, d) => s + d.x, 0) / group.length,
           y = group.reduce((s, d) => s + d.y, 0) / group.length;
-        anchors.push({ id: t.topic, x, y, count: group.length, name: t.label });
-        const radius = Math.max(
-          28,
-          Math.min(h * 0.3, Math.sqrt(group.length) * 4),
-        );
-        const g = c.createRadialGradient(x, y, 0, x, y, radius);
-        g.addColorStop(0, ink(t.topic) + "37");
-        g.addColorStop(1, ink(t.topic) + "00");
-        c.fillStyle = g;
-        c.fillRect(x - radius, y - radius, 2 * radius, 2 * radius);
-      }
-      if (terrain && chosen.length) {
-        // Gaussian density on a four-pixel grid. Levels are relative to this view.
-        const step = 4,
-          n = Math.ceil(w / step) + 1,
-          m = Math.ceil(h / step) + 1;
-        const field = new Float32Array(n * m),
-          kernel = Array.from({ length: 15 }, (_, i) =>
-            Math.exp(-((i - 7) ** 2) / 12),
+        const wx = group.reduce((s, d) => s + d.p.x, 0) / group.length,
+          wy = group.reduce((s, d) => s + d.p.y, 0) / group.length;
+        anchors.push({
+          id: t.topic,
+          x,
+          y,
+          wx,
+          wy,
+          count: group.length,
+          name: t.label,
+        });
+        // Subtle topic radial glow in Replay mode (or topic colorMode)
+        if (!brush || effectiveColor === "topic") {
+          const radius = Math.max(
+            28,
+            Math.min(h * 0.28, Math.sqrt(group.length) * 3.8),
           );
-        for (const d of chosen) {
-          const a = Math.round(d.x / step),
-            b = Math.round(d.y / step);
-          for (let j = Math.max(0, b - 7); j <= Math.min(m - 1, b + 7); j++)
-            for (let i = Math.max(0, a - 7); i <= Math.min(n - 1, a + 7); i++)
-              field[j * n + i] += kernel[i - a + 7] * kernel[j - b + 7];
+          const col = ink(t.topic, isDark);
+          const g = c.createRadialGradient(x, y, 0, x, y, radius);
+          g.addColorStop(0, col + (isDark ? "36" : "22"));
+          g.addColorStop(1, col + "00");
+          c.fillStyle = g;
+          c.fillRect(x - radius, y - radius, 2 * radius, 2 * radius);
         }
-        const peak = field.reduce((a, b) => Math.max(a, b), 0);
-        for (const f of [0.016, 0.055, 0.14, 0.31, 0.58]) {
-          const level = peak * f;
-          c.beginPath();
-          for (let j = 0; j < m - 1; j++)
-            for (let i = 0; i < n - 1; i++) {
-              const a = j * n + i,
-                v = [field[a], field[a + 1], field[a + n + 1], field[a + n]];
-              let start = true;
-              for (let e = 0; e < 4; e++) {
-                const u = v[e],
-                  z = v[(e + 1) % 4];
-                if (u >= level === z >= level) continue;
-                const t = (level - u) / (z - u),
-                  x = step * (i + [t, 1, 1 - t, 0][e]),
-                  y = step * (j + [0, t, 1, 1 - t][e]);
-                if (start) c.moveTo(x, y);
-                else c.lineTo(x, y);
-                start = !start;
-              }
+      }
+
+      // LAYER 1: Continuous Atmospheric KDE Density Nebula / Watercolor Mist (Observatory mode)
+      if (brush && showMist && obsField?.mistCanvas) {
+        const [sx0, sy0] = worldToScreen(obsField.x0, obsField.y1, w, h, cam);
+        const [sx1, sy1] = worldToScreen(obsField.x1, obsField.y0, w, h, cam);
+        c.save();
+        c.globalAlpha = hasSubFilter ? 0.54 : isDark ? 0.94 : 0.88;
+        c.drawImage(obsField.mistCanvas, sx0, sy0, sx1 - sx0, sy1 - sy0);
+        c.restore();
+      }
+
+      // LAYER 2: 11-Level Precision KDE Topographic Isolines
+      if (terrain && chosen.length) {
+        if (brush && obsField?.isoLevels.length) {
+          c.save();
+          const totalLv = obsField.isoLevels.length;
+          for (const lv of obsField.isoLevels) {
+            const ratio = lv.li / Math.max(1, totalLv - 1);
+            const isMajor = lv.li % 3 === 1 || lv.li === totalLv - 1;
+            c.beginPath();
+            for (let i = 0; i < lv.segs.length; i++) {
+              const s = lv.segs[i];
+              const [ax, ay] = worldToScreen(s[0], s[1], w, h, cam);
+              const [bx, by] = worldToScreen(s[2], s[3], w, h, cam);
+              c.moveTo(ax, ay);
+              c.lineTo(bx, by);
             }
-          c.strokeStyle = "rgba(158,210,255," + (0.29 + f * 0.42) + ")";
-          c.lineWidth = 0.85;
-          c.stroke();
+            const a = (0.09 + ratio * 0.44) * (hasSubFilter ? 0.62 : 1.0);
+            if (isDark) {
+              c.strokeStyle = isMajor
+                ? `rgba(125, 211, 252, ${a.toFixed(3)})`
+                : `rgba(56, 189, 248, ${(a * 0.74).toFixed(3)})`;
+            } else {
+              c.strokeStyle = isMajor
+                ? `rgba(30, 64, 175, ${(a * 0.62).toFixed(3)})`
+                : `rgba(71, 85, 105, ${(a * 0.42).toFixed(3)})`;
+            }
+            c.lineWidth = isMajor ? 1.15 : 0.72;
+            c.stroke();
+          }
+          c.restore();
+        } else {
+          // Dynamic screen-space contours for small Replay dual views
+          const step = 4,
+            n = Math.ceil(w / step) + 1,
+            m = Math.ceil(h / step) + 1;
+          const field = new Float32Array(n * m),
+            kernel = Array.from({ length: 15 }, (_, i) =>
+              Math.exp(-((i - 7) ** 2) / 12),
+            );
+          for (const d of chosen) {
+            if (d.x < -30 || d.x > w + 30 || d.y < -30 || d.y > h + 30) continue;
+            const a = Math.round(d.x / step),
+              b = Math.round(d.y / step);
+            for (let j = Math.max(0, b - 7); j <= Math.min(m - 1, b + 7); j++)
+              for (let i = Math.max(0, a - 7); i <= Math.min(n - 1, a + 7); i++)
+                field[j * n + i] += kernel[i - a + 7] * kernel[j - b + 7];
+          }
+          const peak = field.reduce((a, b) => Math.max(a, b), 0);
+          for (const f of [0.015, 0.045, 0.1, 0.2, 0.35, 0.56, 0.78]) {
+            const level = peak * f;
+            c.beginPath();
+            for (let j = 0; j < m - 1; j++)
+              for (let i = 0; i < n - 1; i++) {
+                const a = j * n + i,
+                  v = [field[a], field[a + 1], field[a + n + 1], field[a + n]];
+                let start = true;
+                for (let e = 0; e < 4; e++) {
+                  const u = v[e],
+                    z = v[(e + 1) % 4];
+                  if (u >= level === z >= level) continue;
+                  const t = (level - u) / (z - u),
+                    x = step * (i + [t, 1, 1 - t, 0][e]),
+                    y = step * (j + [0, t, 1, 1 - t][e]);
+                  if (start) c.moveTo(x, y);
+                  else c.lineTo(x, y);
+                  start = !start;
+                }
+              }
+            c.strokeStyle = isDark
+              ? "rgba(135, 208, 255, " + (0.16 + f * 0.46) + ")"
+              : "rgba(30, 64, 175, " + (0.12 + f * 0.32) + ")";
+            c.lineWidth = f > 0.3 ? 1.0 : 0.75;
+            c.stroke();
+          }
         }
       }
-      for (const d of dots) {
-        c.fillStyle = ink(d.p.primaryTopic);
-        c.globalAlpha = d.on ? (points.length > 5000 ? 0.69 : 0.9) : 0.08;
-        c.beginPath();
-        c.arc(d.x, d.y, points.length > 5000 ? 1.08 : 2, 0, Math.PI * 2);
-        c.fill();
+
+      // LAYER 3: Luminous Additive Starfield (Obsidian) vs High-Contrast Jewel Scatter (Alabaster)
+      const pickColor = (p: Point) => {
+        if (effectiveColor === "sentiment") {
+          return p.sentiment === "positive"
+            ? isDark ? "#34d399" : "#059669"
+            : p.sentiment === "negative"
+              ? isDark ? "#fb7185" : "#e11d48"
+              : isDark ? "#94a3b8" : "#64748b";
+        }
+        if (effectiveColor === "topic") return ink(p.primaryTopic, isDark);
+        const hasL = p.shareByGroup.liberal > 0;
+        const hasC = p.shareByGroup.conservative > 0;
+        if (hasL && hasC) return isDark ? "#fbbf24" : "#d97706";
+        return hasL
+          ? isDark ? "#38bdf8" : "#2563eb"
+          : isDark ? "#f43f5e" : "#e11d48";
+      };
+
+      if (showPts) {
+        if (brush) {
+          const zBoost = Math.min(1.6, 0.85 + cam.k * 0.24);
+          const stride = !hasSubFilter && cam.k < 1.35 && dots.length > 9000 ? 2 : 1;
+          c.save();
+          if (isDark) c.globalCompositeOperation = "screen";
+
+          // Pass 1: dimmed background stars when a subset is active
+          if (hasSubFilter) {
+            c.globalAlpha = isDark ? 0.14 : 0.12;
+            for (let i = 0; i < dots.length; i += 2) {
+              const d = dots[i];
+              if (d.on) continue;
+              if (d.x < -8 || d.x > w + 8 || d.y < -8 || d.y > h + 8) continue;
+              const r = (isDark ? 2.0 : 1.7) * zBoost;
+              c.drawImage(getParticleSprite(pickColor(d.p), isDark), d.x - r, d.y - r, r * 2, r * 2);
+            }
+          }
+
+          // Pass 2: active particles (richer jewel dots in topic mode & daylight!)
+          c.globalAlpha = hasSubFilter
+            ? isDark ? 0.90 : 0.86
+            : effectiveColor === "topic"
+              ? isDark ? 0.82 : 0.78
+              : isDark ? 0.74 : 0.70;
+          for (let i = 0; i < dots.length; i++) {
+            const d = dots[i];
+            if (!d.on) continue;
+            const hasL = d.p.shareByGroup.liberal > 0;
+            const hasC = d.p.shareByGroup.conservative > 0;
+            const isShared = hasL && hasC;
+            if (stride > 1 && effectiveColor === "group" && !hasL && i % stride !== 0) continue;
+            if (stride > 1 && effectiveColor !== "group" && i % stride !== 0) continue;
+            if (d.x < -10 || d.x > w + 10 || d.y < -10 || d.y > h + 10) continue;
+            const baseR =
+              effectiveColor === "topic"
+                ? isDark ? 2.95 : 2.55
+                : isShared
+                  ? isDark ? 4.4 : 3.4
+                  : hasL
+                    ? isDark ? 3.1 : 2.5
+                    : isDark ? 2.45 : 2.1;
+            const r = baseR * zBoost * (hasSubFilter ? 1.12 : 1.0);
+            c.drawImage(
+              getParticleSprite(pickColor(d.p), isDark),
+              d.x - r,
+              d.y - r,
+              r * 2,
+              r * 2,
+            );
+          }
+          c.restore();
+        } else {
+          for (const d of dots) {
+            if (d.x < -6 || d.x > w + 6 || d.y < -6 || d.y > h + 6) continue;
+            c.fillStyle = ink(d.p.primaryTopic, isDark);
+            c.globalAlpha = d.on ? (points.length > 5000 ? 0.72 : 0.92) : 0.08;
+            c.beginPath();
+            c.arc(d.x, d.y, points.length > 5000 ? 1.15 : 2.1, 0, Math.PI * 2);
+            c.fill();
+          }
+          c.globalAlpha = 1;
+        }
       }
-      c.globalAlpha = 1;
-      const tags: { id: string; x: number; y: number }[] = [];
-      anchors.sort((a, b) => a.x - b.x);
-      const split =
-        anchors.length < 4
-          ? anchors.filter((a) => a.x < w / 2).length
-          : Math.ceil(anchors.length / 2);
-      if (labels && w > 660 && h > 260)
+
+      // Side-pinned compact callout labels for Event Replay small dual maps (brush mode labels live crisp 1:1 on fxLayer!)
+      const tags: { id: string; x: number; y: number; w: number }[] = [];
+      if (!brush && labels && w > 520 && h > 220) {
+        anchors.sort((a, b) => a.x - b.x);
+        const split =
+          anchors.length < 4
+            ? anchors.filter((a) => a.x < w / 2).length
+            : Math.ceil(anchors.length / 2);
         for (const left of [true, false]) {
           const side = anchors
             .filter((_, i) => i < split === left)
             .sort((a, b) => a.y - b.y);
-          const gap = Math.min(31, (h - 40) / side.length);
-          let prev = 12;
+          const gap = Math.min(28, (h - 36) / Math.max(1, side.length));
+          let prev = 10;
           side.forEach((a, i) => {
             const y = Math.min(
-                h - 18 - (side.length - i - 1) * gap,
+                h - 16 - (side.length - i - 1) * gap,
                 Math.max(prev + gap, a.y),
               ),
-              x = left ? 14 : w - 14;
+              x = left ? 10 : w - 10;
             prev = y;
-            const col = ink(a.id),
-              end = left ? 165 : w - 165;
+            const col = ink(a.id, isDark),
+              end = left ? 148 : w - 148;
             c.strokeStyle = col + "88";
             c.beginPath();
             c.moveTo(a.x, a.y);
             c.lineTo(end, y);
             c.lineTo(x, y);
             c.stroke();
-            c.fillStyle = "#081426";
-            c.fillRect(left ? x : x - 150, y - 12, 150, 24);
+            c.fillStyle = isDark ? "rgba(8, 20, 38, 0.9)" : "rgba(255, 255, 255, 0.92)";
+            c.fillRect(left ? x : x - 138, y - 11, 138, 22);
             c.fillStyle = col;
             c.beginPath();
-            c.arc(a.x, a.y, 3.5, 0, Math.PI * 2);
+            c.arc(a.x, a.y, 3.2, 0, Math.PI * 2);
             c.fill();
-            c.strokeStyle = "#fff";
-            c.stroke();
-            c.font = "600 12px system-ui";
+            c.font = "600 11px system-ui";
             c.textAlign = left ? "left" : "right";
-            c.fillText(a.name, x + (left ? 4 : -4), y + 4, 98);
+            c.fillText(a.name, x + (left ? 4 : -4), y + 4, 92);
             c.textAlign = left ? "right" : "left";
-            c.fillText(
-              a.count.toLocaleString(),
-              x + (left ? 146 : -146),
-              y + 4,
-            );
-            tags.push({ x: left ? x : x - 150, y, id: a.id });
+            c.fillText(a.count.toLocaleString(), x + (left ? 134 : -134), y + 4);
+            tags.push({ x: left ? x : x - 138, y, w: 138, id: a.id });
           });
         }
-      const base = document.createElement("canvas");
+      }
+
+      base = document.createElement("canvas");
       base.width = el.width;
       base.height = el.height;
       base.getContext("2d")!.drawImage(el, 0, 0);
+      initial = { ...cam };
+      projRef.current = {
+        w,
+        h,
+        cx0,
+        cy0,
+        baseScale,
+        midX,
+        midY,
+        x0,
+        x1,
+        y0,
+        y1,
+        anchors: anchors.map((a) => ({
+          id: a.id,
+          wx: a.wx,
+          wy: a.wy,
+          count: a.count,
+          name: a.name,
+        })),
+        baseCanvas: base,
+        initialCam: { ...cam },
+      };
+
       function clear() {
         info.hidden = true;
         c.clearRect(0, 0, w, h);
-        c.drawImage(base, 0, 0, w, h);
+        if (base) c.drawImage(base, 0, 0, w, h);
       }
+
       function inspect(x: number, y: number, click = false) {
         clear();
-        const tag = tags.find(
-          (t) => x >= t.x && x < t.x + 150 && Math.abs(y - t.y) < 12,
+        const activeTags = brush ? tagsRef.current : tags;
+        const tag = activeTags.find(
+          (t) => x >= t.x && x <= t.x + t.w && Math.abs(y - t.y) < 13,
         );
         if (tag) {
-          if (click) pick(tag.id);
+          if (click) {
+            const anc = anchors.find((a) => a.id === tag.id);
+            if (anc) {
+              ripplesRef.current.push({
+                wx: anc.wx,
+                wy: anc.wy,
+                color: ink(tag.id, isDark),
+                born: performance.now(),
+              });
+              wakeFx();
+            }
+            cbRef.current.onPointFocus?.(null);
+            cbRef.current.pick(tag.id);
+          }
           return;
         }
         let near: Point | undefined,
-          best = 100,
+          best = 144,
           count = 0,
           blue = 0,
           red = 0;
@@ -357,7 +1624,7 @@ function MapView({
           c.beginPath();
           c.arc(x, y, 78, 0, Math.PI * 2);
           c.clip();
-          c.fillStyle = "#061123";
+          c.fillStyle = isDark ? "#061123" : "#f8fafc";
           c.fillRect(x - 78, y - 78, 156, 156);
         }
         for (const d of dots) {
@@ -375,7 +1642,7 @@ function MapView({
             red += Number(d.p.shareByGroup.conservative > 0);
           }
           if (lens) {
-            c.fillStyle = ink(d.p.primaryTopic) + (d.on ? "ff" : "33");
+            c.fillStyle = ink(d.p.primaryTopic, isDark) + (d.on ? "ff" : "33");
             c.beginPath();
             c.arc(x + dx * 3, y + dy * 3, 2.1, 0, Math.PI * 2);
             c.fill();
@@ -383,14 +1650,25 @@ function MapView({
         }
         if (lens) {
           c.restore();
-          c.strokeStyle = "#95d9ff";
-          c.lineWidth = 1.5;
+          c.strokeStyle = isDark ? "#95d9ff" : "#2563eb";
+          c.lineWidth = 1.6;
           c.beginPath();
           c.arc(x, y, 78, 0, Math.PI * 2);
           c.stroke();
         }
         if (click) {
-          if (near) pick(near.primaryTopic);
+          if (near) {
+            ripplesRef.current.push({
+              wx: near.x,
+              wy: near.y,
+              color: ink(near.primaryTopic, isDark),
+              born: performance.now(),
+            });
+            wakeFx();
+            cbRef.current.onPointFocus?.(near);
+            if (!topic || topic !== near.primaryTopic)
+              cbRef.current.pick(near.primaryTopic);
+          }
           return;
         }
         if (!near && !lens) return;
@@ -403,9 +1681,9 @@ function MapView({
             red +
             "（可重叠）"
           : "";
-        info.style.borderColor = "#6196cb";
+        info.style.borderColor = isDark ? "#6196cb" : "#2563eb";
         if (near && !lens) {
-          const color = ink(near.primaryTopic);
+          const color = ink(near.primaryTopic, isDark);
           const title = document.createElement("strong");
           title.style.color = color;
           title.textContent =
@@ -438,9 +1716,9 @@ function MapView({
           const hit = dots.find((d) => d.p === near);
           if (hit) {
             c.beginPath();
-            c.arc(hit.x, hit.y, 5, 0, 2 * Math.PI);
-            c.strokeStyle = "#fff";
-            c.lineWidth = 1.4;
+            c.arc(hit.x, hit.y, 5.5, 0, 2 * Math.PI);
+            c.strokeStyle = isDark ? "#ffffff" : "#0f172a";
+            c.lineWidth = 1.6;
             c.stroke();
           }
         }
@@ -461,36 +1739,93 @@ function MapView({
               : Math.min(h - info.offsetHeight, y + (lens ? 82 : 16)),
           ) + "px";
       }
-      const initial = { ...cam };
+
       function preview() {
         info.hidden = true;
         const ratio = cam.k / initial.k;
-        el.style.transform =
-          "translate(" +
-          (cam.x - initial.x * ratio) * w +
-          "px," +
-          (cam.y - initial.y * ratio) * h +
-          "px) scale(" +
-          ratio +
-          ")";
+        const tx = (cam.x - initial.x * ratio) * w + (cx0 - w / 2) * (1 - ratio);
+        const ty = (cam.y - initial.y * ratio) * h + (cy0 - h / 2) * (1 - ratio);
+        el.style.transform = `translate3d(${tx}px, ${ty}px, 0) scale(${ratio})`;
         if (percent.current)
           percent.current.textContent = Math.round(cam.k * 100) + "%";
+        paintEagle(w, h);
+        wakeFx();
       }
-      function adjust(f: number, x = w / 2, y = h / 2) {
+
+      let lastSpringMs = 0;
+      function runSpring(now: number) {
+        spring = 0;
+        const dt = lastSpringMs ? Math.min(64, Math.max(8, now - lastSpringMs)) : 16;
+        lastSpringMs = now;
+        const dk = target.k - cam.k;
+        const dx = target.x - cam.x;
+        const dy = target.y - cam.y;
+        const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+        if (
+          reduced ||
+          (Math.abs(dk) < 0.015 && Math.abs(dx) < 0.0025 && Math.abs(dy) < 0.0025)
+        ) {
+          cam.k = target.k;
+          cam.x = target.x;
+          cam.y = target.y;
+          lastSpringMs = 0;
+          setZoomed(cam.k > 1.2);
+          cbRef.current.onZoomPct?.(Math.round(cam.k * 100));
+          draw();
+          return;
+        }
+        const alpha = 1 - Math.exp(-dt * 0.014);
+        cam.k += dk * alpha;
+        cam.x += dx * alpha;
+        cam.y += dy * alpha;
+        preview();
+        spring = requestAnimationFrame(runSpring);
+      }
+
+      function scheduleSpring() {
+        if (!spring) {
+          lastSpringMs = 0;
+          spring = requestAnimationFrame(runSpring);
+        }
+      }
+
+      function adjust(f: number, x = cx0, y = cy0) {
         if (action) return;
         window.clearTimeout(single);
         cancelAnimationFrame(raf);
-        const k = Math.min(16, Math.max(1, cam.k * f)),
-          ratio = k / cam.k;
-        cam.x = k === 1 ? 0 : cam.x * ratio + (x / w - 0.5) * (1 - ratio);
-        cam.y = k === 1 ? 0 : cam.y * ratio + (y / h - 0.5) * (1 - ratio);
-        cam.k = k;
-        preview();
-        window.clearTimeout(timer);
-        timer = window.setTimeout(draw, 90);
+        if (f === 0) {
+          target.k = 1;
+          target.x = 0;
+          target.y = 0;
+          scheduleSpring();
+          return;
+        }
+        const k = Math.min(14, Math.max(1, target.k * f));
+        const ratio = k / target.k;
+        target.x = k === 1 ? 0 : target.x * ratio + ((x - cx0) / w) * (1 - ratio);
+        target.y = k === 1 ? 0 : target.y * ratio + ((y - cy0) / h) * (1 - ratio);
+        target.k = k;
+        scheduleSpring();
       }
+
+      function flyTo(wx: number, wy: number, kVal: number) {
+        if (action) return;
+        const k = Math.min(12, Math.max(1, kVal));
+        const s = k * baseScale;
+        // Aim focused peak cleanly in the open viewing corridor left of SubRegionLens
+        const lensOffsetX = hasBrush && subLensOn && w >= 1120 ? -108 : 0;
+        const lensOffsetY = hasBrush && subLensOn ? 24 : 0;
+        target.k = k;
+        target.x = (lensOffsetX - s * (wx - midX)) / w;
+        target.y = (lensOffsetY + s * (wy - midY)) / h;
+        scheduleSpring();
+      }
+
       zoom.current = adjust;
-      if (brush) {
+      if (zoomControlRef) zoomControlRef.current = adjust;
+      flyRef.current = flyTo;
+
+      if (hasBrush) {
         el.onwheel = (e) => {
           if (e.ctrlKey || e.metaKey) return;
           e.preventDefault();
@@ -499,9 +1834,9 @@ function MapView({
           adjust(
             Math.exp(
               -Math.max(
-                -180,
-                Math.min(180, e.deltaY * (e.deltaMode ? 16 : 1)),
-              ) * 0.0025,
+                -140,
+                Math.min(140, e.deltaY * (e.deltaMode ? 16 : 1)),
+              ) * 0.0022,
             ),
             e.clientX - r.left,
             e.clientY - r.top,
@@ -513,8 +1848,12 @@ function MapView({
         }
         el.onpointerdown = (e) => {
           if (e.button !== 0 || action) return;
-          if (el.style.transform) {
-            window.clearTimeout(timer);
+          if (spring || el.style.transform) {
+            cancelAnimationFrame(spring);
+            spring = 0;
+            target.k = cam.k;
+            target.x = cam.x;
+            target.y = cam.y;
             draw();
             el.onpointerdown!.call(el, e);
             return;
@@ -535,8 +1874,8 @@ function MapView({
           if (!moved && Math.hypot(x - a, y - b) < 4) return;
           moved = dragged.current = true;
           if (action === "平移") {
-            cam.x = initial.x + (x - a) / w;
-            cam.y = initial.y + (y - b) / h;
+            cam.x = target.x = initial.x + (x - a) / w;
+            cam.y = target.y = initial.y + (y - b) / h;
             preview();
             return;
           }
@@ -548,23 +1887,29 @@ function MapView({
             for (const pt of path) c.lineTo(pt[0], pt[1]);
             c.closePath();
           }
-          c.fillStyle = "#6bdcff26";
-          c.strokeStyle = "#85eaff";
-          c.lineWidth = 1.5;
+          c.fillStyle = "rgba(56, 189, 248, 0.14)";
+          c.strokeStyle = "#38bdf8";
+          c.lineWidth = 1.7;
+          c.setLineDash([6, 4]);
           c.fill();
           c.stroke();
+          c.setLineDash([]);
         };
         el.onpointerup = (e) => {
           if (!action) return;
-          const pan = action === "平移";
+          const act = action;
           action = "";
           el.releasePointerCapture(e.pointerId);
           if (!moved) return;
-          if (pan) {
+          if (act === "平移") {
             draw();
             return;
           }
           const ids = new Set<number>();
+          let bMinX = Infinity,
+            bMaxX = -Infinity,
+            bMinY = Infinity,
+            bMaxY = -Infinity;
           for (const d of dots)
             if (
               d.x >= 0 &&
@@ -573,10 +1918,27 @@ function MapView({
               d.y <= h &&
               (!topic || topic === d.p.primaryTopic) &&
               c.isPointInPath(d.x * 2, d.y * 2)
-            )
+            ) {
               ids.add(d.p.bodyId);
+              if (d.p.x < bMinX) bMinX = d.p.x;
+              if (d.p.x > bMaxX) bMaxX = d.p.x;
+              if (d.p.y < bMinY) bMinY = d.p.y;
+              if (d.p.y > bMaxY) bMaxY = d.p.y;
+            }
+          if (ids.size > 0 && Number.isFinite(bMinX)) {
+            brushWorldRef.current = [bMinX, bMinY, bMaxX, bMaxY];
+            ripplesRef.current.push({
+              wx: (bMinX + bMaxX) / 2,
+              wy: (bMinY + bMaxY) / 2,
+              color: "#38bdf8",
+              born: performance.now(),
+            });
+          } else {
+            brushWorldRef.current = null;
+          }
           clear();
-          brush.change(ids);
+          cbRef.current.brushChange?.(ids.size > 0 ? ids : null);
+          wakeFx();
         };
         el.onpointercancel = () => {
           action = "";
@@ -585,30 +1947,35 @@ function MapView({
         el.ondblclick = (e) => {
           window.clearTimeout(single);
           const hit = dots.some(
-            (d) => d.on && Math.hypot(d.x - e.offsetX, d.y - e.offsetY) < 16,
+            (d) => d.on && Math.hypot(d.x - e.offsetX, d.y - e.offsetY) < 18,
           );
           if (!hit) {
             adjust(0);
             return;
           }
-          const k = Math.min(16, cam.k * 2.4);
-          cam.x = ((cam.x + 0.5 - e.offsetX / w) * k) / cam.k;
-          cam.y = ((cam.y + 0.5 - e.offsetY / h) * k) / cam.k;
-          cam.k = k;
-          draw();
+          adjust(2.2, e.offsetX, e.offsetY);
         };
       }
       el.onmousemove = (e) => {
-        if (flight || action || el.style.transform) return;
+        if (flight || action || spring) return;
+        const [wx, wy] = screenToWorld(e.offsetX, e.offsetY, w, h, cam);
+        pointerRef.current = { sx: e.offsetX, sy: e.offsetY, wx, wy };
         cancelAnimationFrame(raf);
-        raf = requestAnimationFrame(() => inspect(e.offsetX, e.offsetY));
+        raf = requestAnimationFrame(() => {
+          inspect(e.offsetX, e.offsetY);
+          wakeFx();
+        });
       };
       el.onmouseleave = () => {
+        pointerRef.current = null;
         cancelAnimationFrame(raf);
-        if (!flight && !action) clear();
+        if (!flight && !action) {
+          clear();
+          wakeFx();
+        }
       };
       el.onclick = (e) => {
-        if (!brush) {
+        if (!hasBrush) {
           inspect(e.offsetX, e.offsetY, true);
           return;
         }
@@ -617,22 +1984,30 @@ function MapView({
         const x = e.offsetX,
           y = e.offsetY;
         if (e.detail < 2)
-          single = window.setTimeout(() => inspect(x, y, true), 260);
+          single = window.setTimeout(() => inspect(x, y, true), 230);
       };
       clear();
+      paintEagle(w, h);
+      wakeFx();
+      if (
+        Math.abs(target.k - cam.k) > 0.02 ||
+        Math.abs(target.x - cam.x) > 0.003 ||
+        Math.abs(target.y - cam.y) > 0.003
+      ) {
+        scheduleSpring();
+      }
       if (!method) return;
       const previous = positions.current;
-      const target = new Map(dots.map((d) => [d.p.bodyId, { x: d.x, y: d.y }]));
-      positions.current = target;
+      const targetPos = new Map(dots.map((d) => [d.p.bodyId, { x: d.x, y: d.y }]));
+      positions.current = targetPos;
       if (!animate || !dots.length) return;
-      // Keep the displayed positions for a reversal mid-flight.
       const tracks = dots.map((d) => {
         const start = previous.get(d.p.bodyId) ?? d;
         return {
           start,
           end: d,
-          current: target.get(d.p.bodyId)!,
-          color: ink(d.p.primaryTopic),
+          current: targetPos.get(d.p.bodyId)!,
+          color: ink(d.p.primaryTopic, isDark),
         };
       });
       const began = performance.now();
@@ -653,11 +2028,12 @@ function MapView({
         if (t === 1) {
           flight = 0;
           clear();
+          wakeFx();
           return;
         }
         if (t > 0.84) {
           c.globalAlpha = (t - 0.84) / 0.16;
-          c.drawImage(base, 0, 0, w, h);
+          if (base) c.drawImage(base, 0, 0, w, h);
           c.globalAlpha = 1;
         }
         flight = requestAnimationFrame(frame);
@@ -671,7 +2047,8 @@ function MapView({
     });
     obs.observe(el);
     return () => {
-      window.clearTimeout(timer);
+      cancelAnimationFrame(spring);
+      cancelAnimationFrame(fxLoop);
       window.clearTimeout(single);
       obs.disconnect();
       cancelAnimationFrame(flight);
@@ -680,189 +2057,443 @@ function MapView({
   }, [
     method,
     tool,
-    brush,
+    hasBrush,
+    brushIds,
     today,
     all,
     points,
     topics,
     topic,
-    pick,
     labels,
     lens,
     terrain,
+    showPts,
+    showMist,
+    showArcs,
+    effectiveColor,
+    obsField,
+    fold,
+    focusedPoint,
+    rippleBadges,
+    subLensOn,
+    lensRef,
+    isDark,
   ]);
+
   return (
-    <>
+    <div className="amap">
+      <canvas
+        ref={ref}
+        style={
+          brush
+            ? {
+                touchAction: "none",
+                cursor: tool === "平移" ? "grab" : "crosshair",
+              }
+            : undefined
+        }
+      />
+      <canvas className="fxLayer" ref={fxRef} aria-hidden="true" />
+      {today && <div className="dayGlow" ref={halo} />}
+      <div className="lensInfo" ref={tip} hidden />
+      {!points.length && <small className="emptyHint">该窗口无抽样正文</small>}
+
+      {/* Slim 48px Floating Vertical Left Observatory Tool & Layer Dock */}
       {brush && (
-        <div className="mapTools">
-          {["平移", "框选", "套索"].map((t) => (
+        <div className="obsLeftDock" role="toolbar" aria-label="图面交互与相空间图层工具坞">
+          {(
+            [
+              ["平移", "✥", "平移漫游 · 滚轮平滑缩放"],
+              ["框选", "⬚", "矩形框选子集 (Shift)"],
+              ["套索", "◯", "自由套索圈选 (Alt)"],
+            ] as const
+          ).map(([t, icon, tipText]) => (
             <button
               key={t}
-              className={tool === t ? "on" : ""}
+              type="button"
+              className={"obsDockBtn" + (tool === t ? " active" : "")}
+              data-tip={tipText}
+              aria-label={tipText}
               onClick={() => setTool(t)}
             >
-              {t}
+              {icon}
             </button>
           ))}
-          <button disabled={!brush.ids} onClick={() => brush.change(null)}>
-            清除选区
+          {brush.ids && (
+            <button
+              type="button"
+              className="obsDockBtn isWarn"
+              data-tip="清除空间框选 (Esc)"
+              aria-label="清除空间框选"
+              onClick={() => {
+                brushWorldRef.current = null;
+                brush.change(null);
+              }}
+            >
+              ✕
+            </button>
+          )}
+          <span className="obsDockSep" aria-hidden="true" />
+          <button
+            type="button"
+            className={"obsDockBtn" + (showPts ? " active" : "")}
+            data-tip="粒子星云层"
+            aria-label="切换粒子星云"
+            onClick={() => onToggleLayer?.("pts")}
+          >
+            ✦
           </button>
-          <button aria-label="缩小" onClick={() => zoom.current(0.8)}>
-            −
+          <button
+            type="button"
+            className={"obsDockBtn" + (terrain ? " active" : "")}
+            data-tip="KDE 等高线 (11级)"
+            aria-label="切换 KDE 等高线"
+            onClick={() => (onToggleLayer ? onToggleLayer("iso") : D(!terrainLocal))}
+          >
+            ≈
           </button>
-          <output ref={percent}>100%</output>
-          <button aria-label="放大" onClick={() => zoom.current(1.25)}>
-            ＋
+          <button
+            type="button"
+            className={"obsDockBtn" + (showMist ? " active" : "")}
+            data-tip="连续密度光雾"
+            aria-label="切换连续密度光雾"
+            onClick={() => onToggleLayer?.("mist")}
+          >
+            ◐
           </button>
-          <button onClick={() => zoom.current(0)}>全景</button>
+          <button
+            type="button"
+            className={"obsDockBtn" + (showArcs ? " active" : "")}
+            data-tip="E7 主题共现光流线"
+            aria-label="切换共现光流线"
+            onClick={() => onToggleLayer?.("arc")}
+          >
+            ∿
+          </button>
+          {onToggleSubLens && (
+            <button
+              type="button"
+              className={"obsDockBtn" + (subLensOn ? " active" : "")}
+              data-tip="原位子区域透镜"
+              aria-label="切换原位子区域透镜"
+              onClick={onToggleSubLens}
+            >
+              ◎
+            </button>
+          )}
+          <button
+            type="button"
+            className={"obsDockBtn" + (lens ? " active" : "")}
+            data-tip="3× 光学放大镜"
+            aria-label="切换 3× 光学放大镜"
+            onClick={() => L(!lens)}
+          >
+            ⌖
+          </button>
+          <button
+            type="button"
+            className={"obsDockBtn" + (labels ? " active" : "")}
+            data-tip="语义峰标签"
+            aria-label="切换语义峰标签"
+            onClick={() => (onToggleLayer ? onToggleLayer("labels") : N(!labelsLocal))}
+          >
+            T
+          </button>
+          <span className="obsDockSep" aria-hidden="true" />
+          <button
+            type="button"
+            className="obsDockBtn"
+            data-tip="复位全景视角"
+            aria-label="复位全景视角"
+            onClick={() => zoom.current(0)}
+          >
+            ↺
+          </button>
+          <output ref={percent} hidden>
+            100%
+          </output>
         </div>
       )}
-      <div className="amap">
-        <canvas
-          ref={ref}
-          style={
-            brush
-              ? {
-                  touchAction: "none",
-                  cursor: tool === "平移" ? "grab" : "crosshair",
-                }
-              : undefined
-          }
-        />
-        {today && <div className="dayGlow" ref={halo} />}
-        <div className="lensInfo" ref={tip} hidden />
-        {!points.length && <small>该窗口无抽样正文</small>}
+
+      {/* Compact Layer Controls for Event Replay small dual maps */}
+      {!brush && (
         <div className="layers">
           <button
+            type="button"
             aria-pressed={terrain}
             title="相对密度按当前视图峰值归一化"
-            onClick={() => D(!terrain)}
+            onClick={() => D(!terrainLocal)}
           >
             等高线
           </button>
-          <button aria-pressed={lens} onClick={() => L(!lens)}>
+          <button
+            type="button"
+            aria-pressed={lens}
+            onClick={() => L(!lens)}
+          >
             放大镜
           </button>
-          <button aria-pressed={labels} onClick={() => N(!labels)}>
+          <button
+            type="button"
+            aria-pressed={labels}
+            onClick={() => N(!labelsLocal)}
+          >
             标注
           </button>
         </div>
-      </div>
-    </>
+      )}
+
+      {/* Floating Sub-Region Lens (anchored by 45° leader line on fxLayer!) */}
+      {lensNode}
+
+      {/* Floating Eagle-Eye Minimap (visible smoothly when zoomed in) */}
+      {brush && (
+        <div
+          className={
+            "eagleEye" +
+            (zoomed ? " visible" : "") +
+            (!(fold & 1) ? " shiftRight" : "")
+          }
+          aria-hidden={!zoomed}
+        >
+          <canvas ref={eagleRef} />
+        </div>
+      )}
+    </div>
   );
 }
-function Constellation({ points }: { points?: Point[] }) {
+function Constellation({
+  points,
+  theme = "obsidian",
+  colorMode = "group",
+  fold = 0,
+}: {
+  points?: Point[];
+  theme?: ThemeMode;
+  colorMode?: ColorEncoding;
+  fold?: number;
+}) {
   const ref = useRef<HTMLCanvasElement>(null);
   useEffect(() => {
     const el = ref.current!,
       ctx = el.getContext("2d")!,
       cover = el.previousElementSibling as HTMLElement,
       desk = document.getElementById("desk")!;
+    const isDark = theme !== "alabaster";
     const reduced = matchMedia("(prefers-reduced-motion: reduce)");
-    const sample = (points || []).filter((_, i) => i % 4 === 0);
-    const bounds = (v: number[]) => [Math.min(...v), Math.max(...v)];
-    const [l, r] = bounds((points || []).map((p) => p.x)),
-      [b, t] = bounds((points || []).map((p) => p.y));
+    const pts = points || [];
+    const step = Math.max(1, Math.floor(pts.length / 2600));
+    const sample = pts.filter((_, i) => i % step === 0);
+    let x0 = Infinity,
+      x1 = -Infinity,
+      y0 = Infinity,
+      y1 = -Infinity;
+    for (const p of pts) {
+      if (p.x < x0) x0 = p.x;
+      if (p.x > x1) x1 = p.x;
+      if (p.y < y0) y0 = p.y;
+      if (p.y > y1) y1 = p.y;
+    }
+    const midX = (x0 + x1) / 2,
+      midY = (y0 + y1) / 2;
+
+    // Precompute deterministic per-particle orbital parameters so frames do minimal math
+    const particles = sample.map((p, i) => {
+      const a = i * 2.3999632;
+      const rad = Math.sqrt(((i * 733 + 131) % 4999) / 4999);
+      const hasL = p.shareByGroup.liberal > 0;
+      const hasC = p.shareByGroup.conservative > 0;
+      const isShared = hasL && hasC;
+      // Balanced 50/50 cyan-vs-crimson twin spiral on the Hero Cover, morphing smoothly into real data encoding
+      const side = i % 2 ? 1 : -1;
+      const startColor =
+        side < 0
+          ? isDark ? "#38bdf8" : "#2563eb"
+          : isDark ? "#fb7185" : "#e11d48";
+      const groupColor = isShared
+        ? isDark ? "#fbbf24" : "#d97706"
+        : hasL
+          ? isDark ? "#38bdf8" : "#2563eb"
+          : isDark ? "#f43f5e" : "#e11d48";
+      const endColor =
+        colorMode === "topic"
+          ? ink(p.primaryTopic, isDark)
+          : colorMode === "sentiment"
+            ? p.sentiment === "positive"
+              ? isDark ? "#34d399" : "#059669"
+              : p.sentiment === "negative"
+                ? isDark ? "#fb7185" : "#e11d48"
+                : isDark ? "#94a3b8" : "#64748b"
+            : groupColor;
+      const delay = 0.08 * ((i * 37) % 100) / 100;
+      return { p, a, rad, side, isShared, hasL, startColor, endColor, delay };
+    });
+
+    const clamp01 = (v: number) => Math.max(0, Math.min(1, v));
+    const smootherstep = (v: number) => v * v * v * (v * (v * 6 - 15) + 10);
+
     let frame = 0;
     function paint(ms: number) {
       frame = 0;
       const w = innerWidth,
         h = innerHeight,
-        d = Math.min(devicePixelRatio, 1.5);
-      const k = Math.min(
-        1,
-        Math.max(0, 1 - desk.getBoundingClientRect().top / cover.offsetHeight),
-      );
-      const u = k * k * (3 - 2 * k);
-      cover.style.opacity = String(Math.max(0, 1 - u * 1.7));
-      desk.style.opacity = String(0.35 + 0.65 * u);
-      el.style.opacity = String(Math.min(1, (1 - u) * 7));
-      if (k >= 1 || !points) return;
-      if (el.width !== Math.round(w * d) || el.height !== Math.round(h * d)) {
-        el.width = w * d;
-        el.height = h * d;
+        d = Math.min(devicePixelRatio || 1, 1.5);
+      const coverH = cover.offsetHeight;
+      const naturalTop = Math.max(0, coverH - window.scrollY);
+      const k = coverH > 0 ? clamp01(window.scrollY / coverH) : 1;
+
+      // 1. Silky overlapping opacity + subtle upward parallax on Hero Cover text
+      const coverFade = 1 - smootherstep(clamp01(k / 0.46));
+      cover.style.opacity = coverFade.toFixed(4);
+      cover.style.pointerEvents = k > 0.5 ? "none" : "";
+      cover.style.transform =
+        reduced.matches || k <= 0.001
+          ? ""
+          : `translate3d(0, ${(-32 * smootherstep(clamp01(k / 0.52))).toFixed(1)}px, 0) scale(${(1 - 0.024 * k).toFixed(4)})`;
+
+      // 2. Zero-seam fixed-viewport crossfade for #desk + staggered floating HUD glide-in
+      const deskReveal = reduced.matches ? 1 : smootherstep(clamp01((k - 0.34) / 0.52));
+      const hudEnter = reduced.matches ? 1 : smootherstep(clamp01((k - 0.62) / 0.36));
+      desk.style.opacity = (k >= 0.995 ? 1 : deskReveal).toFixed(4);
+      desk.style.pointerEvents = k < 0.5 ? "none" : "";
+      desk.style.transform =
+        reduced.matches || k >= 0.995 || naturalTop <= 0.5
+          ? ""
+          : `translate3d(0, ${(-naturalTop).toFixed(1)}px, 0)`;
+      desk.style.setProperty("--obs-enter", (k >= 0.995 ? 1 : hudEnter).toFixed(4));
+
+      // 3. Soft overlapping dissolve of particle bridge as MapView takes over seamlessly
+      const dustAlpha = 1 - smootherstep(clamp01((k - 0.78) / 0.2));
+      el.style.opacity = (k >= 0.99 ? 0 : dustAlpha).toFixed(4);
+
+      if (k >= 0.99 || !pts.length) return;
+
+      const cw = Math.round(w * d),
+        ch = Math.round(h * d);
+      if (el.width !== cw || el.height !== ch) {
+        el.width = cw;
+        el.height = ch;
       }
       ctx.setTransform(d, 0, 0, d, 0, 0);
       ctx.clearRect(0, 0, w, h);
-      const rect = desk.querySelector(".amap")?.getBoundingClientRect();
-      const x = rect ? rect.left + rect.width / 2 : w * 0.5,
-        y = rect ? rect.top + rect.height / 2 : h * 0.48;
-      const scale =
-        0.92 *
-        Math.min(
-          (rect?.width || w * 0.6) / (r - l),
-          (rect?.height || h * 0.6) / (t - b),
-        );
-      const clock = reduced.matches ? 0 : ms * 0.00023;
-      sample.forEach((p, i) => {
-        const a = i * 2.39996,
-          rad = Math.sqrt(((i * 733) % 4999) / 4999),
-          side = i % 2 ? 1 : -1;
-        const angle = a + clock * side * 0.35 + rad * 0.75;
-        const px = rad * Math.cos(angle),
-          py = rad * Math.sin(angle);
-        const cx =
-          w * (w < 800 ? 0.54 : 0.735) +
-          Math.min(w * 0.2, h * 0.34) * (px + side * 0.38);
+
+      // Register destination coordinates pixel-for-pixel with stationary viewport-locked MapView!
+      const isObs = Boolean(desk.querySelector(".obsStage"));
+      const mapEl = desk.querySelector(".obsStage .amap") || desk.querySelector(".amap");
+      const rect = mapEl?.getBoundingClientRect();
+      const mapW = isObs ? w : rect?.width || w;
+      const mapH = isObs ? h : rect?.height || h;
+      const mapLeft = isObs ? 0 : rect?.left ?? 0;
+      const mapTop = isObs ? 0 : rect?.top ?? 0;
+      const { cx0, cy0, baseScale } = computeObservatoryMetrics(
+        mapW,
+        mapH,
+        x0,
+        x1,
+        y0,
+        y1,
+        fold,
+        isObs,
+      );
+
+      const clock = reduced.matches ? 0 : ms * 0.00024;
+      const orbitR = Math.min(w * 0.21, h * 0.34);
+      const centerX = w * (w < 820 ? 0.54 : 0.725);
+      const centerY = h * (w < 820 ? 0.78 : 0.5);
+
+      ctx.save();
+      if (isDark) ctx.globalCompositeOperation = "screen";
+
+      for (let i = 0; i < particles.length; i++) {
+        const it = particles[i];
+        const localK = clamp01((k - it.delay) / (1 - it.delay));
+        const u = smootherstep(localK);
+
+        // Gentle twin ideological spiral helix on cover
+        const angle = it.a + clock * it.side * 0.42 + it.rad * 0.85;
+        const px = it.rad * Math.cos(angle);
+        const py = it.rad * Math.sin(angle);
+        const cx = centerX + orbitR * (px + it.side * 0.36);
         const cy =
-          h * (w < 800 ? 0.8 : 0.5) +
-          Math.min(w * 0.23, h * 0.34) *
-            (py + side * 0.14 + 0.08 * Math.sin(clock * 3 + a));
-        const tx = x + (p.x - (l + r) / 2) * scale,
-          ty = y - (p.y - (b + t) / 2) * scale;
-        const size = 1.1 + 1.35 * (1 - rad) + 0.55 * Math.cos(a + clock * 4);
-        ctx.globalAlpha = 0.48 + 0.45 * (1 - rad);
-        ctx.fillStyle =
-          u > i / sample.length
-            ? ink(p.primaryTopic)
-            : side > 0
-              ? "#ff5776"
-              : "#4da2ff";
-        const burst = reduced.matches ? 0 : Math.sin(Math.PI * u) ** 4;
-        const expand = reduced.matches
-          ? 0
-          : Math.sin(Math.PI * Math.max(0, (u - 0.5) * 2)) ** 3;
-        const X =
-          (cx * (1 - u) + tx * u) * (1 - burst) +
-          burst * (w * 0.5 + px * 30) +
-          expand * px * w * 0.38;
-        const Y =
-          (cy * (1 - u) + ty * u) * (1 - burst) +
-          burst * (h * 0.5 + py * 24) +
-          expand * py * h * 0.49;
-        ctx.fillRect(X, Y, size, size);
-        if (i % 4 === 0 && burst + expand > 0.1) {
-          ctx.strokeStyle = ctx.fillStyle;
+          centerY +
+          orbitR * (py + it.side * 0.12 + 0.065 * Math.sin(clock * 2.6 + it.a));
+
+        // Exact pixel-registered target inside MapView (stationary at top: 0!)
+        const tx = mapLeft + cx0 + baseScale * (it.p.x - midX);
+        const ty = mapTop + cy0 - baseScale * (it.p.y - midY);
+
+        // Graceful curved Keplerian arc (perpendicular orbital sweep — zero harsh scatter!)
+        const arc = reduced.matches ? 0 : Math.sin(Math.PI * u) * 0.20 * it.side;
+        const dx = tx - cx;
+        const dy = ty - cy;
+        const X = cx + dx * u - dy * arc;
+        const Y = cy + dy * u + dx * arc;
+
+        // Smooth color cross-transition from balanced Cover twin-helix into active Observatory encoding
+        const col = u > 0.48 ? it.endColor : it.startColor;
+        const radius =
+          (it.isShared ? 3.8 : it.hasL ? 2.9 : 2.35) *
+          (1.12 - 0.16 * u) *
+          (0.85 + 0.28 * (1 - it.rad));
+
+        ctx.globalAlpha = (isDark ? 0.58 : 0.54) + 0.30 * (1 - it.rad);
+        ctx.drawImage(
+          getParticleSprite(col, isDark),
+          X - radius,
+          Y - radius,
+          radius * 2,
+          radius * 2,
+        );
+
+        // Delicate comet wake along flight tangent during mid-glide
+        if (!reduced.matches && i % 5 === 0 && u > 0.08 && u < 0.88) {
+          const wake = Math.sin(Math.PI * u) * 0.042;
           ctx.beginPath();
           ctx.moveTo(X, Y);
-          ctx.lineTo(
-            X + px * 48 * (burst - expand),
-            Y + py * 48 * (burst - expand),
-          );
+          ctx.lineTo(X - dx * wake + dy * arc * 0.14, Y - dy * wake - dx * arc * 0.14);
+          ctx.strokeStyle = col;
+          ctx.globalAlpha = Math.sin(Math.PI * u) * (isDark ? 0.30 : 0.20);
+          ctx.lineWidth = 1.05;
           ctx.stroke();
         }
-      });
+      }
+      ctx.restore();
+
       if (!reduced.matches) frame = requestAnimationFrame(paint);
     }
+
     function wake() {
       if (!frame) frame = requestAnimationFrame(paint);
     }
+
     let travel = 0;
-    function jump() {
-      if (travel) return;
-      const start = scrollY,
-        delta = desk.getBoundingClientRect().top,
-        at = performance.now();
+    function glideTo(targetTop: number, duration = 860) {
+      cancelAnimationFrame(travel);
+      const start = scrollY;
+      const delta = targetTop - start;
+      if (Math.abs(delta) < 2) {
+        travel = 0;
+        wake();
+        return;
+      }
+      const at = performance.now();
       function advance(now: number) {
-        const q = Math.min(1, Math.max(0, (now - at) / 480));
+        const q = clamp01((now - at) / duration);
+        // Ultra-silky quintic ease-in-out
+        const ease =
+          q < 0.5
+            ? 16 * q * q * q * q * q
+            : 1 - Math.pow(-2 * q + 2, 5) / 2;
         window.scrollTo({
-          top: start + delta * q * q * (3 - 2 * q),
+          top: start + delta * ease,
           behavior: "instant",
         });
+        wake();
         travel = q < 1 ? requestAnimationFrame(advance) : 0;
       }
       travel = requestAnimationFrame(advance);
     }
+
     function wheel(e: WheelEvent) {
       if (
         e.ctrlKey ||
@@ -870,37 +2501,50 @@ function Constellation({ points }: { points?: Point[] }) {
         Math.abs(e.deltaX) > Math.abs(e.deltaY)
       )
         return;
+      const coverH = cover.offsetHeight || innerHeight;
       if (e.deltaY < 0) {
-        cancelAnimationFrame(travel);
-        travel = 0;
+        if (travel) {
+          cancelAnimationFrame(travel);
+          travel = 0;
+        }
         return;
       }
-      if (e.deltaY > 0 && (travel || scrollY < 4)) {
+      // Smoothly launch from cover into Observatory on downward scroll
+      if (e.deltaY > 0 && (travel || scrollY < coverH * 0.42)) {
         e.preventDefault();
-        jump();
+        glideTo(coverH, 880);
       }
     }
-    function enter(e: MouseEvent) {
-      if (!reduced.matches && !e.ctrlKey && !e.metaKey) {
+
+    function onLinkClick(e: MouseEvent) {
+      if (reduced.matches || e.ctrlKey || e.metaKey || e.shiftKey) return;
+      const anchor = (e.target as HTMLElement | null)?.closest?.("a[href]") as HTMLAnchorElement | null;
+      if (!anchor) return;
+      const href = anchor.getAttribute("href");
+      const coverH = cover.offsetHeight || innerHeight;
+      if (href === "#desk") {
         e.preventDefault();
-        jump();
+        glideTo(coverH, 880);
+      } else if (href === "#atlas") {
+        e.preventDefault();
+        glideTo(0, 820);
       }
     }
-    const link = cover.querySelector("a")!;
-    link.addEventListener("click", enter);
+
+    document.addEventListener("click", onLinkClick);
     window.addEventListener("wheel", wheel, { passive: false });
     wake();
-    window.addEventListener("scroll", wake);
+    window.addEventListener("scroll", wake, { passive: true });
     window.addEventListener("resize", wake);
     return () => {
       cancelAnimationFrame(frame);
       cancelAnimationFrame(travel);
-      link.removeEventListener("click", enter);
+      document.removeEventListener("click", onLinkClick);
       window.removeEventListener("wheel", wheel);
       window.removeEventListener("scroll", wake);
       window.removeEventListener("resize", wake);
     };
-  }, [points]);
+  }, [points, theme, colorMode, fold]);
   return <canvas className="dust" ref={ref} aria-hidden="true" />;
 }
 function Replay({
@@ -910,12 +2554,14 @@ function Replay({
   topic,
   topics,
   pick,
+  theme = "obsidian",
 }: {
   wins: Stat[];
   visible: Point[];
   topic: string;
   topics: Topic[];
   pick: (id: string) => void;
+  theme?: ThemeMode;
 } & { all: Point[] }) {
   const [zoom, Z] = useState(true);
   const [day, set] = useState(28),
@@ -1036,6 +2682,7 @@ function Replay({
                 topic={topic}
                 topics={topics}
                 pick={pick}
+                theme={theme}
               />
               <div className="spark">
                 {daily[i].map((n, j) => (
@@ -1347,21 +2994,31 @@ function ContextLines({
   );
 }
 function Words({
+  group,
   contexts,
   close,
   rows,
   word,
   choose,
+  autoHighlight,
+  accentTerms,
+  topics,
+  onLocatePeak,
 }: {
+  group: "L" | "C";
   contexts: boolean;
   close: () => void;
   rows: Row[];
   word: string;
   choose: (w: string) => void;
+  autoHighlight: boolean;
+  accentTerms: Set<string>;
+  topics: Topic[];
+  onLocatePeak: (r: Row) => void;
 }) {
   const [page, set] = useState(0);
   const matchIndex = useRef(0);
-  const quote = useRef<HTMLAnchorElement>(null);
+  const quote = useRef<HTMLDivElement>(null);
   const counts = new Map<string, number>();
   for (const r of rows)
     for (const w of new Set(tokens(r))) counts.set(w, (counts.get(w) || 0) + 1);
@@ -1404,7 +3061,7 @@ function Words({
             }}
             onClick={() => choose(term === word ? "" : term)}
             opacity={word ? (word === term ? 1 : 0.43) : 0.62 + size / 145}
-            fill={term === word ? "white" : "currentColor"}
+            fill={term === word ? "var(--cloud-active, #ffffff)" : "currentColor"}
             fontSize={size}
           >
             <title>
@@ -1422,12 +3079,13 @@ function Words({
   useEffect(() => {
     const el = quote.current;
     if (!el) return;
-    const mark = el.querySelectorAll("mark")[matchIndex.current];
+    const selector = word ? "mark.hlFocus" : "mark";
+    const mark = el.querySelectorAll(selector)[matchIndex.current];
     matchIndex.current = 0;
     el.querySelector(".hitFocus")?.classList.remove("hitFocus");
     mark?.classList.add("hitFocus");
-    el.scrollTop = mark ? Math.max(0, mark.offsetTop - el.clientHeight / 3) : 0;
-  }, [r, word, contexts]);
+    el.scrollTop = mark ? Math.max(0, (mark as HTMLElement).offsetTop - el.clientHeight / 3) : 0;
+  }, [r, word, contexts, autoHighlight]);
   if (contexts && word)
     return (
       <ContextLines
@@ -1440,40 +3098,116 @@ function Words({
         }}
       />
     );
+  const sentimentLabel =
+    r?.sentiment === "positive"
+      ? "正面"
+      : r?.sentiment === "negative"
+        ? "负面"
+        : "中性";
+  const sentimentCls =
+    r?.sentiment === "positive"
+      ? "pos"
+      : r?.sentiment === "negative"
+        ? "neg"
+        : "neu";
+  const rowTopics = r?.topics ? r.topics.split(" ").filter(Boolean).slice(0, 2) : [];
   return (
     <>
       <svg className="cloud" viewBox="0 0 480 278">
         {cloud}
       </svg>
-      <div className="evid">
-        <b>
-          {word || "摘录"} · {hits.length} 篇
-        </b>{" "}
-        {r && (
+      <div className="evid evidCard">
+        <div className="evidTop">
+          <span className={"evidCamp " + (group === "L" ? "isL" : "isC")}>
+            {group === "L" ? "自由派 L" : "保守派 C"}
+          </span>
+          {r ? (
+            <span className="evidMeta">
+              {r.source} · {r.date_utc}
+            </span>
+          ) : (
+            <span className="evidMeta">{word || "摘录"} · 0 篇</span>
+          )}
+          {r && <span className={"evidSent " + sentimentCls}>{sentimentLabel}</span>}
+          {r && (
+            <span className="evidPager">
+              <button
+                type="button"
+                aria-label="上一条摘录"
+                onClick={() => set(i + hits.length - 1)}
+              >
+                ‹
+              </button>
+              <small>
+                {i + 1}/{hits.length}
+              </small>
+              <button
+                type="button"
+                aria-label="下一条摘录"
+                onClick={() => set(i + 1)}
+              >
+                ›
+              </button>
+            </span>
+          )}
+        </div>
+        {r ? (
           <>
-            <button onClick={() => set(i + hits.length - 1)}>‹</button> {i + 1}{" "}
-            / {hits.length} <button onClick={() => set(i + 1)}>›</button>　
-            {r.source} · {r.date_utc}
-            <a
-              className="aquote"
-              ref={quote}
-              href={/^https?:\/\//i.test(r.url) ? r.url : undefined}
-              target="_blank"
-              rel="noreferrer"
-            >
-              {r.excerpt
-                .split(/([a-z]+)/i)
-                .map((s, k) =>
-                  word && s.toLowerCase() === word ? (
-                    <mark key={k}>{s}</mark>
-                  ) : (
-                    s
-                  ),
-                )}
-            </a>
+            <div className="aquote" ref={quote}>
+              {r.excerpt.split(/([a-z]+)/i).map((s, k) => {
+                const low = s.toLowerCase();
+                if (word && low === word) {
+                  return (
+                    <mark
+                      key={k}
+                      className="hlFocus"
+                      title={`当前聚焦词：${word}（点击取消筛选）`}
+                      onClick={() => choose("")}
+                    >
+                      {s}
+                    </mark>
+                  );
+                }
+                if (autoHighlight && low.length >= 4 && accentTerms.has(low)) {
+                  return (
+                    <mark
+                      key={k}
+                      className="hlKey"
+                      title={`高区分度关键词：${low}（点击在词云与上下文中聚焦）`}
+                      onClick={() => choose(low)}
+                    >
+                      {s}
+                    </mark>
+                  );
+                }
+                return s;
+              })}
+            </div>
+            <div className="evidFoot">
+              {rowTopics.map((tid) => (
+                <span key={tid} className="evidTopic" title={topics.find((t) => t.topic === tid)?.label}>
+                  {tid}
+                </span>
+              ))}
+              <span className="evidHash">#{r.body_hash.slice(0, 7)}</span>
+              {/^https?:\/\//i.test(r.url) && (
+                <a className="evidExt" href={r.url} target="_blank" rel="noreferrer">
+                  原文 ↗
+                </a>
+              )}
+              <button
+                type="button"
+                className="evidLocate"
+                onClick={() => onLocatePeak(r)}
+                title="飞跃回全局投影定位该语义峰并触发水波扩散"
+              >
+                定位语义峰 ↗
+              </button>
+            </div>
           </>
+        ) : (
+          <div className="aquote">暂无匹配摘录</div>
         )}
-        {!r && " 暂无匹配摘录"}
       </div>
     </>
   );
@@ -1516,9 +3250,9 @@ function Orbit({
             x2={xy(active.b)[0]}
             y2={xy(active.b)[1]}
           >
-            <stop stopColor="#55dbff" />
-            <stop offset=".5" stopColor="#e0edff" />
-            <stop offset="1" stopColor="#b593ff" />
+            <stop stopColor="var(--obs-lib, #55dbff)" />
+            <stop offset=".5" stopColor="var(--orbit-mid, #e0edff)" />
+            <stop offset="1" stopColor="var(--orbit-b, #b593ff)" />
           </linearGradient>
         </defs>
         {[1, 0.72, 0.44].map((s) => (
@@ -1528,7 +3262,7 @@ function Orbit({
             cy="179"
             rx={315 * s}
             ry={133 * s}
-            stroke="#304564"
+            stroke="var(--orbit-ring, #304564)"
             strokeDasharray="3 5"
             fill="none"
           />
@@ -1554,7 +3288,7 @@ function Orbit({
                 d={"M" + x + " " + y + " Q360 179 " + u + " " + v}
                 fill="none"
                 className={on ? "beam" : ""}
-                stroke={on ? "url(#pairBeam)" : "#7688c8"}
+                stroke={on ? "url(#pairBeam)" : "var(--orbit-edge, #7688c8)"}
                 opacity={on ? 1 : 0.42}
                 strokeWidth={2 + (7 * p.c_ab) / ranked[0].c_ab}
               />
@@ -1573,8 +3307,14 @@ function Orbit({
                 cx={x}
                 cy={y}
                 r={on ? 12 : 6}
-                fill={on ? (n === active.a ? "#55dbff" : "#b593ff") : "#7895ca"}
-                stroke="#071122"
+                fill={
+                  on
+                    ? n === active.a
+                      ? "var(--obs-lib, #55dbff)"
+                      : "var(--orbit-b, #b593ff)"
+                    : "var(--orbit-node, #7895ca)"
+                }
+                stroke="var(--orbit-node-stroke, #071122)"
                 strokeWidth="2"
               />
               <text
@@ -1583,7 +3323,7 @@ function Orbit({
                 fontSize={on ? 17 : 14}
                 fontWeight={on ? 700 : 400}
                 textAnchor={x > 360 ? "start" : "end"}
-                fill={on ? "white" : "#b7cbea"}
+                fill={on ? "var(--cloud-active, #ffffff)" : "var(--orbit-ink, #b7cbea)"}
               >
                 {n}
               </text>
@@ -1642,6 +3382,16 @@ function tokens(r: Row) {
 export default function Atlas() {
   const [data, set] = useState<Data>(),
     [error, fail] = useState(false);
+  const [theme, setTheme] = useState<ThemeMode>("obsidian");
+  const [colorMode, setColorMode] = useState<ColorEncoding>("group");
+  const [fold, setFold] = useState(0);
+  const toggleTheme = () =>
+    setTheme((t) => (t === "obsidian" ? "alabaster" : "obsidian"));
+
+  useEffect(() => {
+    document.documentElement.dataset.theme = theme;
+  }, [theme]);
+
   useEffect(() => {
     Promise.all(
       [
@@ -1666,8 +3416,17 @@ export default function Atlas() {
       .catch(() => fail(true));
   }, []);
   return (
-    <div id="atlas">
+    <div id="atlas" data-theme={theme}>
       <section className="acover">
+        <button
+          type="button"
+          className="acoverThemeBtn"
+          onClick={toggleTheme}
+          title={theme === "obsidian" ? "切换浅雾日间观测主题" : "切换深空暗夜观测主题"}
+          aria-label="切换日间/夜间主题"
+        >
+          {theme === "obsidian" ? "☀ 浅雾日间" : "☾ 深空夜览"}
+        </button>
         <small>REDDIT　 /　 POLITICAL DISCOURSE　 2008 — 2021</small>
         <h1>
           Reddit 政治社区
@@ -1677,10 +3436,23 @@ export default function Atlas() {
         <p>220,162 次分享　 /　 13 个主题　 /　 2 类社区</p>
         <a href="#desk">向下探索　↓</a>
       </section>
-      <Constellation points={data?.points} />
+      <Constellation
+        points={data?.points}
+        theme={theme}
+        colorMode={colorMode}
+        fold={fold}
+      />
       <div id="desk">
         {data ? (
-          <Desk {...data} />
+          <Desk
+            {...data}
+            theme={theme}
+            onToggleTheme={toggleTheme}
+            colorMode={colorMode}
+            onColorMode={setColorMode}
+            fold={fold}
+            setFold={setFold}
+          />
         ) : error ? (
           <button onClick={() => location.reload()}>
             数据加载失败，重新加载
@@ -1700,7 +3472,21 @@ function Desk({
   windows,
   topic_changes,
   pairs,
-}: Data) {
+  theme,
+  onToggleTheme,
+  colorMode,
+  onColorMode: setColorMode,
+  fold,
+  setFold: F,
+}: Data & {
+  theme: ThemeMode;
+  onToggleTheme: () => void;
+  colorMode: ColorEncoding;
+  onColorMode: (m: ColorEncoding) => void;
+  fold: number;
+  setFold: (v: number | ((prev: number) => number)) => void;
+}) {
+  const isDark = theme !== "alabaster";
   const entry = new URLSearchParams(location.search).get("view") === "explorer";
   const [mode, m] = useState(entry ? 4 : 0),
     [ranking, showRanking] = useState(false),
@@ -1746,7 +3532,6 @@ function Desk({
     [low, high, group, points],
   );
   const [ids, change] = useState<Set<number> | null>(null);
-  const [fold, F] = useState(0);
   const grips = [1, 2].map((bit) => {
     const hidden = !!(fold & bit),
       left = bit === 1;
@@ -1780,13 +3565,14 @@ function Desk({
       return;
     }
     const canvas = document.querySelector<HTMLCanvasElement>(
-      ".floatMap .amap canvas",
+      ".obsStage .amap canvas, .floatMap .amap canvas",
     );
     const center =
       target && canvas && JSON.parse(canvas.dataset.centers || "{}")[target];
     if (center && canvas) {
       const a = canvas.getBoundingClientRect(),
-        b = canvas.closest("main")!.getBoundingClientRect();
+        host = canvas.closest("main") || canvas.closest(".obsStage") || canvas.parentElement!,
+        b = host.getBoundingClientRect();
       root.style.setProperty(
         "--atlas-origin",
         a.left -
@@ -1855,7 +3641,33 @@ function Desk({
     setLoading(false);
   }
   const [resetView, resetCamera] = useState(0);
-  useEffect(() => change(null), [low, high, group, topic, mode]);
+  const [subLensOn, setSubLensOn] = useState(true);
+  const [autoHighlight, setAutoHighlight] = useState(true);
+  const [focusedPoint, setFocusedPoint] = useState<Point | null>(null);
+  const [focusTarget, setFocusTarget] = useState<FocusTarget | null>(null);
+  const [obsLayers, setObsLayers] = useState<LayerFlags>({
+    pts: true,
+    iso: true,
+    mist: true,
+    arc: true,
+    lens: true,
+    labels: true,
+  });
+  const [inspTab, setInspTab] = useState<"stats" | "evidence" | "events">("stats");
+  const [searchQ, setSearchQ] = useState("");
+  const [zoomPct, setZoomPct] = useState(100);
+  const zoomControlRef = useRef((_factor: number) => {});
+  const lensRef = useRef<HTMLDivElement>(null);
+  const focusSeq = useRef(0);
+  function triggerFocus(opts: Omit<FocusTarget, "seq">) {
+    setFocusTarget({ seq: ++focusSeq.current, ...opts });
+  }
+  function toggleObsLayer(k: keyof LayerFlags) {
+    setObsLayers((prev) => ({ ...prev, [k]: !prev[k] }));
+  }
+  useEffect(() => {
+    change(null);
+  }, [low, high, group, topic, mode]);
   useEffect(() => {
     const key = (e: KeyboardEvent) => {
       if (
@@ -1878,7 +3690,11 @@ function Desk({
         });
       }
       if (scrollY < 4 || document.querySelector("dialog[open]")) return;
-      if (mode === 0 && e.key === "Escape") change(null);
+      if (mode === 0 && e.key === "Escape") {
+        change(null);
+        setFocusedPoint(null);
+        setSearchQ("");
+      }
       if (e.key.toLowerCase() === "f" && (mode === 0 || innerWidth >= 1100))
         F((v) => (v === 3 ? 0 : 3));
     };
@@ -1897,13 +3713,15 @@ function Desk({
   function select(t: string) {
     T(t);
     W("");
+    if (t) setSubLensOn(true);
   }
   const [contexts, setContexts] = useState(false);
   useEffect(() => setContexts(false), [word, topic, mode]);
   const tabs = useRef<HTMLElement>(null);
 
   useLayoutEffect(() => {
-    const nav = tabs.current!;
+    const nav = tabs.current;
+    if (!nav) return;
 
     const buttons = Array.from(nav.querySelectorAll("button"));
     const current = buttons.findIndex((el) => el.classList.contains("on"));
@@ -1921,10 +3739,47 @@ function Desk({
     buttons.forEach((b) => resize.observe(b));
     return () => resize.disconnect();
   }, [mode]);
+
+  // Two-stage Focus+Context Event Transition:
+  // When on Global Projection (mode === 0), focus the event right on the map with spring fly + sonar ripples + Event Focus Lens first;
+  // clicking "进入事件双投影对比 →" (or 02 事件演化 tab) morphs smoothly into side-by-side Pre/Post replay!
   function focus(e: string) {
+    const coreTopic = events.find((v) => v[0] === e)?.[2] || "";
+    if (!e) {
+      E("");
+      P(2);
+      G("");
+      setFocusedPoint(null);
+      if (mode === 1) swap(() => m(0), "");
+      return;
+    }
+    if (mode === 0) {
+      E(e);
+      P(2);
+      G("");
+      setFocusedPoint(null);
+      select(coreTopic);
+      setSubLensOn(true);
+      triggerFocus({ topic: coreTopic, k: 1.55 });
+      return;
+    }
+    swap(() => applyEvent(e), "");
+  }
+  function enterEventCompare(evId?: string) {
+    const targetEv = evId || event || events[2][0];
+    const coreTopic =
+      (evId ? events.find((v) => v[0] === evId)?.[2] : topic) ||
+      events.find((v) => v[0] === targetEv)?.[2] ||
+      "T06";
     swap(
-      () => applyEvent(e),
-      mode === 0 ? events.find((v) => v[0] === e)?.[2] : "",
+      () => {
+        E(targetEv);
+        P(2);
+        G("");
+        select(coreTopic);
+        m(1);
+      },
+      mode === 0 ? coreTopic : "",
     );
   }
   function applyEvent(e: string) {
@@ -1969,6 +3824,120 @@ function Desk({
     P(2);
     W("");
   }
+
+  // Locate an excerpt's exact article or primary semantic peak back on Global Projection with spring fly + water-ripple wave!
+  function locateFromExcerpt(r: Row) {
+    const hit = points.find((p) => p.bodyHash && p.bodyHash === r.body_hash) || null;
+    const tId = hit?.primaryTopic || r.topics?.split(" ").find(Boolean) || topic || "T06";
+    swap(() => {
+      G("");
+      E("");
+      T(tId);
+      setFocusedPoint(hit);
+      setSubLensOn(true);
+      m(0);
+    }, "");
+    window.setTimeout(() => {
+      if (hit) {
+        triggerFocus({ bodyId: hit.bodyId, x: hit.x, y: hit.y, topic: tId, k: 2.2 });
+      } else {
+        triggerFocus({ topic: tId, k: 1.75 });
+      }
+    }, 80);
+  }
+
+  // Live differential terms for SubRegionLens + automatic keyword highlighting in Words view
+  const lexicalInsights = useMemo(() => {
+    const dedup = (g: string, tFilter: string) => [
+      ...new Map(
+        records
+          .filter(
+            (r) =>
+              r.g === g &&
+              r.date_utc >= low &&
+              r.date_utc < high &&
+              (!tFilter || r.topics?.split(" ").includes(tFilter)) &&
+              r.excerpt,
+          )
+          .map((r) => [r.body_hash, r]),
+      ).values(),
+    ];
+    let tKey = topic;
+    if (!tKey && ids && selected.length) {
+      const tc = new Map<string, number>();
+      for (const p of selected) tc.set(p.primaryTopic, (tc.get(p.primaryTopic) || 0) + 1);
+      tKey = [...tc.entries()].sort((a, b) => b[1] - a[1])[0]?.[0] || "";
+    }
+    const a = dedup("L", tKey);
+    const b = dedup("C", tKey);
+    const cnt = (rows: Row[]) => {
+      const f = new Map<string, number>();
+      for (const row of rows)
+        for (const w of new Set(tokens(row))) f.set(w, (f.get(w) || 0) + 1);
+      return f;
+    };
+    const lMap = cnt(a);
+    const rMap = cnt(b);
+    const la = Math.max(1, a.length);
+    const lb = Math.max(1, b.length);
+    const diffs = [...new Set([...lMap.keys(), ...rMap.keys()])]
+      .map((w) => {
+        const lx = (lMap.get(w) || 0) / la;
+        const rx = (rMap.get(w) || 0) / lb;
+        return { w, diff: lx - rx, tot: (lMap.get(w) || 0) + (rMap.get(w) || 0) };
+      })
+      .filter((d) => d.tot >= 2);
+    const libTop: LensTerm[] = diffs
+      .filter((d) => d.diff > 0)
+      .sort((p, q) => q.diff - p.diff)
+      .slice(0, 14)
+      .map((d) => ({ w: d.w, score: d.diff }));
+    const conTop: LensTerm[] = diffs
+      .filter((d) => d.diff < 0)
+      .sort((p, q) => p.diff - q.diff)
+      .slice(0, 14)
+      .map((d) => ({ w: d.w, score: -d.diff }));
+    return {
+      libTerms: libTop.slice(0, 3),
+      conTerms: conTop.slice(0, 3),
+      libAll: libTop.slice(0, 8),
+      conAll: conTop.slice(0, 8),
+      libSet: new Set(libTop.map((x) => x.w)),
+      conSet: new Set(conTop.map((x) => x.w)),
+      allSet: new Set([...libTop.map((x) => x.w), ...conTop.map((x) => x.w)]),
+    };
+  }, [records, low, high, topic, ids, selected]);
+
+  // Event sonar badges on Global Projection when an event is focused!
+  const eventRippleBadges = useMemo<RippleBadge[] | undefined>(() => {
+    if (mode !== 0 || !event) return undefined;
+    const rows = topic_changes
+      .filter((c) => c.event_id === event && c.width_days === 28)
+      .map((c) => ({ ...c, delta: 100 * (c.share_after - c.share_before) }));
+    const topUp = rows.filter((r) => r.delta > 2).sort((a, b) => b.delta - a.delta)[0];
+    const topDn = rows
+      .filter((r) => r.delta < -2 && r.topic_id !== topUp?.topic_id)
+      .sort((a, b) => a.delta - b.delta)[0];
+    const out: RippleBadge[] = [];
+    if (topUp) {
+      const name = topics.find((t) => t.topic === topUp.topic_id)?.label ?? topUp.topic_id;
+      out.push({
+        topic: topUp.topic_id,
+        text: `▲ ${name} ${topUp.g} +${topUp.delta.toFixed(1)}pp`,
+        color: "#f43f5e",
+      });
+    }
+    if (topDn) {
+      const name = topics.find((t) => t.topic === topDn.topic_id)?.label ?? topDn.topic_id;
+      out.push({
+        topic: topDn.topic_id,
+        text: `▼ ${name} ${topDn.g} ${topDn.delta.toFixed(1)}pp`,
+        color: "#38bdf8",
+      });
+    }
+    return out.length ? out : undefined;
+  }, [mode, event, topic_changes, topics]);
+
   const q = (x: number) =>
     Math.max(0, Math.min(quarters.length - 1, Math.floor(x * quarters.length)));
   const x = (i: number) => ((i + 0.5) * 1000) / quarters.length;
@@ -2045,7 +4014,7 @@ function Desk({
         totals.set(key, (totals.get(key) || 0) + r.count);
       }
       return (
-        <aside style={{ color: g === "L" ? "#70b5ff" : "#ff8174" }}>
+        <aside style={{ color: g === "L" ? "var(--camp-l, #70b5ff)" : "var(--camp-c, #ff8174)" }}>
           <strong>{g === "L" ? "自由派" : "保守派"} · 跨倾向回复</strong>
           <h2>{totals.size ? totals.size + " 个社区" : "—"}</h2>
           <small>
@@ -2080,7 +4049,7 @@ function Desk({
       left ? p.shareByGroup.liberal : p.shareByGroup.conservative,
     );
     return (
-      <aside style={{ color: left ? "#70b5ff" : "#ff8174" }}>
+      <aside style={{ color: left ? "var(--camp-l, #70b5ff)" : "var(--camp-c, #ff8174)" }}>
         <strong>● {left ? "自由派" : "保守派"}社区</strong>
         {mode === 2 ? (
           <>
@@ -2183,9 +4152,19 @@ function Desk({
               .sort((a, b) => b.n - a.n)
               .map(({ t, n }) => (
                 <button
-                  className="arow"
+                  className={"arow" + (topic === t.topic ? " isAct" : "")}
                   key={t.topic}
-                  onClick={() => select(t.topic)}
+                  aria-pressed={topic === t.topic}
+                  onClick={() => {
+                    const next = topic === t.topic ? "" : t.topic;
+                    select(next);
+                    if (next && mode === 0) {
+                      setSubLensOn(true);
+                      triggerFocus({ topic: next, k: 1.6 });
+                    } else {
+                      setFocusedPoint(null);
+                    }
+                  }}
                 >
                   {t.label}
                   <b>{n}</b>
@@ -2202,6 +4181,584 @@ function Desk({
       </aside>
     );
   }
+  const resetAll = () => {
+    change(null);
+    F(0);
+    request.current++;
+    setLoading(false);
+    setProblem(false);
+    setMethod("UMAP");
+    setFocusedPoint(null);
+    setFocusTarget(null);
+    setSearchQ("");
+    setInspTab("stats");
+    setZoomPct(100);
+    resetCamera((v) => v + 1);
+    focus("");
+    T("");
+    showRanking(false);
+    R([0, quarters.length - 1]);
+    B(undefined);
+    S(false);
+  };
+
+  if (mode === 0) {
+    const libPts = selected.filter((p) => p.shareByGroup.liberal > 0);
+    const conPts = selected.filter((p) => p.shareByGroup.conservative > 0);
+    const topicRows = topics
+      .map((t) => {
+        let l = 0,
+          c = 0,
+          tot = 0;
+        for (const p of selected) {
+          if (p.primaryTopic !== t.topic) continue;
+          tot++;
+          if (p.shareByGroup.liberal > 0) l++;
+          if (p.shareByGroup.conservative > 0) c++;
+        }
+        return { t, l, c, tot };
+      })
+      .sort((a, b) => b.tot - a.tot);
+    const maxTopicTot = Math.max(1, topicRows[0]?.tot ?? 1);
+    const qNorm = searchQ.trim().toLowerCase();
+    const searchTopicHits = qNorm
+      ? topics
+          .filter(
+            (t) =>
+              t.label.toLowerCase().includes(qNorm) ||
+              t.topic.toLowerCase().includes(qNorm),
+          )
+          .slice(0, 5)
+      : [];
+    const searchEventHits = qNorm
+      ? events.filter(
+          ([id, n]) =>
+            n.toLowerCase().includes(qNorm) || id.toLowerCase().includes(qNorm),
+        )
+      : [];
+    const searchWordHits = qNorm
+      ? [...lexicalInsights.libAll, ...lexicalInsights.conAll]
+          .filter((x) => x.w.toLowerCase().includes(qNorm))
+          .slice(0, 5)
+      : [];
+    const combinedExcerpts = [...excerpts("L"), ...excerpts("C")].sort((a, b) =>
+      b.date_utc.localeCompare(a.date_utc),
+    );
+    const scopeTitle = ids
+      ? "图面自选区域"
+      : event
+        ? events.find((v) => v[0] === event)?.[1] ?? "重大事件"
+        : topic
+          ? `${topic} ${label}`
+          : "全域 13 语义峰";
+    const leftOpen = !(fold & 1);
+    const rightOpen = !(fold & 2);
+
+    return (
+      <div className="obsStage">
+        {/* 100vw × 100svh Full-Bleed Luminous Phase-Space Canvas */}
+        <MapView
+          key={resetView}
+          method={method}
+          brush={{ ids, change }}
+          all={projected}
+          points={shown}
+          topic={topic}
+          topics={topics}
+          fold={fold}
+          colorMode={colorMode}
+          theme={theme}
+          layers={obsLayers}
+          onToggleLayer={toggleObsLayer}
+          onZoomPct={setZoomPct}
+          zoomControlRef={zoomControlRef}
+          focusTarget={focusTarget}
+          focusedPoint={focusedPoint}
+          onPointFocus={(pt) => {
+            setFocusedPoint(pt);
+            if (pt) setSubLensOn(true);
+          }}
+          rippleBadges={eventRippleBadges}
+          subLensOn={subLensOn}
+          onToggleSubLens={() => setSubLensOn((v) => !v)}
+          lensRef={lensRef}
+          lensNode={
+            subLensOn &&
+            (ids || topic || event || focusedPoint) &&
+            selected.length > 0 ? (
+              <SubRegionLens
+                lensRef={lensRef}
+                title={
+                  ids
+                    ? "图面自选区域"
+                    : event
+                      ? (events.find((v) => v[0] === event)?.[1] ?? "重大事件") +
+                        " · " +
+                        label
+                      : focusedPoint
+                        ? label + " · #" + focusedPoint.bodyId
+                        : label
+                }
+                subtitle={`匹配 ${selected.length.toLocaleString()} 篇抽样正文 · 占当前时段 ${pct(selected.length / Math.max(1, visible.length))}`}
+                badgeText={
+                  event && eventRippleBadges?.[0]
+                    ? eventRippleBadges[0].text
+                    : topic
+                      ? `${topic} 局部`
+                      : "局部选区"
+                }
+                points={selected}
+                topics={topics}
+                libTerms={lexicalInsights.libTerms}
+                conTerms={lexicalInsights.conTerms}
+                eventCTA={
+                  event
+                    ? {
+                        label: "⚡ 进入事件前后双投影对比 →",
+                        summary: `已聚焦 ${events.find((v) => v[0] === event)?.[1]} 窗口（±28 天）核心波动峰`,
+                        onEnter: () => enterEventCompare(),
+                      }
+                    : undefined
+                }
+                onSelectTerm={(term) => {
+                  if (!topic) {
+                    const dom = selected[0]?.primaryTopic || "T06";
+                    T(dom);
+                  }
+                  W(term);
+                  swap(() => {
+                    G("");
+                    m(2);
+                    P(2);
+                  }, topic);
+                }}
+                onCompareWords={() => page(2)}
+                onViewExcerpts={() => page(4)}
+                onClose={() => {
+                  setSubLensOn(false);
+                  setFocusedPoint(null);
+                  if (ids) change(null);
+                }}
+              />
+            ) : null
+          }
+          pick={(id) => {
+            const next = topic === id ? "" : id;
+            select(next);
+            if (next) {
+              setSubLensOn(true);
+              triggerFocus({ topic: next, k: 1.55 });
+            } else {
+              setFocusedPoint(null);
+            }
+          }}
+        />
+
+        {/* 1. Floating Top-Left Brand & Quick Space Switcher Capsule */}
+        <div className="obsBrandIsland">
+          <div className="obsBrandRow">
+            <a
+              href="#atlas"
+              className="obsBrandOrb"
+              title="返回双螺旋粒子封面页"
+              aria-label="返回封面页"
+            >
+              RV
+            </a>
+            <div className="obsBrandText">
+              <div className="obsBrandKicker">
+                <span>OBSERVATORY</span>
+                <span className="obsLiveDot" />
+                <span>REAL A1–A7 DATA</span>
+                <a href="#atlas" className="obsBackCover">
+                  ↑ 封面
+                </a>
+              </div>
+              <div className="obsBrandName">Reddit 政治舆情精密相空间观测台</div>
+            </div>
+          </div>
+          <div className="obsQuickControls">
+            <div className="obsSegPill" role="group" aria-label="投影算法">
+              {["UMAP", "PCA"].map((name) => (
+                <button
+                  key={name}
+                  type="button"
+                  className={method === name ? "active" : ""}
+                  disabled={loading && name === "PCA"}
+                  onClick={() => project(name)}
+                >
+                  {loading && name === "PCA" ? "加载…" : name}
+                </button>
+              ))}
+            </div>
+            <div className="obsSegPill" role="group" aria-label="社区筛选">
+              {(
+                [
+                  ["", "全阵营"],
+                  ["L", "自由派"],
+                  ["C", "保守派"],
+                ] as const
+              ).map(([gVal, txt]) => (
+                <button
+                  key={txt}
+                  type="button"
+                  className={group === gVal ? "active" : ""}
+                  onClick={() => G(gVal)}
+                >
+                  {txt}
+                </button>
+              ))}
+            </div>
+            {problem && <span className="obsErrTag">PCA 失败</span>}
+          </div>
+          <div className="obsQuickControls obsColorRow">
+            <span className="obsColorLbl">色彩模式</span>
+            <div className="obsSegPill obsColorSeg" role="group" aria-label="主视图色彩编码">
+              {(
+                [
+                  ["group", "阵营蓝红"],
+                  ["topic", "13主题彩图"],
+                  ["sentiment", "情感"],
+                ] as const
+              ).map(([cKey, txt]) => (
+                <button
+                  key={cKey}
+                  type="button"
+                  className={
+                    (colorMode === cKey ? "active " : "") +
+                    (cKey === "topic" ? "isRainbow" : "")
+                  }
+                  onClick={() => setColorMode(cKey)}
+                >
+                  {cKey === "topic" && <span className="obsSpecDot" aria-hidden="true" />}
+                  {txt}
+                </button>
+              ))}
+            </div>
+          </div>
+        </div>
+
+        {/* 2. Floating Top-Center Mode Navigation Capsule */}
+        <nav className="obsNavCapsule" aria-label="分析视图">
+          {(
+            [
+              ["✦ 全局投影", 0],
+              ["01 用词与情感", 2],
+              ["02 事件演化", 1],
+              ["03 跨倾向互动", 3],
+              ["摘录探索", 4],
+            ] as const
+          ).map(([s, i]) => (
+            <button
+              key={s}
+              type="button"
+              aria-current={mode === i ? "page" : undefined}
+              className={mode === i ? "active" : ""}
+              onClick={() => page(i)}
+            >
+              {s}
+            </button>
+          ))}
+        </nav>
+
+        {/* 3. Floating Top-Right Search, Day/Night & Immersive Actions */}
+        <div className="obsTopRight">
+          <div className="obsSearchBox">
+            <span className="obsSearchIcon" aria-hidden="true">
+              ⌕
+            </span>
+            <input
+              type="search"
+              value={searchQ}
+              onChange={(e) => setSearchQ(e.target.value)}
+              placeholder="检索主题 / 事件 / 差异词…"
+              aria-label="检索主题、事件或差异词"
+            />
+            {qNorm && (
+              <div className="obsSearchDrop" role="listbox">
+                {searchTopicHits.map((t) => (
+                  <button
+                    key={t.topic}
+                    type="button"
+                    onClick={() => {
+                      select(t.topic);
+                      setSubLensOn(true);
+                      triggerFocus({ topic: t.topic, k: 1.65 });
+                      setSearchQ("");
+                    }}
+                  >
+                    <span className="obsDropTag isTopic">{t.topic}</span>
+                    <b>{t.label}</b>
+                  </button>
+                ))}
+                {searchEventHits.map(([id, n]) => (
+                  <button
+                    key={id}
+                    type="button"
+                    onClick={() => {
+                      focus(id);
+                      setInspTab("events");
+                      setSearchQ("");
+                    }}
+                  >
+                    <span className="obsDropTag isEv">⚡ 事件</span>
+                    <b>{n}</b>
+                  </button>
+                ))}
+                {searchWordHits.map((x) => (
+                  <button
+                    key={x.w}
+                    type="button"
+                    onClick={() => {
+                      if (!topic) T("T06");
+                      W(x.w);
+                      setSearchQ("");
+                      swap(() => {
+                        G("");
+                        m(2);
+                        P(2);
+                      }, topic);
+                    }}
+                  >
+                    <span className="obsDropTag isWord">词项</span>
+                    <b>{x.w}</b>
+                  </button>
+                ))}
+                {!searchTopicHits.length &&
+                  !searchEventHits.length &&
+                  !searchWordHits.length && (
+                    <div className="obsDropEmpty">无匹配主题、事件或词项</div>
+                  )}
+              </div>
+            )}
+          </div>
+          <button
+            type="button"
+            className={"obsPillBtn obsThemeBtn" + (!isDark ? " isDay" : "")}
+            title={isDark ? "切换至浅雾日间观测模式" : "切换至深空暗夜观测模式"}
+            aria-label="切换日间/夜间观测主题"
+            onClick={onToggleTheme}
+          >
+            {isDark ? "☀ 日间" : "☾ 夜间"}
+          </button>
+          {!rightOpen && (
+            <button
+              type="button"
+              className="obsPillBtn isGlow"
+              onClick={() => F(fold & ~2)}
+              title="展开右侧观测面板"
+            >
+              观测面板
+            </button>
+          )}
+          <button
+            type="button"
+            className={"obsPillBtn" + (fold === 3 ? " active" : "")}
+            title="一键收起/展开两侧悬浮面板 (快捷键 F)"
+            onClick={() => F(fold === 3 ? 0 : 3)}
+          >
+            {fold === 3 ? "展开 HUD" : "沉浸 · F"}
+          </button>
+          <button
+            type="button"
+            className="obsPillBtn"
+            title="重置全部筛选与全景视角"
+            onClick={resetAll}
+          >
+            重置
+          </button>
+        </div>
+
+        {/* 4. Floating Left Translucent Camp & Topic Telemetry Island (Hovers over glowing nebula!) */}
+        <aside
+          className={"obsLeftTelemetry" + (leftOpen ? "" : " collapsed")}
+          aria-label="阵营与主题悬浮总览"
+        >
+          <div className="obsLeftHead">
+            <span className="obsLeftKicker">阵营与主题分布</span>
+            <button
+              type="button"
+              className="obsCloseBtn"
+              title="收起左侧悬浮卡"
+              aria-label="收起左侧悬浮卡"
+              onClick={() => F(fold | 1)}
+            >
+              ‹
+            </button>
+          </div>
+          <div className="obsCampStrip">
+            <div className="obsCampCol">
+              <span className="obsCampLbl isLib">● 自由派</span>
+              <strong className="isLib">{libPts.length.toLocaleString()}</strong>
+            </div>
+            <div className="obsCampCol isRight">
+              <span className="obsCampLbl isCon">● 保守派</span>
+              <strong className="isCon">{conPts.length.toLocaleString()}</strong>
+            </div>
+          </div>
+          <div className="obsCampBar" aria-hidden="true">
+            <span
+              className="obsCampFillL"
+              style={{
+                width: `${(100 * libPts.length) / Math.max(1, libPts.length + conPts.length)}%`,
+              }}
+            />
+            <span
+              className="obsCampFillC"
+              style={{
+                width: `${(100 * conPts.length) / Math.max(1, libPts.length + conPts.length)}%`,
+              }}
+            />
+          </div>
+          <div className="obsSharedLine">
+            <span>跨阵营共享正文</span>
+            <strong className="isGold">{common.length.toLocaleString()} 篇</strong>
+          </div>
+          <div className="obsTopicList">
+            {topicRows.map(({ t, l, c, tot }) => {
+              const isAct = topic === t.topic;
+              return (
+                <button
+                  key={t.topic}
+                  type="button"
+                  className={"obsTopicRow" + (isAct ? " isAct" : "")}
+                  aria-pressed={isAct}
+                  onClick={() => {
+                    const next = isAct ? "" : t.topic;
+                    select(next);
+                    if (next) {
+                      setSubLensOn(true);
+                      triggerFocus({ topic: next, k: 1.6 });
+                    } else {
+                      setFocusedPoint(null);
+                    }
+                  }}
+                >
+                  <div className="obsTopicTop">
+                    <span className="obsTopicName">
+                      <em
+                        className="obsTopicDot"
+                        style={{ background: ink(t.topic, isDark) }}
+                      />
+                      {t.label}
+                    </span>
+                    <b>{tot.toLocaleString()}</b>
+                  </div>
+                  <div className="obsTopicDualBar" aria-hidden="true">
+                    <span
+                      className="isLib"
+                      style={{ width: `${Math.min(100, (100 * l) / maxTopicTot)}%` }}
+                    />
+                    <span
+                      className="isCon"
+                      style={{ width: `${Math.min(100, (100 * c) / maxTopicTot)}%` }}
+                    />
+                  </div>
+                </button>
+              );
+            })}
+          </div>
+        </aside>
+
+        {!leftOpen && (
+          <button
+            type="button"
+            className="obsLeftPeek"
+            title="展开左侧阵营与主题分布悬浮卡"
+            onClick={() => F(fold & ~1)}
+          >
+            阵营 ›
+          </button>
+        )}
+
+        {/* 5. Floating Right Observatory Inspector Glass Island */}
+        <ObservatoryInspector
+          open={rightOpen}
+          onClose={() => F(fold | 2)}
+          scopeTitle={scopeTitle}
+          selectedPoints={selected}
+          totalVisible={visible.length}
+          topic={topic}
+          topics={topics}
+          event={event}
+          events={events}
+          windows={windows}
+          topicChanges={topic_changes}
+          libTerms={lexicalInsights.libAll}
+          conTerms={lexicalInsights.conAll}
+          excerpts={combinedExcerpts}
+          highlightSet={lexicalInsights.allSet}
+          colorMode={colorMode}
+          onColorMode={setColorMode}
+          layers={obsLayers}
+          onToggleLayer={toggleObsLayer}
+          activeTab={inspTab}
+          onTab={setInspTab}
+          onSelectTerm={(term) => {
+            if (!topic) {
+              const dom = selected[0]?.primaryTopic || "T06";
+              T(dom);
+            }
+            W(term);
+            swap(() => {
+              G("");
+              m(2);
+              P(2);
+            }, topic);
+          }}
+          onSelectEvent={(evId) => focus(evId)}
+          onEnterEventCompare={(evId) => enterEventCompare(evId)}
+          onLocateExcerpt={(row) => {
+            const hit =
+              points.find((p) => p.bodyHash && p.bodyHash === row.body_hash) || null;
+            const tId =
+              hit?.primaryTopic || row.topics?.split(" ").find(Boolean) || topic || "T06";
+            T(tId);
+            setFocusedPoint(hit);
+            setSubLensOn(true);
+            if (hit) {
+              triggerFocus({ bodyId: hit.bodyId, x: hit.x, y: hit.y, topic: tId, k: 2.15 });
+            } else {
+              triggerFocus({ topic: tId, k: 1.75 });
+            }
+          }}
+          onOpenWords={() => page(2)}
+          onOpenExplorer={() => page(4)}
+        />
+
+        {/* 6. Floating Bottom Capsule Timeline Dock + Expandable Floating ThemeRiver Drawer */}
+        <ObservatoryTimelineDock
+          quarters={quarters}
+          topics={topics}
+          range={[range[0], range[1]]}
+          onRange={(nextR) => R(nextR)}
+          share={share}
+          onToggleShare={() => S((v) => !v)}
+          topic={topic}
+          onSelectTopic={(tId) => {
+            select(tId);
+            if (tId) {
+              setSubLensOn(true);
+              triggerFocus({ topic: tId, k: 1.55 });
+            } else {
+              setFocusedPoint(null);
+            }
+          }}
+          event={event}
+          events={events}
+          onFocusEvent={(evId) => {
+            focus(evId);
+            if (evId) setInspTab("events");
+          }}
+          zoomPct={zoomPct}
+          onZoom={(factor) => zoomControlRef.current(factor)}
+          colors={isDark ? colors : dayColors}
+          inspectorOpen={rightOpen}
+        />
+      </div>
+    );
+  }
+
   return (
     <>
       <nav ref={tabs} className="atlasTabs" aria-label="分析视图">
@@ -2226,6 +4783,15 @@ function Desk({
             {s}
           </button>
         ))}
+        <button
+          type="button"
+          className="atlasThemeBtn"
+          onClick={onToggleTheme}
+          title={isDark ? "切换至浅雾日间模式" : "切换至深空暗夜模式"}
+          aria-label="切换日间/夜间主题"
+        >
+          {isDark ? "☀ 日间" : "☾ 夜间"}
+        </button>
       </nav>
       {mode === 4 ? (
         <EvidenceSpace
@@ -2277,13 +4843,6 @@ function Desk({
                 </option>
               ))}
             </select>
-            {!mode && (
-              <select value={group} onChange={(e) => G(e.target.value)}>
-                <option value="">全部社区</option>
-                <option value="L">自由派</option>
-                <option value="C">保守派</option>
-              </select>
-            )}
             <small>
               {low} 至{" "}
               {new Date(Date.parse(high) - 86400000).toISOString().slice(0, 10)}{" "}
@@ -2303,58 +4862,50 @@ function Desk({
                   {v}
                 </button>
               ))}
-            <button
-              onClick={() => {
-                change(null);
-                F(0);
-                request.current++;
-                setLoading(false);
-                setProblem(false);
-                setMethod("UMAP");
-                resetCamera((v) => v + 1);
-                focus("");
-                showRanking(false);
-                R([0, quarters.length - 1]);
-                B(undefined);
-                S(false);
-              }}
-            >
-              重置
-            </button>
+            <button onClick={resetAll}>重置</button>
           </header>
-          <main
-            className={
-              "atlasRails fold" + fold + (mode === 0 ? " floatMap" : "")
-            }
-          >
+          <main className={"atlasRails fold" + fold}>
             {side("L")}
             {grips}
             <article key={mode} className={"study" + mode}>
-              {mode !== 0 && (
-                <div className="research">
-                  <b>{mode === 2 ? "01" : mode === 1 ? "02" : "03"}</b>
-                  <strong>
-                    {mode === 2
-                      ? "同一话题下，两组分享的新闻用词和情感有何差异？"
-                      : mode === 1
-                        ? "重大事件前后，两组的话题占比和分享活跃度如何变化？"
-                        : "哪些社区跨倾向互动最多？互动时讨论了哪些话题？"}
-                  </strong>
-                  {mode === 2 && (
-                    <button onClick={() => page(4)}>核对摘录 →</button>
-                  )}
-                  {mode === 1 && (
+              <div className="research">
+                <b>{mode === 2 ? "01" : mode === 1 ? "02" : "03"}</b>
+                <strong>
+                  {mode === 2
+                    ? "同一话题下，两组分享的新闻用词和情感有何差异？"
+                    : mode === 1
+                      ? "重大事件前后，两组的话题占比和分享活跃度如何变化？"
+                      : "哪些社区跨倾向互动最多？互动时讨论了哪些话题？"}
+                </strong>
+                {mode === 2 && (
+                  <button onClick={() => page(4)}>核对摘录 →</button>
+                )}
+                {mode === 1 && (
+                  <div className="researchBtns">
+                    <button
+                      onClick={() => {
+                        swap(() => m(0), "");
+                        if (topic) {
+                          window.setTimeout(
+                            () => triggerFocus({ topic, k: 1.55 }),
+                            80,
+                          );
+                        }
+                      }}
+                    >
+                      ← 返回全域聚焦
+                    </button>
                     <button onClick={() => showRanking(!ranking)}>
                       {ranking ? "返回双投影" : "13 个主题变化"}
                     </button>
-                  )}
-                </div>
-              )}
-              {mode < 2 ? (
+                  </div>
+                )}
+              </div>
+              {mode === 1 ? (
                 <>
                   <div>
                     <strong>
-                      {mode ? "事件前后 · 同坐标" : "新闻主题投影"}{" "}
+                      事件前后 · 同坐标{" "}
                       <span className="axesChoice">
                         {["UMAP", "PCA"].map((name) => (
                           <button
@@ -2374,42 +4925,40 @@ function Desk({
                     </strong>
                     　<button onClick={() => page(2)}>比较用词 →</button>
                   </div>
-                  {mode === 1 && (
-                    <div className="findings">
-                      <b>28 天变化</b>
-                      {["L", "C"].map((g) => {
-                        const row = topic_changes.find(
-                          (c) =>
-                            c.event_id === event &&
-                            c.g === g &&
-                            c.topic_id === topic &&
-                            c.width_days === 28,
-                        );
-                        const n = g === "L" ? "nL" : "nC";
-                        const v = wins[1][n] - wins[0][n],
-                          delta = row
-                            ? 100 * (row.share_after - row.share_before)
-                            : 0;
-                        return (
-                          <span
-                            key={g}
-                            style={{ color: g === "L" ? "#70b5ff" : "#ff8174" }}
-                          >
-                            {g === "L" ? "自由派" : "保守派"}分享{" "}
-                            {v > 0 ? "+" : ""}
-                            {v} 次{" "}
-                            {row &&
-                              " · 主题占比 " +
-                                (delta > 0 ? "+" : "") +
-                                delta.toFixed(2) +
-                                " 个百分点"}
-                            　
-                          </span>
-                        );
-                      })}
-                    </div>
-                  )}
-                  {mode === 1 && ranking ? (
+                  <div className="findings">
+                    <b>28 天变化</b>
+                    {["L", "C"].map((g) => {
+                      const row = topic_changes.find(
+                        (c) =>
+                          c.event_id === event &&
+                          c.g === g &&
+                          c.topic_id === topic &&
+                          c.width_days === 28,
+                      );
+                      const n = g === "L" ? "nL" : "nC";
+                      const v = wins[1][n] - wins[0][n],
+                        delta = row
+                          ? 100 * (row.share_after - row.share_before)
+                          : 0;
+                      return (
+                        <span
+                          key={g}
+                          style={{ color: g === "L" ? "var(--camp-l, #70b5ff)" : "var(--camp-c, #ff8174)" }}
+                        >
+                          {g === "L" ? "自由派" : "保守派"}分享{" "}
+                          {v > 0 ? "+" : ""}
+                          {v} 次{" "}
+                          {row &&
+                            " · 主题占比 " +
+                              (delta > 0 ? "+" : "") +
+                              delta.toFixed(2) +
+                              " 个百分点"}
+                          　
+                        </span>
+                      );
+                    })}
+                  </div>
+                  {ranking ? (
                     <div className="changes">
                       <small>
                         按两组最大绝对变化排序 · 事件后减事件前（百分点） ·
@@ -2471,57 +5020,16 @@ function Desk({
                         ))}
                     </div>
                   ) : (
-                    <>
-                      {" "}
-                      {mode === 1 ? (
-                        <Replay
-                          key={event + topic}
-                          all={projected}
-                          wins={wins}
-                          visible={shown}
-                          topic={topic}
-                          topics={topics}
-                          pick={(id) => select(topic === id ? "" : id)}
-                        />
-                      ) : (
-                        <>
-                          <div className="asplit">
-                            <section>
-                              <div className="foldTools">
-                                <button onClick={() => F(fold ^ 1)}>
-                                  {fold & 1 ? "展开" : "收起"}左栏
-                                </button>
-                                <strong>
-                                  {ids ? "选区" : "匹配"} {selected.length} /{" "}
-                                  {visible.length} 篇
-                                </strong>
-                                <button onClick={() => F(fold === 3 ? 0 : 3)}>
-                                  {fold === 3 ? "退出沉浸" : "沉浸"} · F
-                                </button>
-                                <button onClick={() => F(fold ^ 2)}>
-                                  {fold & 2 ? "展开" : "收起"}右栏
-                                </button>
-                              </div>
-                              <MapView
-                                key={resetView}
-                                method={method}
-                                brush={{ ids, change }}
-                                all={projected}
-                                points={shown}
-                                topic={topic}
-                                topics={topics}
-                                pick={(id) => select(topic === id ? "" : id)}
-                              />
-                            </section>
-                          </div>
-                          <small>
-                            219,191 篇去重正文按主主题分层抽取 19,941 篇 ·
-                            滚轮缩放 · 双击聚焦或复位 · Shift 框选 / Alt 套索 ·
-                            Esc 清除 · Home 返回 · 距离不代表立场
-                          </small>
-                        </>
-                      )}
-                    </>
+                    <Replay
+                      key={event + topic}
+                      all={projected}
+                      wins={wins}
+                      visible={shown}
+                      topic={topic}
+                      topics={topics}
+                      pick={(id) => select(topic === id ? "" : id)}
+                      theme={theme}
+                    />
                   )}
                 </>
               ) : mode === 2 ? (
@@ -2550,6 +5058,15 @@ function Desk({
                         {contexts ? "返回词云" : "关键词上下文 · KWIC"}
                       </button>
                     )}
+                    {!detail && !contexts && (
+                      <button
+                        className={autoHighlight ? "hlToggle on" : "hlToggle"}
+                        title="在下方新闻摘录中自动高亮各阵营高区分度特征词（点击高亮词可联动词云）"
+                        onClick={() => setAutoHighlight((v) => !v)}
+                      >
+                        ✦ 关键词高亮
+                      </button>
+                    )}
                     {word && <button onClick={() => W("")}>{word} ×</button>}
                   </div>
                   <small>
@@ -2564,7 +5081,7 @@ function Desk({
                       ? "点击词语核对摘录"
                       : contexts
                         ? "点击任一行，返回对应摘录"
-                        : "字号表示组内覆盖率，点击词语筛选"}
+                        : "字号表示组内覆盖率，点击词云或摘录内高亮词联动筛选"}
                   </small>
                   <Contrast
                     detail={detail}
@@ -2578,19 +5095,28 @@ function Desk({
                   />
                   {!detail && (
                     <div className="asplit clouds">
-                      {["L", "C"].map((g) => (
+                      {(["L", "C"] as const).map((g) => (
                         <section
                           key={g}
-                          style={{ color: g === "L" ? "#70b5ff" : "#ff8174" }}
+                          style={{ color: g === "L" ? "var(--camp-l, #70b5ff)" : "var(--camp-c, #ff8174)" }}
                         >
                           <b>{g === "L" ? "自由派" : "保守派"} · 摘录样本</b>
                           <Words
                             key={word + low + high + topic}
+                            group={g}
                             contexts={contexts}
                             close={() => setContexts(false)}
                             rows={excerpts(g)}
                             word={word}
                             choose={W}
+                            autoHighlight={autoHighlight}
+                            accentTerms={
+                              g === "L"
+                                ? lexicalInsights.libSet
+                                : lexicalInsights.conSet
+                            }
+                            topics={topics}
+                            onLocatePeak={locateFromExcerpt}
                           />
                         </section>
                       ))}
@@ -2703,7 +5229,7 @@ function Desk({
                   <polygon
                     key={t.topic}
                     data-id={t.topic}
-                    fill={colors[j]}
+                    fill={(isDark ? colors : dayColors)[j]}
                     opacity={!topic || topic === t.topic ? 0.93 : 0.23}
                     points={[
                       ...before.map((v, i) => x(i) + "," + v),
@@ -2717,7 +5243,13 @@ function Desk({
               {quarters.map(
                 (v, i) =>
                   i % 4 === 0 && (
-                    <text key={v} x={x(i)} y="111" fill="#adc1d9" fontSize="11">
+                    <text
+                      key={v}
+                      x={x(i)}
+                      y="111"
+                      fill="var(--river-tick, #adc1d9)"
+                      fontSize="11"
+                    >
                       {v.slice(0, 4)}
                     </text>
                   ),
@@ -2732,9 +5264,9 @@ function Desk({
                     x={pos(low)}
                     width={Math.max(3, pos(high) - pos(low))}
                     height="96"
-                    fill="#63f5de"
-                    fillOpacity=".07"
-                    stroke="#63f5de"
+                    fill="var(--river-brush, #63f5de)"
+                    fillOpacity=".09"
+                    stroke="var(--river-brush, #63f5de)"
                   />
                 );
               })()}
