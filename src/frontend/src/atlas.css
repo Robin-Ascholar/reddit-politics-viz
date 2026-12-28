@@ -1211,35 +1211,35 @@ body:has(#atlas) {
   color: white;
   box-shadow: inset 0 -2px #85d5ff;
 }
-html.atlasSwap #desk > main,
-html.atlasSwap #desk > .atlas {
-  view-transition-name: atlas-content;
+/* The stage and the analysis grids share one viewport-sized snapshot.
+   Keep the incoming page opaque behind it, including the canvas on return. */
+html.atlasSwap #desk { view-transition-name: atlas-content; }
+html.atlasSwap #desk .obsNavCapsule { view-transition-name: atlas-navigation; }
+html.atlasSwap::view-transition { pointer-events: none; }
+html.atlasSwap::view-transition-group(atlas-content),
+html.atlasSwap::view-transition-group(atlas-navigation) {
+  animation-duration: 320ms;
+  animation-timing-function: cubic-bezier(.22,.61,.36,1);
 }
-html.atlasSwap::view-transition-group(atlas-content) {
-  animation-duration: 280ms;
-  animation-timing-function: ease-out;
-}
-html.atlasSwap::view-transition-old(root) {
-  animation: none;
-  opacity: 0;
-}
-html.atlasSwap::view-transition-new(root) {
-  animation: none;
-  mix-blend-mode: normal;
-}
-html.atlasSwap::view-transition-new(atlas-content) {
+html.atlasSwap::view-transition-group(atlas-navigation) { z-index: 2; }
+html.atlasSwap::view-transition-old(root) { animation: none; opacity: 0; }
+html.atlasSwap::view-transition-new(root),
+html.atlasSwap::view-transition-new(atlas-content),
+html.atlasSwap::view-transition-new(atlas-navigation) {
   animation: none;
   mix-blend-mode: normal;
   z-index: 1;
 }
+html.atlasSwap::view-transition-old(atlas-navigation),
 html.atlasSwap::view-transition-old(atlas-content) {
   mix-blend-mode: normal;
   z-index: 2;
-  animation: atlasDissolve 280ms ease-in-out both;
-  transform-origin: var(--atlas-origin, center);
+  animation: atlasDissolve 320ms cubic-bezier(.33,0,.2,1) both;
 }
+html.atlasSwap::view-transition-old(atlas-navigation) { animation-duration: 155ms; }
 html.atlasSwap.atlasZoom::view-transition-old(atlas-content) {
-  animation: atlasFocus 390ms cubic-bezier(0.3, 0.05, 0.25, 1) both;
+  transform-origin: var(--atlas-origin, center);
+  animation: atlasFocus 380ms cubic-bezier(.3,0,.25,1) both;
 }
 @keyframes atlasDissolve {
   from {
@@ -1256,7 +1256,7 @@ html.atlasSwap.atlasZoom::view-transition-old(atlas-content) {
   }
   to {
     opacity: 0;
-    transform: scale(1.1);
+    transform: scale(1.035);
   }
 }
 #desk nav.atlasTabs {
@@ -4434,3 +4434,150 @@ body:has(#atlas[data-theme="alabaster"]) {
 
 
 
+
+/* Shared observatory navigation */
+#desk .fusionHeader {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  z-index: 30;
+}
+#desk .fusionHome {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  color: inherit;
+  font-weight: 700;
+  text-decoration: none;
+}
+#desk .fusionHeader .obsNavCapsule { width: max-content; top: 16px; transform: translateX(-50%); }
+#atlas #desk .fusionHeader .obsNavCapsule button:not(.active):not(:hover) { background: transparent; border: 0; }
+#desk .networkModes { display:flex; gap:4px; align-self:flex-start; }
+#desk .networkModes button { border-radius: 24px; padding: 6px 14px; }
+#desk .study3 .orbit {
+  min-height: 235px;
+  flex: 1 0 235px;
+  background: radial-gradient(ellipse, color-mix(in srgb,var(--orbit-edge) 16%, transparent),transparent 70%);
+}
+#desk .orbit circle { filter: drop-shadow(0 0 5px var(--orbit-node)); }
+#desk .orbit g:is(:hover,:focus-visible) circle { stroke: var(--obs-lib); }
+#desk .orbit .pulseLink {
+  stroke: var(--cloud-active,white);
+  stroke-width: 3;
+  stroke-dasharray: 1 49;
+  stroke-linecap: round;
+  pointer-events: none;
+  animation: pairTravel 3s ease-in-out infinite alternate;
+}
+@keyframes pairTravel { to { stroke-dashoffset: -49; } }
+@media (prefers-reduced-motion: reduce) {
+  #desk .orbit .pulseLink { display:none; }
+}
+@media (min-width:1100px) {
+  #desk:has(.study3) { grid-template-rows:58px 42px minmax(0,1fr) clamp(105px,15vh,166px); }
+  #desk main.atlasRails:has(.study3) { --rail:clamp(226px,17vw,306px); }
+  #desk .study3 .match { border-radius: 32px; font-variant-numeric:tabular-nums; }
+}
+@media (max-width:900px) {
+  #desk .fusionHeader { justify-content:center; }
+  #desk .fusionHeader .obsNavCapsule { position:static; transform:none; overflow:auto; }
+  #desk .fusionHome { font-size:0; }
+  #desk .fusionHeader .obsPillBtn { white-space:nowrap; }
+}
+#desk .fusionHeader .obsNavCapsule { opacity:1; translate:none; }
+@media (min-width:1100px) and (max-height:820px) {
+  #desk:has(.study2) { grid-template-rows:58px 42px minmax(0,1fr) 112px; }
+  #desk .study2 .clouds { min-height:250px; }
+}
+#atlas[data-theme="alabaster"] #desk main .partners h2,
+#atlas[data-theme="alabaster"] #desk .study3 .shared summary { color:var(--obs-lib); }
+#atlas[data-theme="alabaster"] #desk main .partners:last-child h2 { color:var(--orbit-b); }
+
+#atlas #desk nav.obsNavCapsule button {
+  border: 0;
+  font-variant-numeric: tabular-nums;
+  transition: background-color .16s, color .16s, box-shadow .16s;
+}
+
+/* Community orbit — preserve the map's open field between the two glass rails. */
+#atlas #desk main.atlasRails:has(.study3) {
+  --orbit-glass: rgba(9,20,39,.61);
+  --orbit-line: color-mix(in srgb,var(--orbit-node) 24%,transparent);
+  background:
+    radial-gradient(circle,var(--orbit-line) .65px,transparent .95px) center/22px 22px,
+    radial-gradient(ellipse at 38% 47%, color-mix(in srgb,var(--obs-lib) 8%,transparent), transparent 56%),
+    radial-gradient(ellipse at 70% 56%, color-mix(in srgb,var(--orbit-b) 8%,transparent), transparent 51%);
+  box-shadow:none;
+  border-color:transparent;
+  font-variant-numeric:tabular-nums;
+}
+#atlas[data-theme="alabaster"] #desk main.atlasRails:has(.study3) {
+  --orbit-glass:rgba(255,255,255,.77);
+}
+#atlas #desk main.atlasRails article.study3 {
+  background:transparent;
+  border-color:transparent;
+  box-shadow:none;
+  backdrop-filter:none;
+}
+#atlas #desk .study3 .research {border:0}
+#atlas #desk .study3 .networkModes {
+  border:1px solid var(--orbit-line);
+  background:var(--orbit-glass);
+  padding:3px;border-radius:30px;gap:1px;
+}
+#atlas #desk .networkModes button {background:transparent;border:0;padding:5px 13px}
+#atlas #desk .networkModes button:is(:hover,.on) {
+  background:color-mix(in srgb,var(--obs-lib) 16%,transparent);
+  color:var(--obs-lib);
+}
+.orbitLegend {display:flex;align-items:center;gap:14px;flex-wrap:wrap;font-size:12px}
+.orbitLegend span {display:flex;align-items:center;gap:6px;color:var(--orbit-ink)}
+.orbitLegend span:before {content:"";width:9px;height:9px;border-radius:50%;background:var(--orbit-node)}
+.orbitLegend span+span:before {width:20px;height:3px;border-radius:4px;background:linear-gradient(90deg,var(--obs-lib),var(--orbit-b))}
+#atlas #desk .study3 .orbit {background:transparent}
+#desk .orbit text {paint-order:stroke;stroke:var(--orbit-glass);stroke-width:4px;stroke-linejoin:round}
+#desk .orbit .beam {filter:drop-shadow(0 0 6px var(--orbit-b))}
+#desk .orbit .orbitHalo {transform-box:fill-box;transform-origin:center;opacity:.4;pointer-events:none}
+@media(prefers-reduced-motion:no-preference){
+  #desk .orbit .orbitHalo {animation:orbitEcho 3s ease-out infinite}
+  @keyframes orbitEcho {from{transform:scale(.96);opacity:.65}to{transform:scale(1.65);opacity:0}}
+  #desk .pairRate circle {transition:stroke-dasharray .4s ease}
+}
+#atlas #desk .study3 .match {
+  align-self:center;width:fit-content;max-width:100%;padding:7px 23px;
+  background:var(--orbit-glass);border:1px solid var(--orbit-line);
+  box-shadow:0 5px 22px #0001;backdrop-filter:blur(15px);
+}
+#desk .study3 .match strong:first-child {color:var(--obs-lib)}
+#desk .study3 .match strong:last-child {color:var(--orbit-b)}
+#desk .study3 .match+small {text-align:center}
+#atlas #desk main.atlasRails aside.partners {
+  --accent:var(--obs-lib);
+  background:linear-gradient(150deg,color-mix(in srgb,var(--accent) 7%,transparent),transparent 45%),var(--orbit-glass);
+  border:1px solid var(--orbit-line);border-radius:20px;
+  backdrop-filter:blur(22px);box-shadow:0 8px 25px #0001;overflow-wrap:anywhere;
+}
+#atlas #desk main.atlasRails aside.partners:last-child {--accent:var(--orbit-b)}
+#desk .partners .orbitEnd {color:var(--accent);letter-spacing:.07em;font-weight:600}
+#desk .partners .orbitEnd:before {content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:currentColor;box-shadow:0 0 9px currentColor;margin-right:8px}
+#desk main .partners h3 {margin:10px 0;font-size:clamp(16px,1.15vw,22px)}
+#desk .pairRate {display:flex;align-items:center;gap:10px;margin:10px 0}
+#desk .pairRate svg {width:34%;max-width:88px;fill:none;stroke:var(--accent);stroke-width:6}
+#desk main .partners .pairRate h2 {margin:0;color:var(--accent);line-height:1.2;font-size:clamp(24px,1.85vw,35px)}
+#desk .partners h4 {display:flex;justify-content:space-between;align-items:center;margin:16px 0 8px}
+#desk .partners h4 small {font-weight:400}
+#atlas #desk main .partners .arow {background:transparent;border:0;padding:6px 7px;border-radius:9px;margin:5px 0}
+#atlas #desk main .partners .arow:is(:hover,[aria-pressed=true]) {background:color-mix(in srgb,var(--accent) 12%,transparent)}
+#atlas #desk main .partners .arow i {background:var(--accent);height:3px;border-radius:5px}
+@media(max-height:820px){
+  #atlas #desk main .partners .arow {padding:4px 5px;margin:2px 0}
+  #desk .partners h4,#desk main .partners h3,#desk .pairRate {margin:5px 0}
+  #desk .pairRate svg {max-width:56px}
+}
+@media(min-width:1100px) and (max-height:820px) {
+  #atlas #desk main .partners .arow {padding-block:2px}
+  #atlas #desk main.atlasRails aside.partners {padding-block:10px}
+  #desk:has(.study3) > footer svg {min-height:0;flex:1}
+}
