@@ -3228,20 +3228,33 @@ function Orbit({
   select: (t: string) => void;
 }) {
   const names = [...new Set(ranked.flatMap((p) => [p.a, p.b]))];
+  const [hover, highlight] = useState("");
+  const sizes = new Map<string, number>();
+  for (const p of ranked) {
+    sizes.set(p.a, p.n_a);
+    sizes.set(p.b, p.n_b);
+  }
+  const maxSize = Math.max(1,...sizes.values());
+  // Anchor the strongest pair across the ellipse, keeping positions stable on selection.
+  const order = names.slice();
+  order.splice(Math.floor(order.length / 2), 0, order.splice(1, 1)[0]);
   function xy(n: string) {
-    const t = (2 * Math.PI * names.indexOf(n)) / names.length + 0.15;
+    const t = (2 * Math.PI * order.indexOf(n)) / order.length + Math.PI + 0.12;
     return [360 + 315 * Math.cos(t), 179 + 133 * Math.sin(t)];
   }
   return (
     <>
-      <strong>
-        社区共同参与　{" "}
-        <small>
-          2024 补充语料 · 共同人数前 12 对及当前选择 · 线宽表示共同人数
-        </small>
-      </strong>
-      <svg className="orbit" viewBox="-140 0 1000 352">
+      <div className="orbitLegend">
+        <strong>2024 · 共同参与</strong>
+        <span>活跃人数</span><span>共同人数</span>
+        <small>前 12 对及当前选择</small>
+      </div>
+      <svg className="orbit" viewBox="-158 0 1036 352" aria-label="社区共同参与网络">
         <defs>
+          <radialGradient id="orbitPearl" cx=".33" cy=".27" r=".75">
+            <stop stopColor="var(--cloud-active)" stopOpacity=".9" />
+            <stop offset="1" stopColor="var(--orbit-node)" stopOpacity=".15" />
+          </radialGradient>
           <linearGradient
             id="pairBeam"
             gradientUnits="userSpaceOnUse"
@@ -3255,6 +3268,8 @@ function Orbit({
             <stop offset="1" stopColor="var(--orbit-b, #b593ff)" />
           </linearGradient>
         </defs>
+        <ellipse cx="360" cy="179" rx="341" ry="150" pathLength="180"
+          stroke="var(--orbit-node)" strokeOpacity=".32" strokeWidth="3" strokeDasharray=".22 .78" fill="none" />
         {[1, 0.72, 0.44].map((s) => (
           <ellipse
             key={s}
@@ -3270,6 +3285,8 @@ function Orbit({
         {[...ranked.filter((p) => p !== active), active].map((p) => {
           const [x, y] = xy(p.a),
             [u, v] = xy(p.b),
+            curve = "M" + x + " " + y + " Q360 " + (179 + (u-x)*.14) + " " + u + " " + v,
+            related = hover === p.a || hover === p.b,
             on = p === active;
           return (
             <g
@@ -3285,28 +3302,44 @@ function Orbit({
                 {p.a} × {p.b} · {p.c_ab} 人
               </title>
               <path
-                d={"M" + x + " " + y + " Q360 179 " + u + " " + v}
+                d={curve} stroke="transparent" strokeWidth="18" fill="none" />
+              <path
+                d={curve}
                 fill="none"
                 className={on ? "beam" : ""}
                 stroke={on ? "url(#pairBeam)" : "var(--orbit-edge, #7688c8)"}
-                opacity={on ? 1 : 0.42}
-                strokeWidth={2 + (7 * p.c_ab) / ranked[0].c_ab}
+                opacity={on || related ? 1 : hover ? 0.09 : 0.38}
+                strokeLinecap="round" strokeWidth={1 + (6 * p.c_ab) / ranked[0].c_ab}
               />
+              {on && (!hover || related) && <path className="pulseLink" d={curve} fill="none" pathLength="100" />}
             </g>
           );
         })}
         {names.map((n) => {
           const [x, y] = xy(n),
+            radius = 5 + 10 * Math.sqrt((sizes.get(n) || 0) / maxSize),
+            choose = () => pick(ranked.find(p => p.a === n || p.b === n)!),
             on = n === active.a || n === active.b;
           return (
             <g
               key={n}
-              onClick={() => pick(ranked.find((p) => p.a === n || p.b === n)!)}
+              role="button" tabIndex={0} aria-label={n + " 活跃人数 " + sizes.get(n)}
+              onMouseEnter={() => highlight(n)} onMouseLeave={() => highlight("")}
+              onFocus={() => highlight(n)} onBlur={() => highlight("")}
+              onKeyDown={e => {
+                if (e.key === "Enter" || e.key === " ") { e.preventDefault(); choose(); }
+              }}
+              onClick={choose}
             >
+              <title>r/{n} · {sizes.get(n)?.toLocaleString()} 人活跃</title>
+              {on && <circle className="orbitHalo" cx={x} cy={y} r={radius+8}
+                stroke={n === active.a ? "var(--obs-lib)" : "var(--orbit-b)"} fill="none" />}
+              <circle cx={x} cy={y} r={radius+5} fill="none" opacity={on || n === hover ? .8 : .25}
+                stroke={n === active.b ? "var(--orbit-b)" : "var(--orbit-node)"} />
               <circle
                 cx={x}
                 cy={y}
-                r={on ? 12 : 6}
+                r={radius}
                 fill={
                   on
                     ? n === active.a
@@ -3317,13 +3350,14 @@ function Orbit({
                 stroke="var(--orbit-node-stroke, #071122)"
                 strokeWidth="2"
               />
+              <circle cx={x} cy={y} r={radius-1} fill="url(#orbitPearl)" pointerEvents="none" />
               <text
-                x={x + (x > 360 ? 19 : -19)}
+                x={x + (x > 360 ? 1 : -1) * (radius + 11)}
                 y={y + 4}
                 fontSize={on ? 17 : 14}
                 fontWeight={on ? 700 : 400}
                 textAnchor={x > 360 ? "start" : "end"}
-                fill={on ? "var(--cloud-active, #ffffff)" : "var(--orbit-ink, #b7cbea)"}
+                fill={on ? (n === active.a ? "var(--obs-lib)" : "var(--orbit-b)") : "var(--orbit-ink)"}
               >
                 {n}
               </text>
@@ -3333,7 +3367,7 @@ function Orbit({
       </svg>
       <div className="match">
         <span>
-          r/{active.a}　↔　r/{active.b}
+          <strong>r/{active.a}</strong>　↔　<strong>r/{active.b}</strong>
         </span>
         <span>
           共同活跃 <b>{active.c_ab} 人</b>
@@ -3343,7 +3377,7 @@ function Orbit({
         </span>
       </div>
       <small>
-        点连线切换社区对，点节点查看图中最强关联。左右栏显示各自的关联社区。
+        点节点查看最强关联，点连线切换社区对。共同参与不代表直接回复。
       </small>
       <details className="shared">
         <summary>
@@ -3383,8 +3417,8 @@ export default function Atlas() {
   const [data, set] = useState<Data>(),
     [error, fail] = useState(false);
   const [theme, setTheme] = useState<ThemeMode>("obsidian");
-  const [colorMode, setColorMode] = useState<ColorEncoding>("group");
-  const [fold, setFold] = useState(0);
+  const [colorMode, setColorMode] = useState<ColorEncoding>("topic");
+  const [fold, setFold] = useState(1);
   const toggleTheme = () =>
     setTheme((t) => (t === "obsidian" ? "alabaster" : "obsidian"));
 
@@ -3476,8 +3510,8 @@ function Desk({
   onToggleTheme,
   colorMode,
   onColorMode: setColorMode,
-  fold,
-  setFold: F,
+  fold: mapFold,
+  setFold: setMapFold,
 }: Data & {
   theme: ThemeMode;
   onToggleTheme: () => void;
@@ -3532,6 +3566,10 @@ function Desk({
     [low, high, group, points],
   );
   const [ids, change] = useState<Set<number> | null>(null);
+  const [analysisFold, setAnalysisFold] = useState(0);
+  const [networkFold, setNetworkFold] = useState(0);
+  const fold = mode === 0 ? mapFold : mode === 3 ? networkFold : analysisFold;
+  const F = mode === 0 ? setMapFold : mode === 3 ? setNetworkFold : setAnalysisFold;
   const grips = [1, 2].map((bit) => {
     const hidden = !!(fold & bit),
       left = bit === 1;
@@ -3554,6 +3592,7 @@ function Desk({
   function swap(update: () => void, target = "") {
     const turn = ++serial.current;
     transition.current?.skipTransition();
+    transition.current = null;
     const root = document.documentElement;
     root.style.removeProperty("--atlas-origin");
     root.classList.remove("atlasZoom", "atlasSwap");
@@ -3571,7 +3610,7 @@ function Desk({
       target && canvas && JSON.parse(canvas.dataset.centers || "{}")[target];
     if (center && canvas) {
       const a = canvas.getBoundingClientRect(),
-        host = canvas.closest("main") || canvas.closest(".obsStage") || canvas.parentElement!,
+        host = canvas.closest("#desk") || canvas.parentElement!,
         b = host.getBoundingClientRect();
       root.style.setProperty(
         "--atlas-origin",
@@ -3590,12 +3629,13 @@ function Desk({
     });
     transition.current = t;
     t.ready.catch(() => {});
-    t.finished.finally(() => {
+    const finish = () => {
       if (turn !== serial.current) return;
       transition.current = null;
       root.classList.remove("atlasZoom", "atlasSwap");
       root.style.removeProperty("--atlas-origin");
-    });
+    };
+    void t.finished.then(finish, finish);
   }
   const [pca, storePca] = useState<Point[]>();
   const [method, setMethod] = useState("UMAP");
@@ -3717,28 +3757,29 @@ function Desk({
   }
   const [contexts, setContexts] = useState(false);
   useEffect(() => setContexts(false), [word, topic, mode]);
-  const tabs = useRef<HTMLElement>(null);
-
-  useLayoutEffect(() => {
-    const nav = tabs.current;
-    if (!nav) return;
-
-    const buttons = Array.from(nav.querySelectorAll("button"));
-    const current = buttons.findIndex((el) => el.classList.contains("on"));
-    const button = buttons[current];
-    if (!button) return;
-    const setMarker = () => {
-      nav.style.setProperty("--tab-x", button.offsetLeft + "px");
-      nav.style.setProperty("--tab-y", button.offsetTop + "px");
-      nav.style.setProperty("--tab-w", button.offsetWidth + "px");
-      nav.style.setProperty("--tab-h", button.offsetHeight + "px");
-    };
-    setMarker();
-    const resize = new ResizeObserver(setMarker);
-    resize.observe(nav);
-    buttons.forEach((b) => resize.observe(b));
-    return () => resize.disconnect();
-  }, [mode]);
+  const navigation = (
+        <nav className="obsNavCapsule" aria-label="分析视图">
+          {(
+            [
+              ["✦ 全局投影", 0],
+              ["01 用词与情感", 2],
+              ["02 事件演化", 1],
+              ["03 跨倾向互动", 3],
+              ["摘录探索", 4],
+            ] as const
+          ).map(([s, i]) => (
+            <button
+              key={s}
+              type="button"
+              aria-current={mode === i ? "page" : undefined}
+              className={mode === i ? "active" : ""}
+              onClick={() => page(i)}
+            >
+              {s}
+            </button>
+          ))}
+        </nav>
+  );
 
   // Two-stage Focus+Context Event Transition:
   // When on Global Projection (mode === 0), focus the event right on the map with spring fly + sonar ripples + Event Focus Lens first;
@@ -3746,11 +3787,12 @@ function Desk({
   function focus(e: string) {
     const coreTopic = events.find((v) => v[0] === e)?.[2] || "";
     if (!e) {
+      // Event comparison always needs a valid pair of windows.
+      if (mode === 1) return;
       E("");
       P(2);
       G("");
       setFocusedPoint(null);
-      if (mode === 1) swap(() => m(0), "");
       return;
     }
     if (mode === 0) {
@@ -3761,6 +3803,13 @@ function Desk({
       select(coreTopic);
       setSubLensOn(true);
       triggerFocus({ topic: coreTopic, k: 1.55 });
+      return;
+    }
+    if (mode === 2 || mode === 3) {
+      E(e);
+      P(2);
+      W("");
+      G("");
       return;
     }
     swap(() => applyEvent(e), "");
@@ -3799,6 +3848,7 @@ function Desk({
   function switchPage(i: number) {
     if (i === mode) return;
     showDetail(false);
+    if (i === 3) setPanel("network");
     if (i === 4) {
       m(i);
       return;
@@ -3947,8 +3997,9 @@ function Desk({
   const total = quarters.map((_, i) => weights.reduce((a, b) => a + b[i], 0)),
     scale = 86 / Math.max(...total);
   let y = total.map((v) => 48 - (scale * v) / 2);
-  const [direct, toggle] = useState(false),
-    [replies, save] = useState<Reply[]>([]);
+  const [panel, setPanel] = useState<"network" | "topics" | "direct">("network");
+  const direct = panel === "direct";
+  const [replies, save] = useState<Reply[]>([]);
   const [detail, showDetail] = useState(false);
   const ranked = [...pairs].sort((a, b) => b.c_ab - a.c_ab).slice(0, 12);
   const active = pair || ranked[0];
@@ -3978,17 +4029,18 @@ function Desk({
         .sort((a, b) => b.c_ab - a.c_ab);
       return (
         <aside className="partners">
-          <small>2024 · 共同参与 {left ? "A" : "B"}</small>
+          <small className="orbitEnd">社区 {left ? "A" : "B"} · 2024</small>
           <h3>r/{name}</h3>
-          <h2>{pct(active.c_ab / size)}</h2>
-          <small>
-            {active.c_ab} / {size.toLocaleString()} 人同时参与 r/
-            {left ? active.b : active.a}
-          </small>
-          <div className="coverage">
-            <i style={{ width: (100 * active.c_ab) / size + "%" }} />
+          <div className="pairRate">
+            <svg viewBox="0 0 80 80" aria-hidden="true">
+              <circle cx="40" cy="40" r="32" opacity=".13" />
+              <circle cx="40" cy="40" r="32" pathLength="100" strokeLinecap="round"
+                strokeDasharray={100 * active.c_ab / size + " 100"} transform="rotate(-90 40 40)" />
+            </svg>
+            <div><small>共同参与占比</small><h2>{pct(active.c_ab / size)}</h2></div>
           </div>
-          <h4>关联社区 · 共同人数前六</h4>
+          <small>本社区 {size.toLocaleString()} 名活跃用户中，{active.c_ab.toLocaleString()} 人也参与了 r/{left ? active.b : active.a}</small>
+          <h4>关联社区 <small>共同人数 · 前六</small></h4>
           {partners.slice(0, 6).map((p) => (
             <button
               className="arow"
@@ -4001,7 +4053,7 @@ function Desk({
               <i style={{ width: (100 * p.c_ab) / partners[0].c_ab + "%" }} />
             </button>
           ))}
-          <small>端点 A、B 不表示政治倾向。</small>
+          <small>A、B 不表示政治倾向。</small>
         </aside>
       );
     }
@@ -4183,7 +4235,9 @@ function Desk({
   }
   const resetAll = () => {
     change(null);
-    F(0);
+    F(mode === 0 ? 1 : 0);
+    if (mode === 0) setColorMode("topic");
+    if (mode === 3) setPanel("network");
     request.current++;
     setLoading(false);
     setProblem(false);
@@ -4194,8 +4248,12 @@ function Desk({
     setInspTab("stats");
     setZoomPct(100);
     resetCamera((v) => v + 1);
-    focus("");
-    T("");
+    if (mode === 1) {
+      applyEvent(events[2][0]);
+    } else {
+      focus("");
+      T("");
+    }
     showRanking(false);
     R([0, quarters.length - 1]);
     B(undefined);
@@ -4439,27 +4497,7 @@ function Desk({
         </div>
 
         {/* 2. Floating Top-Center Mode Navigation Capsule */}
-        <nav className="obsNavCapsule" aria-label="分析视图">
-          {(
-            [
-              ["✦ 全局投影", 0],
-              ["01 用词与情感", 2],
-              ["02 事件演化", 1],
-              ["03 跨倾向互动", 3],
-              ["摘录探索", 4],
-            ] as const
-          ).map(([s, i]) => (
-            <button
-              key={s}
-              type="button"
-              aria-current={mode === i ? "page" : undefined}
-              className={mode === i ? "active" : ""}
-              onClick={() => page(i)}
-            >
-              {s}
-            </button>
-          ))}
-        </nav>
+        {navigation}
 
         {/* 3. Floating Top-Right Search, Day/Night & Immersive Actions */}
         <div className="obsTopRight">
@@ -4761,38 +4799,19 @@ function Desk({
 
   return (
     <>
-      <nav ref={tabs} className="atlasTabs" aria-label="分析视图">
-        <b>
-          <a href="#atlas">↑　政治社区观察</a>
-        </b>
-        {(
-          [
-            ["全局投影", 0],
-            ["01　用词与情感", 2],
-            ["02　事件演化", 1],
-            ["03　跨倾向互动", 3],
-            ["摘录探索", 4],
-          ] as const
-        ).map(([s, i]) => (
-          <button
-            aria-current={mode === i ? "page" : undefined}
-            className={mode === i ? "on" : ""}
-            key={s}
-            onClick={() => page(i)}
-          >
-            {s}
-          </button>
-        ))}
+      <div className="fusionHeader">
+        <a href="#atlas" className="fusionHome"><span className="obsBrandOrb">RV</span>政治社区观察 ↑</a>
+        {navigation}
         <button
           type="button"
-          className="atlasThemeBtn"
+          className="obsPillBtn"
           onClick={onToggleTheme}
           title={isDark ? "切换至浅雾日间模式" : "切换至深空暗夜模式"}
           aria-label="切换日间/夜间主题"
         >
           {isDark ? "☀ 日间" : "☾ 夜间"}
         </button>
-      </nav>
+      </div>
       {mode === 4 ? (
         <EvidenceSpace
           rails={grips}
@@ -4827,14 +4846,22 @@ function Desk({
       ) : (
         <>
           <header>
-            <select value={event} onChange={(e) => focus(e.target.value)}>
-              <option value="">选择重大事件</option>
+            <select aria-label="重大事件" value={event} onChange={(e) => focus(e.target.value)}>
+              {!event && (
+                <option value="" hidden disabled>
+                  {range[0] === 0 && range[1] === quarters.length - 1 ? "全部时段" : "自选时段"}
+                </option>
+              )}
               {events.map(([id, n]) => (
                 <option key={id} value={id}>
                   {n}
                 </option>
               ))}
             </select>
+            {mode !== 1 && event && (
+              <button type="button" title="清除事件筛选，恢复原时间范围"
+                aria-label="清除事件筛选" onClick={() => focus("")}>×</button>
+            )}
             <select value={topic} onChange={(e) => select(e.target.value)}>
               <option value="">全部主题</option>
               {topics.map((t) => (
@@ -4875,7 +4902,7 @@ function Desk({
                     ? "同一话题下，两组分享的新闻用词和情感有何差异？"
                     : mode === 1
                       ? "重大事件前后，两组的话题占比和分享活跃度如何变化？"
-                      : "哪些社区跨倾向互动最多？互动时讨论了哪些话题？"}
+                      : "社区关系与跨倾向讨论"}
                 </strong>
                 {mode === 2 && (
                   <button onClick={() => page(4)}>核对摘录 →</button>
@@ -5021,7 +5048,7 @@ function Desk({
                     </div>
                   ) : (
                     <Replay
-                      key={event + topic}
+                      key={event + topic + ":" + resetView}
                       all={projected}
                       wins={wins}
                       visible={shown}
@@ -5125,30 +5152,15 @@ function Desk({
                 </>
               ) : (
                 <>
-                  <div>
-                    <button
-                      className={!direct ? "on" : ""}
-                      onClick={() => toggle(false)}
-                    >
-                      共同参与 · 补充参考
-                    </button>{" "}
-                    <button
-                      className={direct ? "on" : ""}
-                      onClick={() => toggle(true)}
-                    >
-                      跨倾向回复 {replies.length ? "" : "· 待导入"}
-                    </button>
+                  <div className="networkModes">
+                    {(["network","topics","direct"] as const).map((id,i) =>
+                      <button key={id} aria-pressed={panel === id}
+                        className={panel === id ? "on" : ""}
+                        onClick={() => setPanel(id)}>
+                        {["社区网络","跨阵营话题",replies.length ? "跨倾向回复" : "导入回复"][i]}
+                      </button>)}
                   </div>
-                  {!direct && (
-                    <small className="scopeNotice">
-                      2024 共同参与 ≠ 跨倾向回复。时间与主题仅筛选下方 A7
-                      共同分享。
-                      {!replies.length
-                        ? "直接互动排名与话题仍缺回复数据。"
-                        : "切换至跨倾向回复查看排名和主题。"}
-                    </small>
-                  )}
-                  {direct ? (
+                  {panel === "topics" ? <AtlasCrossParticipation /> : direct ? (
                     <Replies
                       {...{ topics, low, high, topic, rows: replies, save }}
                     />
@@ -5166,7 +5178,6 @@ function Desk({
                         topics={topics}
                         select={select}
                       />
-                      <AtlasCrossParticipation />
                     </>
                   )}
                 </>
