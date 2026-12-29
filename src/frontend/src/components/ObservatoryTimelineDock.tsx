@@ -12,6 +12,7 @@ type Props = {
   onSelectTopic: (t: string) => void;
   event: string;
   events: readonly (readonly [string, string, string])[];
+  onToggleEventOff: () => void;
   onFocusEvent: (evId: string) => void;
   zoomPct: number;
   onZoom: (factor: number) => void;
@@ -30,6 +31,7 @@ export default function ObservatoryTimelineDock({
   onSelectTopic,
   event,
   events,
+  onToggleEventOff,
   onFocusEvent,
   zoomPct,
   onZoom,
@@ -306,10 +308,11 @@ export default function ObservatoryTimelineDock({
               key={id}
               type="button"
               className={"obsEvPill" + (event === id ? " on" : "")}
-              title={`原位聚焦 ${name}`}
+              aria-pressed={event===id} title={event===id ? "再次点击恢复全期全景" : `原位聚焦 ${name}`}
               onClick={() => {
                 setPlaying(false);
-                onFocusEvent(event === id ? "" : id);
+                if (event === id) onToggleEventOff();
+                else onFocusEvent(id);
               }}
             >
               {shortEv[id] ?? name}

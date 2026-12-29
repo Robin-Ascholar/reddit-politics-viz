@@ -4705,3 +4705,42 @@ body:has(#atlas[data-theme="alabaster"]) {
 @media(max-width:1099px) {
   #desk .figureActions button:nth-child(2):not(.obsPillBtn) {display:none}
 }
+
+/* Keep the topic list anchored while the two shares change in place. */
+#atlas #desk .obsTopicRow.isAct {
+  color:var(--row-tone);
+  background:color-mix(in srgb,var(--row-tone) 13%,transparent);
+  border-color:color-mix(in srgb,var(--row-tone) 55%,transparent);
+}
+#atlas #desk .obsTopicRow.isAct :is(.obsTopicName,b) {color:inherit}
+#desk .obsTopicDualBar {gap:0}
+#desk .obsTopicDualBar span {transition:width .32s ease}
+#desk .obsTopicRow.isAct .obsTopicDualBar {animation:atlasShare .32s ease-out;transform-origin:left}
+@keyframes atlasShare {from{transform:scaleX(0)}}
+#atlas {--theme-accent:#ffd37d;--focus-accent:#c4abff;--reset-accent:#5eead4}
+#atlas[data-theme="alabaster"] {--theme-accent:#895100;--focus-accent:#6841aa;--reset-accent:#006c62}
+#desk .obsThemeBtn {--tone:var(--theme-accent)}
+#desk .atlasImmersive {--tone:var(--focus-accent)}
+#desk .atlasReset {--tone:var(--reset-accent)}
+#desk [data-camp="L"],#desk .obsLeftPeek {--tone:var(--camp-l)}
+#desk [data-camp="C"] {--tone:var(--camp-c)}
+#atlas[data-theme] #desk button:is(.atlasReset,.atlasImmersive,.obsThemeBtn,.obsLeftPeek,[data-camp="L"],[data-camp="C"]) {
+  color:var(--tone);
+  border-color:color-mix(in srgb,var(--tone) 40%,transparent);
+  background:color-mix(in srgb,var(--tone) 9%,var(--obs-surface,transparent));
+}
+#atlas[data-theme] #desk button:is(.atlasReset,.atlasImmersive,.obsThemeBtn,.obsLeftPeek,[data-camp="L"],[data-camp="C"]):is(:hover,.active) {
+  background:color-mix(in srgb,var(--tone) 23%,transparent);
+  box-shadow:inset 0 0 0 1px var(--tone);
+}
+#desk .pickHint {color:var(--camp-l);margin-right:8px}
+#desk .hlToggle::before {
+  content:"";display:inline-block;width:20px;height:12px;border-radius:8px;
+  vertical-align:-1px;margin-right:5px;background:radial-gradient(circle at 6px center,currentColor 4px,transparent 4.5px);
+  box-shadow:inset 0 0 0 1px currentColor;
+}
+#desk .hlToggle.on::before {background:radial-gradient(circle at 14px center,currentColor 4px,transparent 4.5px)}
+@media(prefers-reduced-motion:reduce){
+  #desk .obsTopicDualBar span {transition:none}
+  #desk .obsTopicRow.isAct .obsTopicDualBar {animation:none}
+}
