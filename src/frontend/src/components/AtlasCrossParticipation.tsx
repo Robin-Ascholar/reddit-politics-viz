@@ -134,6 +134,7 @@ export default function AtlasCrossParticipation() {
         <small>独立于上方 A7 时间/主题筛选 · 2024-07-01 至 2024-12-01（UTC，左闭右开）</small>
       </div>
 
+      <details className="scopeFold"><summary>统计口径 · 共同参与不等于直接回复，社区方向不代表个人立场</summary>
       <div className="xnotice">
         <b>
           仅 {data.classification.included_count}/{data.communities.length} 个社区纳入两党方向对照；
@@ -149,7 +150,8 @@ export default function AtlasCrossParticipation() {
           ' 这批组合均未达到 A5 支持门槛。'
         )}{' '}
         原始语料没有父节点 ID，<b>direct_replies 不可观测</b>；共同活跃账号数与消息数都不是直接回复次数。
-      </div>
+        </div>
+      </details>
 
       <div className="xpairs" role="group" aria-label="暂定跨阵营组合">
         <small>暂定跨阵营组合</small>
