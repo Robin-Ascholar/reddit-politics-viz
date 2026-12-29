@@ -1635,7 +1635,8 @@ function MapView({
         const tag = activeTags.find(
           (t) => x >= t.x && x <= t.x + t.w && Math.abs(y - t.y) < 13,
         );
-        if (tag) {
+        // Hovering a label must not interrupt the lens. Clicks still select the label.
+        if (tag && (click || !lens)) {
           if (!click) sendProbe(x/w,y/h,tag.id);
           if (click) {
             const anc = anchors.find((a) => a.id === tag.id);
@@ -1688,7 +1689,7 @@ function MapView({
             c.fill();
           }
         }
-        if (sync && !click) sendProbe(x/w,y/h,near?.primaryTopic ?? "");
+        if (sync && !click) sendProbe(x/w,y/h,tag?.id ?? near?.primaryTopic ?? "");
         if (lens) {
           c.restore();
           c.strokeStyle = isDark ? "#95d9ff" : "#2563eb";
@@ -3016,11 +3017,12 @@ const cloudPalette = {
   ],
 };
 
-function CloudStage({a,b,word,choose,theme}:{
+function CloudStage({a,b,word,choose,theme,split,setSplit}:{
+  split:boolean; setSplit:(value:boolean)=>void;
   theme: ThemeMode;
   a:Row[]; b:Row[]; word:string; choose:(term:string)=>void;
 }) {
-  const [split,setSplit] = useState(false);
+
   const layout = useMemo(()=>{
     const counts = [coverage(a),coverage(b)];
     const all = coverage([...a,...b]);
@@ -3050,7 +3052,7 @@ function CloudStage({a,b,word,choose,theme}:{
     if (tooltip.current) tooltip.current.hidden = true;
     tooltip.current?.parentElement?.querySelectorAll(".pairedWord").forEach(n=>n.classList.remove("pairedWord"));
   },[a,b,split,word]);
-  const toggle = () => setSplit(v=>!v);
+  const toggle = () => { if (split) choose(""); setSplit(!split); };
   const colors = ["var(--camp-l)","var(--camp-c)"];
   return <div className="cloudStage" data-overview={!split && !word}>
     <div className="termFloat" ref={tooltip} role="tooltip" hidden />
@@ -3904,6 +3906,11 @@ function Desk({
         });
       }
       if (scrollY < 4 || document.querySelector("dialog[open]")) return;
+      if (mode !== 4 && e.key.toLowerCase() === "r") {
+        e.preventDefault();
+        document.querySelector<HTMLButtonElement>("#desk .atlasReset")?.click();
+        return;
+      }
       if (mode === 0 && e.key === "Escape") {
         change(null);
         setFocusedPoint(null);
@@ -3959,8 +3966,12 @@ function Desk({
     W("");
     if (t) setSubLensOn(true);
   }
+  const [split,setSplit] = useState(false);
+  const [pickContext,setPickContext] = useState(false);
+  useEffect(()=>{ setPickContext(false); setSplit(false); },[mode,topic,event]);
   const [contexts, setContexts] = useState(false);
-  useEffect(() => setContexts(false), [word, topic, mode]);
+  useEffect(() => setContexts(false), [topic, mode,event]);
+  useEffect(()=>{ if (!word) setContexts(false); },[word]);
   const navigation = (
         <nav className="obsNavCapsule" aria-label="分析视图">
           {(
@@ -4439,7 +4450,21 @@ function Desk({
       </aside>
     );
   }
+  function restoreScale() {
+    setFocusedPoint(null);
+    setFocusTarget(null);
+    zoomControlRef.current(0);
+  }
+  function fullProjection() {
+    change(null);
+    select("");
+    E(""); P(2); G(""); R([0,quarters.length-1]);
+    setInspTab("stats"); setSearchQ(""); noteRiver("");
+    restoreScale();
+    if (mode !== 0) m(0);
+  }
   const resetAll = () => {
+    W(""); setContexts(false); setPickContext(false); setSplit(false); showDetail(false);
     change(null);
     F(mode === 0 ? 1 : 0);
     if (mode === 0) setColorMode("topic");
@@ -4474,7 +4499,8 @@ function Desk({
         let l = 0,
           c = 0,
           tot = 0;
-        for (const p of selected) {
+        for (const p of visible) {
+          if (ids && !ids.has(p.bodyId)) continue;
           if (p.primaryTopic !== t.topic) continue;
           tot++;
           if (p.shareByGroup.liberal > 0) l++;
@@ -4483,7 +4509,7 @@ function Desk({
         return { t, l, c, tot };
       })
       .sort((a, b) => b.tot - a.tot);
-    const maxTopicTot = Math.max(1, topicRows[0]?.tot ?? 1);
+
     const qNorm = searchQ.trim().toLowerCase();
     const searchTopicHits = qNorm
       ? topics
@@ -4666,7 +4692,7 @@ function Desk({
                 <button
                   key={txt}
                   type="button"
-                  className={group === gVal ? "active" : ""}
+                  data-camp={gVal} className={group === gVal ? "active" : ""}
                   onClick={() => G(gVal)}
                 >
                   {txt}
@@ -4797,7 +4823,7 @@ function Desk({
           )}
           <button
             type="button"
-            className={"obsPillBtn" + (fold === 3 ? " active" : "")}
+            className={"obsPillBtn atlasImmersive" + (fold === 3 ? " active" : "")}
             title="一键收起/展开两侧悬浮面板 (快捷键 F)"
             onClick={() => F(fold === 3 ? 0 : 3)}
           >
@@ -4805,11 +4831,11 @@ function Desk({
           </button>
           <button
             type="button"
-            className="obsPillBtn"
-            title="重置全部筛选与全景视角"
+            className="obsPillBtn atlasReset" aria-keyshortcuts="R"
+            title="重置全部筛选与全景视角 (R)"
             onClick={resetAll}
           >
-            重置
+            重置 · R
           </button>
         </div>
 
@@ -4866,6 +4892,8 @@ function Desk({
                   key={t.topic}
                   type="button"
                   className={"obsTopicRow" + (isAct ? " isAct" : "")}
+                  style={{"--row-tone":ink(t.topic,isDark)} as React.CSSProperties}
+                  title={t.label+" · 自由派 "+l+" / 保守派 "+c+"（共享计入两侧）"}
                   aria-pressed={isAct}
                   onClick={() => {
                     const next = isAct ? "" : t.topic;
@@ -4874,7 +4902,7 @@ function Desk({
                       setSubLensOn(true);
                       triggerFocus({ topic: next, k: 1.6 });
                     } else {
-                      setFocusedPoint(null);
+                      restoreScale();
                     }
                   }}
                 >
@@ -4891,11 +4919,11 @@ function Desk({
                   <div className="obsTopicDualBar" aria-hidden="true">
                     <span
                       className="isLib"
-                      style={{ width: `${Math.min(100, (100 * l) / maxTopicTot)}%` }}
+                      style={{ width: `${(100 * l) / Math.max(1,l+c)}%` }}
                     />
                     <span
                       className="isCon"
-                      style={{ width: `${Math.min(100, (100 * c) / maxTopicTot)}%` }}
+                      style={{ width: `${(100 * c) / Math.max(1,l+c)}%` }}
                     />
                   </div>
                 </button>
@@ -4985,11 +5013,12 @@ function Desk({
               setSubLensOn(true);
               triggerFocus({ topic: tId, k: 1.55 });
             } else {
-              setFocusedPoint(null);
+              restoreScale();
             }
           }}
           event={event}
           events={events}
+          onToggleEventOff={fullProjection}
           onFocusEvent={(evId) => {
             focus(evId);
             if (evId) setInspTab("events");
@@ -5011,11 +5040,11 @@ function Desk({
         <div className="figureActions">
           {mode!==4 && <>
             <button disabled={!canUndo} onClick={undoFilters} title="撤销本板块上一次筛选">↶ 撤销</button>
-            {!(mode===3 && panel==="topics") && <button onClick={()=>F(fold===3?0:3)}>{fold===3?"展开":"沉浸"} · F</button>}
+            {!(mode===3 && panel==="topics") && <button className="atlasImmersive" onClick={()=>F(fold===3?0:3)}>{fold===3?"展开":"沉浸"} · F</button>}
           </>}
         <button
           type="button"
-          className="obsPillBtn"
+          className="obsPillBtn obsThemeBtn"
           onClick={onToggleTheme}
           title={isDark ? "切换至浅雾日间模式" : "切换至深空暗夜模式"}
           aria-label="切换日间/夜间主题"
@@ -5101,7 +5130,7 @@ function Desk({
                   {v} <small title="主题有效篇数 · 自由派 / 保守派">{phaseCounts[i]}</small>
                 </button>
               ))}
-            <button onClick={resetAll}>重置</button>
+            <button className="atlasReset" aria-keyshortcuts="R" onClick={resetAll}>重置 · R</button>
           </header>
           <main className={"atlasRails fold" + fold}>
             {side("L")}
@@ -5280,38 +5309,43 @@ function Desk({
                     <b>{label}</b>{" "}
                     <button
                       className={!detail ? "on" : ""}
-                      onClick={() => showDetail(false)}
+                      onClick={() => {setContexts(false);setPickContext(false);showDetail(false)}}
                     >
                       平行词云
                     </button>{" "}
                     <button
                       className={detail ? "on" : ""}
-                      onClick={() => showDetail(true)}
+                      onClick={() => {setPickContext(false); setContexts(false); showDetail(true)}}
                     >
                       用词差异
                     </button>
                     {!detail && (
                       <button
-                        disabled={!word}
-                        title="先点击一个词语，再查看两组上下文"
-                        className={contexts ? "on" : ""}
-                        onClick={() => setContexts(!contexts)}
+                        aria-pressed={contexts || pickContext}
+                        title="KWIC · 查看关键词在两组摘录中的前后文"
+                        className={contexts || pickContext ? "on" : ""}
+                        onClick={() => {
+                          if (word) setContexts(!contexts);
+                          else { setSplit(true); setPickContext(!pickContext); }
+                        }}
                       >
-                        {contexts ? "返回词云" : "关键词上下文 · KWIC"}
+                        {contexts ? "返回词云" : pickContext ? "取消选词" : "查看关键词语境"}
                       </button>
                     )}
-                    {!detail && !contexts && (
+                    {!detail && !contexts && (split || word) && (
                       <button
+                        role="switch" aria-checked={autoHighlight} aria-label="摘录自动高亮"
                         className={autoHighlight ? "hlToggle on" : "hlToggle"}
                         title="在下方新闻摘录中自动高亮各阵营高区分度特征词（点击高亮词可联动词云）"
                         onClick={() => setAutoHighlight((v) => !v)}
                       >
-                        ✦ 关键词高亮
+                        摘录高亮 {autoHighlight ? "开" : "关"}
                       </button>
                     )}
                     {word && <button onClick={() => W("")}>{word} ×</button>}
                   </div>
                   <small>
+                    {pickContext && <b className="pickHint" role="status">点击词云中的词查看上下文</b>}
                     {weakest<10 && <b className="sampleAlert">{weakest?"不足 10 篇 · 仅供举例":"缺少样本 · 无法对比"}</b>}
                     {word && <span> 关键词命中 {hits.join(" / ")} 篇 · 主题共 {sizes(topic).join(" / ")} 篇 </span>}
                     {!word && core && phase===2 && automatic===event+":"+topic ?
@@ -5336,7 +5370,10 @@ function Desk({
                   />
                   {!detail && (
                     <div className={"asplit clouds"+(contexts && word?"":" withStage")}>
-                      {!(contexts && word) && <CloudStage theme={theme} a={excerpts("L")} b={excerpts("C")} word={word} choose={W} />}
+                      {!(contexts && word) && <CloudStage split={split} setSplit={v=>{setSplit(v);setPickContext(false)}} theme={theme} a={excerpts("L")} b={excerpts("C")} word={word} choose={term=>{
+                        W(term);
+                        if (pickContext && term) { setPickContext(false); setContexts(true); }
+                      }} />}
                       {(["L", "C"] as const).map((g) => (
                         <section
                           key={g}
@@ -5407,7 +5444,11 @@ function Desk({
                 <button
                   key={id}
                   className={event === id ? "on" : ""}
-                  onClick={() => focus(id)}
+                  onClick={() => {
+                    if (event !== id) focus(id);
+                    else if (mode===1) swap(fullProjection);
+                    else {focus("");select("");R([0,quarters.length-1]);setSplit(false);setContexts(false);showDetail(false);}
+                  }}
                 >
                   {n}
                 </button>
