@@ -2585,6 +2585,19 @@ function Constellation({
     }
 
     function wheel(e: WheelEvent) {
+      // Once inside the desk, only explicit navigation should reveal the cover.
+      // Keep native scrolling in nested panels and leave chart handlers intact.
+      if (e.deltaY < 0 && !e.ctrlKey && !e.defaultPrevented &&
+          scrollY >= (cover.offsetHeight || innerHeight) - 1 &&
+          e.target instanceof Element && desk.contains(e.target)) {
+        for (let node: Element | null = e.target; node; node = node.parentElement) {
+          if (node.scrollTop > 0 && /^(auto|scroll|overlay)$/.test(getComputedStyle(node).overflowY))
+            return;
+          if (node === desk) break;
+        }
+        if (e.cancelable) e.preventDefault();
+        return;
+      }
       if (
         e.ctrlKey ||
         reduced.matches ||
