@@ -3708,6 +3708,9 @@ function Desk({
     [group, G] = useState(""),
     [pair, B] = useState<Pair>(),
     [share, S] = useState(false);
+  const [explorerVisit, setExplorerVisit] = useState({from: -1, linked: false});
+  // A visit to the explorer leaves the source module's filters intact.
+  const analysisMode = mode === 4 ? explorerVisit.from : mode;
   const drag = useRef(-1);
   useEffect(() => {
     if (entry)
@@ -3883,7 +3886,7 @@ function Desk({
   }
   useEffect(() => {
     change(null);
-  }, [low, high, group, topic, mode]);
+  }, [low, high, group, topic, analysisMode]);
   useEffect(() => {
     const key = (e: KeyboardEvent) => {
       if (
@@ -3968,9 +3971,9 @@ function Desk({
   }
   const [split,setSplit] = useState(false);
   const [pickContext,setPickContext] = useState(false);
-  useEffect(()=>{ setPickContext(false); setSplit(false); },[mode,topic,event]);
+  useEffect(()=>{ setPickContext(false); setSplit(false); },[analysisMode,topic,event]);
   const [contexts, setContexts] = useState(false);
-  useEffect(() => setContexts(false), [topic, mode,event]);
+  useEffect(() => setContexts(false), [topic, analysisMode,event]);
   useEffect(()=>{ if (!word) setContexts(false); },[word]);
   const navigation = (
         <nav className="obsNavCapsule" aria-label="分析视图">
@@ -4076,8 +4079,15 @@ function Desk({
     select(events.find((v) => v[0] === e)?.[2] || "");
     m(e ? 1 : 0);
   }
+  function openExplorer(linked: boolean) {
+    swap(() => {
+      setExplorerVisit({from: mode, linked});
+      m(4);
+    });
+  }
   function page(i: number) {
     if (mode === i && !transition.current) return;
+    if (i === 4) return openExplorer(false);
     swap(
       () => switchPage(i),
       mode === 0 && i === 1 ? (event ? topic : events[2][2]) : "",
@@ -4085,17 +4095,12 @@ function Desk({
   }
   function switchPage(i: number) {
     if (i === mode) return;
-    showDetail(false);
-    if (i === 3) setPanel("network");
-    if (i === 4) {
+    if (mode === 4 && explorerVisit.from === i) {
       m(i);
       return;
     }
-    if (mode === 4 && i === 2 && topic) {
-      m(2);
-      G("");
-      return;
-    }
+    showDetail(false);
+    if (i === 3) setPanel("network");
     if (i === 1) {
       if (event) {
         m(1);
@@ -4623,7 +4628,7 @@ function Desk({
                   }, topic);
                 }}
                 onCompareWords={() => page(2)}
-                onViewExcerpts={() => page(4)}
+                onViewExcerpts={() => openExplorer(true)}
                 onClose={() => {
                   setSubLensOn(false);
                   setFocusedPoint(null);
@@ -4995,7 +5000,7 @@ function Desk({
             }
           }}
           onOpenWords={() => page(2)}
-          onOpenExplorer={() => page(4)}
+          onOpenExplorer={() => openExplorer(true)}
         />
 
         {/* 6. Floating Bottom Capsule Timeline Dock + Expandable Floating ThemeRiver Drawer */}
@@ -5057,32 +5062,11 @@ function Desk({
         <EvidenceSpace
           rails={grips}
           folded={fold}
-          scope={
-            topic ||
-            event ||
-            word ||
-            range[0] ||
-            range[1] !== quarters.length - 1
-              ? {
-                  low,
-                  high,
-                  topic,
-                  word,
-                  group,
-                  caption: [
-                    low +
-                      " 至 " +
-                      new Date(Date.parse(high) - 86400000)
-                        .toISOString()
-                        .slice(0, 10),
-                    label,
-                    word,
-                  ]
-                    .filter(Boolean)
-                    .join(" · "),
-                }
-              : undefined
-          }
+          scope={explorerVisit.linked ? {
+            low, high, topic, word, group,
+            source: explorerVisit.from === 2 ? "用词与情感" : "全局投影",
+            limited: !!event || range[0] !== 0 || range[1] !== quarters.length - 1,
+          } : undefined}
         />
       ) : (
         <>
@@ -5148,7 +5132,7 @@ function Desk({
                 {((mode===2 && !detail && !(contexts && word)) || (mode===1 && !ranking) || (mode===3 && panel==="network")) &&
                   <FigureDownload dark={isDark} title={mode===3?"2024 · 社区共同参与（非直接回复）":label+" · "+low+" 至 "+new Date(Date.parse(high)-86400000).toISOString().slice(0,10)+(mode===1?" · "+method:" · A6 自由派 / 保守派 "+suffix(topic))}/>}
                 {mode === 2 && (
-                  <button onClick={() => page(4)}>核对摘录 →</button>
+                  <button onClick={() => openExplorer(true)}>核对摘录 →</button>
                 )}
                 {mode === 1 && (
                   <div className="researchBtns">
