@@ -465,8 +465,12 @@ type RippleBadge = {
   text: string;
   color: string;
 };
+type CameraCommand = (factor: number, x: number, y: number) => void;
+type Probe = (x:number,y:number,topic:string)=>void;
+type MapSync = Set<CameraCommand> & { probes:Set<Probe> };
 function MapView({
   method,
+  sync,
   brush,
   today,
   topics,
@@ -491,6 +495,7 @@ function MapView({
   theme = "obsidian",
 }: {
   method?: string;
+  sync?: MapSync;
   brush?: Brush;
   today?: string;
   all: Point[];
@@ -731,6 +736,7 @@ function MapView({
       const g = fxEl.getContext("2d")!;
       g.setTransform(2, 0, 0, 2, 0, 0);
       g.clearRect(0, 0, w, h);
+      if (flight) { fxLoop = 0; return; }
 
       const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
       const pr = projRef.current;
@@ -1185,6 +1191,9 @@ function MapView({
       if (!fxLoop) fxLoop = requestAnimationFrame(paintFx);
     }
 
+    let receive: CameraCommand = () => {};
+    let probe: Probe = () => {};
+    const sendProbe: Probe = (x,y,t) => sync?.probes.forEach(fn=>fn(x,y,t));
     function draw() {
       cancelAnimationFrame(raf);
       const w = el.clientWidth,
@@ -1201,7 +1210,7 @@ function MapView({
         onZoomPct?.(100);
       }
       const animate =
-        switching &&
+        showPts && switching &&
         positions.current.size &&
         !matchMedia("(prefers-reduced-motion: reduce)").matches;
       el.style.transform = "";
@@ -1209,6 +1218,11 @@ function MapView({
         percent.current.textContent = Math.round(cam.k * 100) + "%";
       const { cx0, cy0, baseScale } = metrics(w, h);
       const scale = cam.k * baseScale;
+      const oldLayer = animate ? document.createElement("canvas") : null;
+      if (oldLayer) {
+        oldLayer.width = w; oldLayer.height = h;
+        oldLayer.getContext("2d")!.drawImage(el,0,0,w,h);
+      }
       el.width = 2 * w;
       el.height = 2 * h;
       c.scale(2, 2);
@@ -1591,6 +1605,30 @@ function MapView({
         if (base) c.drawImage(base, 0, 0, w, h);
       }
 
+      if (sync) {
+        sync.probes.delete(probe);
+        probe = (nx,ny,id)=>{
+          if (flight || spring) return;
+          if (nx<0 || !pointerRef.current) clear();
+          if (nx<0) return;
+          const x=nx*w, y=ny*h;
+          c.save();
+          c.strokeStyle=isDark?"#9cdfff88":"#135c9199";
+          c.setLineDash([3,5]);
+          c.beginPath();c.moveTo(x,0);c.lineTo(x,h);c.moveTo(0,y);c.lineTo(w,y);c.stroke();
+          c.setLineDash([]);
+          if (id) {
+            c.strokeStyle=ink(id,isDark);
+            c.beginPath();
+            for (const d of dots) if(d.p.primaryTopic===id){
+              c.moveTo(d.x+3,d.y);c.arc(d.x,d.y,3,0,2*Math.PI);
+            }
+            c.stroke();
+          }
+          c.restore();
+        };
+        sync.probes.add(probe);
+      }
       function inspect(x: number, y: number, click = false) {
         clear();
         const activeTags = brush ? tagsRef.current : tags;
@@ -1598,6 +1636,7 @@ function MapView({
           (t) => x >= t.x && x <= t.x + t.w && Math.abs(y - t.y) < 13,
         );
         if (tag) {
+          if (!click) sendProbe(x/w,y/h,tag.id);
           if (click) {
             const anc = anchors.find((a) => a.id === tag.id);
             if (anc) {
@@ -1619,6 +1658,7 @@ function MapView({
           count = 0,
           blue = 0,
           red = 0;
+
         if (lens) {
           c.save();
           c.beginPath();
@@ -1648,6 +1688,7 @@ function MapView({
             c.fill();
           }
         }
+        if (sync && !click) sendProbe(x/w,y/h,near?.primaryTopic ?? "");
         if (lens) {
           c.restore();
           c.strokeStyle = isDark ? "#95d9ff" : "#2563eb";
@@ -1825,6 +1866,43 @@ function MapView({
       if (zoomControlRef) zoomControlRef.current = adjust;
       flyRef.current = flyTo;
 
+      if (sync) {
+        // Both panels have identical bounds. Send normalized coordinates, not pixels.
+        const broadcast: CameraCommand = (k,x,y) => sync.forEach(fn => fn(k,x,y));
+        sync.delete(receive);
+        receive = (k,x,y) => {
+          if (k >= 0) adjust(k,x*w,y*h);
+          else {
+            target.x = Math.min(target.k/2,Math.max(-target.k/2,target.x+x));
+            target.y = Math.min(target.k/2,Math.max(-target.k/2,target.y+y));
+            scheduleSpring();
+          }
+        };
+        sync.add(receive);
+        el.onwheel = e => {
+          if (e.ctrlKey || e.metaKey) return;
+          e.preventDefault();
+          e.stopPropagation();
+          const r = el.parentElement!.getBoundingClientRect();
+          broadcast(Math.exp(-Math.max(-150,Math.min(150,e.deltaY*(e.deltaMode?16:1)))*.0025),
+            (e.clientX-r.left)/w,(e.clientY-r.top)/h);
+        };
+        el.onpointerdown = e => {
+          if (e.button || !e.isPrimary) return;
+          el.setPointerCapture(e.pointerId);
+          dragged.current = false;
+          let x = e.clientX, y = e.clientY;
+          el.onpointermove = ev => {
+            if (!el.hasPointerCapture(ev.pointerId)) return;
+            const dx = ev.clientX-x, dy = ev.clientY-y;
+            if (!dragged.current && Math.hypot(dx,dy)<4) return;
+            dragged.current = true;
+            x = ev.clientX; y = ev.clientY;
+            broadcast(-1,dx/w,dy/h);
+          };
+        };
+        el.ondblclick = () => broadcast(0,0,0);
+      }
       if (hasBrush) {
         el.onwheel = (e) => {
           if (e.ctrlKey || e.metaKey) return;
@@ -1967,6 +2045,7 @@ function MapView({
         });
       };
       el.onmouseleave = () => {
+        sendProbe(-1,0,"");
         pointerRef.current = null;
         cancelAnimationFrame(raf);
         if (!flight && !action) {
@@ -1975,6 +2054,7 @@ function MapView({
         }
       };
       el.onclick = (e) => {
+        if (flight || (sync && dragged.current)) return;
         if (!hasBrush) {
           inspect(e.offsetX, e.offsetY, true);
           return;
@@ -2007,22 +2087,34 @@ function MapView({
           start,
           end: d,
           current: targetPos.get(d.p.bodyId)!,
-          color: ink(d.p.primaryTopic, isDark),
+          sprite: getParticleSprite(pickColor(d.p), isDark),
         };
       });
-      const began = performance.now();
-      const size = points.length > 5000 ? 2 : 3.6;
-      function frame() {
-        const t = Math.min(1, (performance.now() - began) / 640);
-        const k = t * t * (3 - 2 * t);
-        c.clearRect(0, 0, w, h);
-        for (const { start, end, current, color } of tracks) {
-          current.x = start.x + (end.x - start.x) * k;
-          current.y = start.y + (end.y - start.y) * k;
-          if (t === 1) continue;
-          c.fillStyle = color;
-          c.globalAlpha = end.on ? (size === 2 ? 0.69 : 0.9) : 0.08;
-          c.fillRect(current.x - size / 2, current.y - size / 2, size, size);
+      const radius = brush ? 3 : 4;
+      let elapsed = 0, previousFrame = performance.now();
+      function frame(now: number) {
+        elapsed += Math.min(80, Math.max(0, now - previousFrame));
+        previousFrame = now;
+        const t = Math.min(1, elapsed / 740);
+        const k = t*t*t*(10+t*(-15+6*t));
+        c.clearRect(0,0,w,h);
+        if (oldLayer && t < .32) {
+          c.globalAlpha = 1-t/.32;
+          c.drawImage(oldLayer,0,0,w,h);
+        }
+        const fadeIn = Math.max(0,(t-.66)/.34);
+        if (base && fadeIn) {
+          c.globalAlpha = fadeIn;
+          c.drawImage(base,0,0,w,h);
+        }
+        const opacity = Math.min(1,t/.26)*(1-fadeIn);
+        for (let i=0;i<tracks.length;i++) {
+          const {start,end,current,sprite} = tracks[i];
+          current.x = start.x+(end.x-start.x)*k;
+          current.y = start.y+(end.y-start.y)*k;
+          if (!opacity || (brush && tracks.length>9000 && i%2 && !hasSubFilter)) continue;
+          c.globalAlpha = opacity*(end.on ? .86 : .13);
+          c.drawImage(sprite,current.x-radius,current.y-radius,2*radius,2*radius);
         }
         c.globalAlpha = 1;
         if (t === 1) {
@@ -2031,14 +2123,9 @@ function MapView({
           wakeFx();
           return;
         }
-        if (t > 0.84) {
-          c.globalAlpha = (t - 0.84) / 0.16;
-          if (base) c.drawImage(base, 0, 0, w, h);
-          c.globalAlpha = 1;
-        }
         flight = requestAnimationFrame(frame);
       }
-      frame();
+      frame(performance.now());
     }
     draw();
     const obs = new ResizeObserver(() => {
@@ -2047,6 +2134,8 @@ function MapView({
     });
     obs.observe(el);
     return () => {
+      sync?.delete(receive);
+      sync?.probes.delete(probe);
       cancelAnimationFrame(spring);
       cancelAnimationFrame(fxLoop);
       window.clearTimeout(single);
@@ -2548,6 +2637,7 @@ function Constellation({
   return <canvas className="dust" ref={ref} aria-hidden="true" />;
 }
 function Replay({
+  method,
   all,
   wins,
   visible,
@@ -2562,19 +2652,22 @@ function Replay({
   topics: Topic[];
   pick: (id: string) => void;
   theme?: ThemeMode;
-} & { all: Point[] }) {
+} & { all: Point[]; method: string }) {
+  const sync = useMemo<MapSync>(()=>Object.assign(new Set<CameraCommand>(),{probes:new Set<Probe>()}),[]);
+  const [speed, setSpeed] = useState(1);
   const [zoom, Z] = useState(true);
   const [day, set] = useState(28),
     [playing, run] = useState(false);
+  useEffect(() => run(false), [method]);
   useEffect(() => {
     if (!playing) return;
     if (day >= 28) {
       run(false);
       return;
     }
-    const id = setTimeout(() => set(day + 1), 520);
+    const id = setTimeout(() => set(day + 1), 520 / speed);
     return () => clearTimeout(id);
-  }, [day, playing]);
+  }, [day, playing, speed]);
   const slot = (p: Point, w: Stat) =>
     Math.floor(
       (Date.parse(p.date) - Date.parse(w.window_start_utc)) / 86400000,
@@ -2628,7 +2721,13 @@ function Replay({
             {zoom ? "切回全景" : "聚焦主题"}
           </button>
         )}
+        <select aria-label="回放倍速" value={speed} onChange={e => setSpeed(+e.target.value)}>
+          {[.5,1,2].map(v => <option key={v} value={v}>{v}×</option>)}
+        </select>
+        <button title="两图同步滚轮缩放、拖动平移" onClick={() => sync.forEach(fn => fn(0,0,0))}>同步复位</button>
+        <button aria-label="上一天" disabled={day===1} onClick={()=>{run(false);set(day-1)}}>‹</button>
         <b>第 {day} / 28 天</b>
+        <button aria-label="下一天" disabled={day===28} onClick={()=>{run(false);set(day+1)}}>›</button>
         <input
           aria-label="两窗口累计天数"
           type="range"
@@ -2676,6 +2775,9 @@ function Replay({
                 </strong>
               </div>
               <MapView
+                key={String(canZoom && zoom)}
+                sync={sync}
+                method={method}
                 all={bounds}
                 today={upto(day - 1)}
                 points={current}
@@ -2706,7 +2808,7 @@ function Replay({
       </div>
       <small>
         {canZoom && zoom && "近景统计包含画外样本。"}
-        光圈与柱高表示当日新增。图上方为 A7 累计匹配篇数 / 累计总篇数，两侧为 A4
+        两图同步缩放、拖动。光圈与柱高为当日新增。A7 累计匹配 / 总篇数，两侧为 A4
         完整 28 天统计。
       </small>
     </>
@@ -2726,15 +2828,8 @@ function Contrast({
   choose: (s: string) => void;
 }) {
   if (!a.length || !b.length)
-    return <small>一侧没有摘录，请扩大时间范围。</small>;
-  const count = (rows: Row[]) => {
-    const f = new Map<string, number>();
-    for (const row of rows)
-      for (const w of new Set(tokens(row))) f.set(w, (f.get(w) || 0) + 1);
-    return f;
-  };
-  const l = count(a),
-    r = count(b);
+    return <small>当前筛选下有社区缺少摘录，词云仅展示已有文本。</small>;
+  const l = coverage(a), r = coverage(b);
   const scores = [...new Set([...l.keys(), ...r.keys()])]
     .map((w) => ({
       w,
@@ -2801,7 +2896,7 @@ function Contrast({
             </button>
           ),
       )}
-      　负向文本　
+      　{word?"主题负向文本":"负向文本"}　
       <span>
         {pct(a.filter((r) => r.sentiment === "negative").length / a.length)}
       </span>{" "}
@@ -2810,145 +2905,6 @@ function Contrast({
         {pct(b.filter((r) => r.sentiment === "negative").length / b.length)}
       </em>
     </div>
-  );
-}
-type Reply = {
-  date: string;
-  liberal: string;
-  conservative: string;
-  topic: string;
-  count: number;
-};
-function Replies({
-  topics,
-  low,
-  high,
-  topic,
-  rows,
-  save,
-}: {
-  topics: Topic[];
-  low: string;
-  high: string;
-  topic: string;
-  rows: Reply[];
-  save: (v: Reply[]) => void;
-}) {
-  const [err, set] = useState(""),
-    [key, focus] = useState("");
-  const groups = new Map<
-    string,
-    { name: string; total: number; dist: Map<string, number> }
-  >();
-  for (const v of rows) {
-    if (v.date < low || v.date >= high || (topic && topic !== v.topic))
-      continue;
-    const name = v.liberal + " × " + v.conservative;
-    const item = groups.get(name) || {
-      name,
-      total: 0,
-      dist: new Map<string, number>(),
-    };
-    item.total += v.count;
-    item.dist.set(v.topic, (item.dist.get(v.topic) || 0) + v.count);
-    groups.set(name, item);
-  }
-  const rank = [...groups.values()].sort((a, b) => b.total - a.total),
-    active = groups.get(key) || rank[0];
-  return (
-    <>
-      <strong>跨倾向直接回复　/　社区对排名与主话题</strong>
-      <small>
-        仅接收已核验社区倾向的回复汇总。每条回复只计一次，按一个主主题归类，双向合计。沿用顶部主题和底部时间范围。
-      </small>
-      <label>
-        本地导入 JSON　
-        <input
-          type="file"
-          accept=".json"
-          onChange={async (e) => {
-            const file = e.target.files?.[0];
-            if (!file) return;
-            try {
-              const v = JSON.parse(await file.text());
-              if (
-                !Array.isArray(v) ||
-                !v.length ||
-                !v.every(
-                  (o) =>
-                    o &&
-                    typeof o.date === "string" &&
-                    new Date(o.date).toISOString().slice(0, 10) === o.date &&
-                    [o.liberal, o.conservative].every(
-                      (n) => typeof n === "string" && n.trim(),
-                    ) &&
-                    o.liberal !== o.conservative &&
-                    Number.isSafeInteger(o.count) &&
-                    o.count > 0 &&
-                    topics.some((t) => t.topic === o.topic),
-                )
-              )
-                throw Error();
-              save(v);
-              focus("");
-              set("");
-            } catch {
-              set("文件格式无效，未替换数据。");
-            }
-          }}
-        />
-      </label>
-      {err}
-      {!rows.length ? (
-        <p>尚未导入回复数据。当前 A7 只能识别共同分享，V5 只能识别共同参与。</p>
-      ) : !active ? (
-        <p>当前条件无回复记录。</p>
-      ) : (
-        <div className="asplit">
-          <section>
-            {rank.map((item) => (
-              <button
-                key={item.name}
-                className={item === active ? "on" : ""}
-                onClick={() => focus(item.name)}
-              >
-                {item.name}　{item.total} 次
-              </button>
-            ))}
-          </section>
-          <section>
-            <b>{active.name}</b>
-            {[...active.dist]
-              .sort((a, b) => b[1] - a[1])
-              .map(([id, n]) => (
-                <p key={id}>
-                  {topics.find((t) => t.topic === id)?.label}　{n} 次 ·{" "}
-                  {pct(n / active.total)}
-                  <br />
-                  <i
-                    style={{
-                      width: pct(n / active.total),
-                      background: ink(id),
-                    }}
-                  />
-                </p>
-              ))}
-          </section>
-        </div>
-      )}
-      <small>
-        字段示例（仅说明格式）　
-        {JSON.stringify([
-          {
-            date: "2020-11-03",
-            liberal: "A",
-            conservative: "B",
-            topic: "T06",
-            count: 1,
-          },
-        ])}
-      </small>
-    </>
   );
 }
 function ContextLines({
@@ -2993,6 +2949,177 @@ function ContextLines({
     </div>
   );
 }
+// Highlight rendered matches without recomputing the spiral layout on pointer moves.
+function linkTerm(el: SVGTextElement, active: boolean) {
+  const root = el.closest(".clouds");
+  if (!root) return;
+  root.querySelectorAll<SVGTextElement>(".cloud text").forEach(node => {
+    node.classList.toggle("pairedWord", active && node.dataset.term === el.dataset.term);
+  });
+}
+
+type WordSpot = { x:number; y:number; size:number; width:number };
+
+function coverage(rows: Row[]) {
+  const counts = new Map<string,number>();
+  for (const row of rows)
+    for (const term of new Set(tokens(row))) counts.set(term,(counts.get(term) ?? 0)+1);
+  return counts;
+}
+
+// One shared coordinate system keeps every glyph anchored when the groups separate.
+function arrange(counts: Map<string,number>, total:number, cx:number, width:number) {
+  const ctx = document.createElement("canvas").getContext("2d")!;
+  const placed = new Map<string,WordSpot>();
+  const ranked = [...counts].sort((a,b)=>b[1]-a[1]).slice(0,cx===500?64:40);
+  for (const [term,n] of ranked) {
+    const size = Math.min(cx===500?66:48, 18+102*n/total, width*1.15/term.length);
+    ctx.font = "600 "+size+"px Arial";
+    const w = ctx.measureText(term).width+10;
+    for (let i=0;i<2400;i++) {
+      const r = 2.9*Math.sqrt(i), theta = i*.31;
+      const x = cx + width/266*r*Math.cos(theta), y = 137+r*Math.sin(theta);
+      if (Math.abs(x-cx)+w/2>width/2 || Math.abs(y-137)+size*.58>134) continue;
+      let blocked = false;
+      for (const b of placed.values()) {
+        if (Math.abs(x-b.x)<(w+b.width)/2 && Math.abs(y-b.y)<(size+b.size)*.54+4) {
+          blocked = true;
+          break;
+        }
+      }
+      if (!blocked) {
+        placed.set(term,{x,y,size,width:w});
+        break;
+      }
+    }
+  }
+  return placed;
+}
+
+// Stable word-specific variation, independent of rank and render order.
+function wordTint(term: string, side: number) {
+  let hash = 17 + side;
+  for (const letter of term) hash = Math.imul(hash ^ letter.charCodeAt(0), 16777619);
+  return hash >>> 0;
+}
+
+const cloudPalette = {
+  obsidian: [
+    ["#68dbff", "#83b6ff", "#61e3cc", "#94aaff", "#9fe9fc"],
+    ["#ff8986", "#ffaf72", "#ff8fb8", "#ffd080", "#fca799"],
+    ["#d0a0ff", "#efb9fa", "#b8b3ff", "#e1d5ff", "#da94ee"],
+  ],
+  alabaster: [
+    ["#036994", "#2351ab", "#087665", "#4158b8", "#116480"],
+    ["#bb373d", "#a04b13", "#ad255f", "#915409", "#ae412c"],
+    ["#7737ac", "#95348d", "#5944ae", "#69518e", "#8438a3"],
+  ],
+};
+
+function CloudStage({a,b,word,choose,theme}:{
+  theme: ThemeMode;
+  a:Row[]; b:Row[]; word:string; choose:(term:string)=>void;
+}) {
+  const [split,setSplit] = useState(false);
+  const layout = useMemo(()=>{
+    const counts = [coverage(a),coverage(b)];
+    const all = coverage([...a,...b]);
+    const center = arrange(all,a.length+b.length,500,804);
+    const sides = [arrange(counts[0],a.length,245,474),arrange(counts[1],b.length,755,474)];
+    return {counts,center,sides};
+  },[a,b]);
+  const {counts,center,sides} = layout;
+  const tooltip = useRef<HTMLDivElement>(null);
+  function showTerm(el: SVGTextElement, active: boolean) {
+    linkTerm(el,active);
+    const tip = tooltip.current;
+    if (!tip) return;
+    tip.hidden = !active;
+    if (!active) return;
+    const term = el.dataset.term!;
+    const l = counts[0].get(term) ?? 0, c = counts[1].get(term) ?? 0;
+    const delta = a.length && b.length ? Math.abs(l/a.length-c/b.length) * 100 : null;
+    tip.textContent = term + "\n自由派　"+l+"/"+a.length+"　"+pct(l/a.length)
+      +"\n保守派　"+c+"/"+b.length+"　"+pct(c/b.length)
+      +"\n"+(delta===null?"单侧无样本": "覆盖率相差 "+delta.toFixed(1)+" 个百分点");
+    const r = el.getBoundingClientRect(), host = tip.parentElement!.getBoundingClientRect();
+    tip.style.left = Math.max(0,Math.min(host.width-tip.offsetWidth,r.left-host.left+r.width/2-tip.offsetWidth/2))+"px";
+    tip.style.top = (r.top-host.top>tip.offsetHeight+5 ? r.top-host.top-tip.offsetHeight-5 : r.bottom-host.top+5)+"px";
+  }
+  useLayoutEffect(()=>{
+    if (tooltip.current) tooltip.current.hidden = true;
+    tooltip.current?.parentElement?.querySelectorAll(".pairedWord").forEach(n=>n.classList.remove("pairedWord"));
+  },[a,b,split,word]);
+  const toggle = () => setSplit(v=>!v);
+  const colors = ["var(--camp-l)","var(--camp-c)"];
+  return <div className="cloudStage" data-overview={!split && !word}>
+    <div className="termFloat" ref={tooltip} role="tooltip" hidden />
+    <div className="cloudTools">
+      <span>{split?"组内覆盖率 · 点击词语筛选":"紫色为共有词 · 合并覆盖率按两组篇数之和计算"}</span>
+      <button type="button" aria-pressed={split} onClick={toggle}>
+        {split?"⇥ 合并词云 ⇤":"← 分开对比 →"}
+      </button>
+    </div>
+    <svg className="cloud" viewBox="0 0 1000 274" aria-label="双社区词云"
+      style={{userSelect:"none",WebkitUserSelect:"none"}}
+      onMouseDown={e=>{
+        if (e.button !== 0) return;
+        // A mouse click moves glyphs. Only keyboard navigation needs a persistent focus ring.
+        e.preventDefault();
+        const active = document.activeElement;
+        if (active instanceof SVGElement && e.currentTarget.contains(active)) active.blur();
+      }}
+      tabIndex={0} onClick={toggle} onKeyDown={e=>{
+        if (e.key==="Enter" || e.key===" ") {e.preventDefault();if(!e.repeat) toggle();}
+      }}>
+      {split && <path d="M500 16V258" stroke="currentColor" opacity=".14" />}
+      {sides.map((side,i)=>{
+        const terms = new Set(side.keys());
+        for (const term of center.keys()) {
+          if (counts[i].has(term) && (!i || !counts[0].has(term))) terms.add(term);
+        }
+        return [...terms].map(term=>{
+          const merged = center.get(term), target = side.get(term);
+          const visible = split ? !!target : !!merged && (!i || !counts[0].has(term));
+          const pos = (split ? target : merged) ?? merged ?? target!;
+          const l = counts[0].get(term) ?? 0, c = counts[1].get(term) ?? 0;
+          const shared = l>0 && c>0;
+          const tint = wordTint(term, i);
+          const palette = cloudPalette[theme][shared ? 2 : i];
+          const color = split ? colors[i] : palette[tint % palette.length];
+          const shade = (tint % 101) / 100;
+          const alpha = split
+            ? (theme === "alabaster" ? .76 + .24 * shade : .62 + .38 * shade)
+            : .94;
+          const activate = () => split ? choose(word===term?"":term) : setSplit(true);
+          return <text key={i+term} data-term={term} aria-label={term+" 自由派 "+l+"/"+a.length+" 保守派 "+c+"/"+b.length} role="button" aria-hidden={!visible}
+            tabIndex={visible?0:-1} fontSize="40"
+            style={{transform:"translate("+pos.x+"px,"+pos.y+"px) scale("+(pos.size/40)+")",
+              pointerEvents:visible?"auto":"none",fill:word===term?"var(--cloud-active)":color,
+              opacity:visible ? word ? (word===term ? 1 : .38) : alpha : 0}}
+            onPointerEnter={e=>showTerm(e.currentTarget,true)}
+            onPointerLeave={e=>showTerm(e.currentTarget,false)}
+            onFocus={e=>showTerm(e.currentTarget,true)} onBlur={e=>showTerm(e.currentTarget,false)}
+            onClick={e=>{
+              e.stopPropagation();
+              if (e.detail > 0) e.currentTarget.blur();
+              activate();
+            }}
+            onKeyDown={e=>{if(e.key==="Enter" || e.key===" "){
+              e.stopPropagation();e.preventDefault();if(!e.repeat) activate();
+            }}}>
+            {term}
+          </text>;
+        });
+      })}
+      {(split ? sides : [center]).map((s,i)=>!s.size &&
+        <text key={i} x={split?245+510*i:500} y="137" fill="var(--obs-ink-muted)" fontSize="18">
+          {(split?(i?b:a).length:a.length+b.length)?"暂无可展示词语":"该时段暂无匹配摘录"}
+        </text>)}
+    </svg>
+  </div>;
+}
+
 function Words({
   group,
   contexts,
@@ -3019,60 +3146,6 @@ function Words({
   const [page, set] = useState(0);
   const matchIndex = useRef(0);
   const quote = useRef<HTMLDivElement>(null);
-  const counts = new Map<string, number>();
-  for (const r of rows)
-    for (const w of new Set(tokens(r))) counts.set(w, (counts.get(w) || 0) + 1);
-  const ctx = document.createElement("canvas").getContext("2d")!;
-  const boxes: { x: number; y: number; w: number; h: number }[] = [];
-  const cloud = [...counts]
-    .sort((a, b) => b[1] - a[1])
-    .slice(0, 48)
-    .map(([term, n]) => {
-      const size = Math.min(54, 12 + (86 * n) / rows.length, 370 / term.length);
-      ctx.font = "600 " + size + "px Arial";
-      const w = ctx.measureText(term).width + 10,
-        h = size * 1.03 + 4;
-      for (let i = 0; i < 1900; i++) {
-        const r = 3.2 * Math.sqrt(i),
-          x = 240 + 1.73 * r * Math.cos(i * 0.27),
-          y = 139 + r * Math.sin(i * 0.27);
-        if (
-          x < w / 2 ||
-          x > 480 - w / 2 ||
-          y < h / 2 ||
-          y > 278 - h / 2 ||
-          boxes.some(
-            (b) =>
-              Math.abs(b.x - x) < (w + b.w) / 2 &&
-              Math.abs(b.y - y) < (h + b.h) / 2,
-          )
-        )
-          continue;
-        boxes.push({ x, y, w, h });
-        return (
-          <text
-            key={term}
-            x={x}
-            y={y}
-            role="button"
-            tabIndex={0}
-            onKeyDown={(e) => {
-              if (e.key === "Enter") choose(term === word ? "" : term);
-            }}
-            onClick={() => choose(term === word ? "" : term)}
-            opacity={word ? (word === term ? 1 : 0.43) : 0.62 + size / 145}
-            fill={term === word ? "var(--cloud-active, #ffffff)" : "currentColor"}
-            fontSize={size}
-          >
-            <title>
-              {term} · {n} / {rows.length} 篇
-            </title>
-            {term}
-          </text>
-        );
-      }
-      return null;
-    });
   const hits = rows.filter((r) => !word || tokens(r).includes(word)),
     i = page % Math.max(1, hits.length),
     r = hits[i];
@@ -3113,9 +3186,6 @@ function Words({
   const rowTopics = r?.topics ? r.topics.split(" ").filter(Boolean).slice(0, 2) : [];
   return (
     <>
-      <svg className="cloud" viewBox="0 0 480 278">
-        {cloud}
-      </svg>
       <div className="evid evidCard">
         <div className="evidTop">
           <span className={"evidCamp " + (group === "L" ? "isL" : "isC")}>
@@ -3212,6 +3282,88 @@ function Words({
     </>
   );
 }
+// Render only the active figure, independent of browser chrome and floating HUDs.
+function FigureDownload({title, dark}:{title:string;dark:boolean}) {
+  const [status,setStatus]=useState("PNG");
+  async function save(button:HTMLButtonElement) {
+    const panel=button.closest("article");
+    if (!panel) return;
+    setStatus("生成中");
+    try {
+      const svg=panel.querySelector<SVGSVGElement>("svg.cloud,svg.orbit");
+      const canvas=document.createElement("canvas");
+      canvas.width=2400;
+      canvas.height=svg ? 1260 : 1120;
+      const ctx=canvas.getContext("2d")!;
+      ctx.fillStyle=dark?"#09172c":"#f4f8ff";
+      ctx.fillRect(0,0,canvas.width,canvas.height);
+      ctx.fillStyle=dark?"#dbeafe":"#142941";
+      ctx.font="600 39px sans-serif";
+      ctx.fillText(title,65,74,2270);
+      if(svg){
+        const copy=svg.cloneNode(true) as SVGSVGElement;
+        const dest=copy.querySelectorAll("*");
+        svg.querySelectorAll("*").forEach((el,i)=>{
+          const css=getComputedStyle(el);
+          for(const name of ["fill","stroke","stroke-width","opacity","font-family","font-weight","font-size","text-anchor","dominant-baseline","transform","stop-color","stop-opacity","visibility","stroke-dasharray","paint-order"]){
+            const value=css.getPropertyValue(name).replace(/url\(["']?[^#)]*#/g,"url(#").replace(/["']\)/g,")");
+            if(value) dest[i].setAttribute(name,value);
+          }
+          if(el instanceof SVGTextElement && el.hasAttribute("data-term")) {
+            dest[i].setAttribute("transform",css.transform);
+          }
+        });
+        copy.querySelectorAll('[aria-hidden=true],.pulseLink,.orbitHalo').forEach(n=>n.remove());
+        copy.setAttribute("width","2280");copy.setAttribute("height","1000");
+        const url=URL.createObjectURL(new Blob([new XMLSerializer().serializeToString(copy)],{type:"image/svg+xml;charset=utf-8"}));
+        try {
+          const image=new Image();
+          image.src=url;
+          await image.decode();
+          ctx.drawImage(image,60,118,2280,1000);
+        } finally { URL.revokeObjectURL(url); }
+        ctx.font="30px sans-serif";
+        ctx.fillText(panel.querySelector(".match")?.textContent || (panel.querySelector(".cloudTools button")?.getAttribute("aria-pressed")==="true"?"左 · 自由派     右 · 保守派     字号为组内覆盖率":"蓝绿 · 自由派独有     红橙 · 保守派独有     紫 · 共有词"),65,1190,2270);
+      } else {
+        const sections=panel.querySelectorAll(".replay section");
+        if(sections.length!==2) throw Error();
+        sections.forEach((section,i)=>{
+          const el=section.querySelector("canvas")!;
+          const scale=Math.min(1110/el.width,850/el.height);
+          const x=60+i*1170;
+          ctx.font="30px sans-serif";
+          ctx.fillText(Array.from(section.querySelector(".period")!.children,n=>n.textContent).join("   ·   "),x,165,1100);
+          ctx.drawImage(el,x+(1110-el.width*scale)/2,200+(850-el.height*scale)/2,el.width*scale,el.height*scale);
+        });
+      }
+      const link=document.createElement("a");
+      link.download="Atlas-"+(svg?.classList.contains("orbit")?"network":svg?"words":"event")+".png";
+      link.href=canvas.toDataURL("image/png");
+      link.click();
+      setStatus("PNG");
+    } catch {setStatus("重试");}
+  }
+  return <button title="导出当前主图 PNG" disabled={status==="生成中"} onClick={e=>save(e.currentTarget)}>{status}</button>;
+}
+
+function AnimatedRate({value}:{value:number}) {
+  const ref = useRef<HTMLSpanElement>(null);
+  const current = useRef(value);
+  useLayoutEffect(()=>{
+    const start=current.current, now=performance.now();
+    let raf=0;
+    function frame(time:number) {
+      const t=Math.max(0,Math.min(1,(time-now)/420));
+      current.current=start+(value-start)*(1-(1-t)**3);
+      if(ref.current) ref.current.textContent=pct(current.current);
+      if(t<1) raf=requestAnimationFrame(frame);
+    }
+    frame(matchMedia("(prefers-reduced-motion: reduce)").matches ? now+500 : now);
+    return ()=>cancelAnimationFrame(raf);
+  },[value]);
+  return <span ref={ref}/>;
+}
+
 function Orbit({
   ranked,
   active,
@@ -3235,8 +3387,7 @@ function Orbit({
     sizes.set(p.b, p.n_b);
   }
   const maxSize = Math.max(1,...sizes.values());
-  // Anchor the strongest pair across the ellipse, keeping positions stable on selection.
-  const order = names.slice();
+  const order = [active.a,active.b,...names.filter(n=>n!==active.a && n!==active.b)];
   order.splice(Math.floor(order.length / 2), 0, order.splice(1, 1)[0]);
   function xy(n: string) {
     const t = (2 * Math.PI * order.indexOf(n)) / order.length + Math.PI + 0.12;
@@ -3308,7 +3459,7 @@ function Orbit({
                 fill="none"
                 className={on ? "beam" : ""}
                 stroke={on ? "url(#pairBeam)" : "var(--orbit-edge, #7688c8)"}
-                opacity={on || related ? 1 : hover ? 0.09 : 0.38}
+                opacity={hover ? related ? 1 : .055 : on ? 1 : .38}
                 strokeLinecap="round" strokeWidth={1 + (6 * p.c_ab) / ranked[0].c_ab}
               />
               {on && (!hover || related) && <path className="pulseLink" d={curve} fill="none" pathLength="100" />}
@@ -3323,6 +3474,8 @@ function Orbit({
           return (
             <g
               key={n}
+              transform={"translate("+x+" "+y+")"}
+              opacity={!hover || n===hover || ranked.some(p=>(p.a===n && p.b===hover)||(p.b===n && p.a===hover)) ? 1 : .24}
               role="button" tabIndex={0} aria-label={n + " 活跃人数 " + sizes.get(n)}
               onMouseEnter={() => highlight(n)} onMouseLeave={() => highlight("")}
               onFocus={() => highlight(n)} onBlur={() => highlight("")}
@@ -3332,13 +3485,13 @@ function Orbit({
               onClick={choose}
             >
               <title>r/{n} · {sizes.get(n)?.toLocaleString()} 人活跃</title>
-              {on && <circle className="orbitHalo" cx={x} cy={y} r={radius+8}
+              {on && <circle className="orbitHalo" cx={0} cy={0} r={radius+8}
                 stroke={n === active.a ? "var(--obs-lib)" : "var(--orbit-b)"} fill="none" />}
-              <circle cx={x} cy={y} r={radius+5} fill="none" opacity={on || n === hover ? .8 : .25}
+              <circle cx={0} cy={0} r={radius+5} fill="none" opacity={on || n === hover ? .8 : .25}
                 stroke={n === active.b ? "var(--orbit-b)" : "var(--orbit-node)"} />
               <circle
-                cx={x}
-                cy={y}
+                cx={0}
+                cy={0}
                 r={radius}
                 fill={
                   on
@@ -3350,10 +3503,10 @@ function Orbit({
                 stroke="var(--orbit-node-stroke, #071122)"
                 strokeWidth="2"
               />
-              <circle cx={x} cy={y} r={radius-1} fill="url(#orbitPearl)" pointerEvents="none" />
+              <circle cx={0} cy={0} r={radius-1} fill="url(#orbitPearl)" pointerEvents="none" />
               <text
-                x={x + (x > 360 ? 1 : -1) * (radius + 11)}
-                y={y + 4}
+                x={(x > 360 ? 1 : -1) * (radius + 11)}
+                y={4}
                 fontSize={on ? 17 : 14}
                 fontWeight={on ? 700 : 400}
                 textAnchor={x > 360 ? "start" : "end"}
@@ -3408,8 +3561,28 @@ const stop = new Set(
     " ",
   ),
 );
+// Derived display text only. Keep the original A6 record and its source link intact.
+function excerptText(raw: string) {
+  return raw
+    .replace(/(?:submit\s+)?thanks for contacting us[.!]?\s+we['’]ve received your submission[.!]?/gi," ")
+    .replace(/(?:you |you are |are )?invited to create a new profile with the new commenting system[^.]*\.[^.]*inconvenience[^.]*\./gi," ")
+    .replace(/(?:news app\s*)?©\s*Autonomous Nonprofit Organization\s+[“"]TV-Novosti[”"],\s*\d{4}[–-]\d{4}\.\s*All rights reserved\./gi," ")
+    .replace(/(?:this |our )?website uses cookies[^.]*\.(?:\s*read (?:our |the )?privacy policy[^.]*\.)?/gi," ")
+    .trim();
+}
+
+// Clean before body-hash deduplication so a template cannot displace a valid excerpt.
+function usableExcerpts(rows: Row[]): Row[] {
+  return rows.flatMap(row => {
+    const excerpt = excerptText(row.excerpt ?? "");
+    if (!/[\p{L}\p{N}]/u.test(excerpt)) return [];
+    return [excerpt === row.excerpt ? row : { ...row, excerpt }];
+  });
+}
+
 function tokens(r: Row) {
-  return (r.excerpt.toLowerCase().match(/[a-z]{4,}/g) || []).filter(
+  const clean = r.excerpt.toLowerCase();
+  return (clean.match(/[a-z]{4,}/g) || []).filter(
     (w) => !stop.has(w),
   );
 }
@@ -3502,7 +3675,7 @@ function Desk({
   points,
   topics,
   quarters,
-  records,
+  records: rawRecords,
   windows,
   topic_changes,
   pairs,
@@ -3521,6 +3694,7 @@ function Desk({
   setFold: (v: number | ((prev: number) => number)) => void;
 }) {
   const isDark = theme !== "alabaster";
+  const records = useMemo(() => usableExcerpts(rawRecords), [rawRecords]);
   const entry = new URLSearchParams(location.search).get("view") === "explorer";
   const [mode, m] = useState(entry ? 4 : 0),
     [ranking, showRanking] = useState(false),
@@ -3750,7 +3924,37 @@ function Desk({
     (p) => p.shareByGroup.liberal && p.shareByGroup.conservative,
   );
   const label = topics.find((t) => t.topic === topic)?.label || "全部主题";
+  const [automatic, setAutomatic] = useState("");
+  // Undo is local to the current analysis. Never restore a missing event into Replay.
+  const filters = useMemo(()=>({mode,event,topic,range,phase,word,group,pair,automatic}),
+    [mode,event,topic,range,phase,word,group,pair,automatic]);
+  const prior = useRef(filters);
+  const history = useRef<(typeof filters)[]>([]);
+  const restoring = useRef(false);
+  const [canUndo,enableUndo] = useState(false);
+  useLayoutEffect(()=>{
+    const last=prior.current;
+    if (last.mode!==mode || mode===0 || mode===4) history.current=[];
+    else if (!restoring.current && (last.event!==event || last.topic!==topic ||
+        last.phase!==phase || last.word!==word || last.pair!==pair ||
+        last.range[0]!==range[0] || last.range[1]!==range[1])) {
+      history.current.push(last);
+      if(history.current.length>20) history.current.shift();
+    }
+    prior.current=filters;
+    restoring.current=false;
+    enableUndo(history.current.length>0);
+  },[filters]);
+  function undoFilters() {
+    const last=history.current.pop();
+    if (!last || last.mode!==mode) return;
+    restoring.current=true;
+    E(last.event); T(last.topic); R(last.range); P(last.phase); W(last.word);
+    G(last.group); B(last.pair); setAutomatic(last.automatic); noteRiver("");
+    setContexts(false);
+  }
   function select(t: string) {
+    setAutomatic("");
     T(t);
     W("");
     if (t) setSubLensOn(true);
@@ -3784,7 +3988,27 @@ function Desk({
   // Two-stage Focus+Context Event Transition:
   // When on Global Projection (mode === 0), focus the event right on the map with spring fly + sonar ripples + Event Focus Lens first;
   // clicking "进入事件双投影对比 →" (or 02 事件演化 tab) morphs smoothly into side-by-side Pre/Post replay!
+  // Only resolve a default on event selection. Manual topic changes always win.
+  function selectEventTopic(id: string, primary: string) {
+    const edges = windows.filter(w=>w.event_id===id && w.width_days===28);
+    const from = edges.find(w=>w.period==="pre")?.window_start_utc;
+    const until = edges.find(w=>w.period==="post")?.window_end_utc;
+    if (!from || !until) return select(primary);
+    const rows = records.filter(r=>r.date_utc>=from && r.date_utc<until && r.excerpt);
+    const minimum = (key:string) => Math.min(...["L","C"].map(g=>
+      new Set(rows.filter(r=>r.g===g && r.topics?.split(" ").includes(key)).map(r=>r.body_hash)).size
+    ));
+    if (minimum(primary)>0) return select(primary);
+    const related = id==="2016-11-08" ? ["T10","T12","T07","T03"]
+      : id==="2020-11-03" ? ["T07","T03"] : ["T11","T02","T09"];
+    const best = related.map(key=>({key,n:minimum(key)}))
+      .filter(t=>t.n>=5).sort((a,b)=>b.n-a.n)[0];
+    select(best?.key ?? primary);
+    if (best) setAutomatic(id+":"+best.key);
+  }
+  const [riverNote,noteRiver] = useState("");
   function focus(e: string) {
+    noteRiver("");
     const coreTopic = events.find((v) => v[0] === e)?.[2] || "";
     if (!e) {
       // Event comparison always needs a valid pair of windows.
@@ -3807,6 +4031,8 @@ function Desk({
     }
     if (mode === 2 || mode === 3) {
       E(e);
+      if (mode === 2) selectEventTopic(e,coreTopic);
+      else select(coreTopic);
       P(2);
       W("");
       G("");
@@ -3832,6 +4058,7 @@ function Desk({
     );
   }
   function applyEvent(e: string) {
+    noteRiver("");
     E(e);
     P(2);
     G("");
@@ -3867,7 +4094,11 @@ function Desk({
       } else applyEvent(events[2][0]);
       return;
     }
-    if (i === 2 && !topic) select("T06");
+    if (i === 2) {
+      const primary = events.find(v=>v[0]===event)?.[2];
+      if (primary && (!topic || topic===primary)) selectEventTopic(event,primary);
+      else if (!topic) select("T06");
+    }
 
     G("");
     m(i);
@@ -3997,30 +4228,44 @@ function Desk({
   const total = quarters.map((_, i) => weights.reduce((a, b) => a + b[i], 0)),
     scale = 86 / Math.max(...total);
   let y = total.map((v) => 48 - (scale * v) / 2);
-  const [panel, setPanel] = useState<"network" | "topics" | "direct">("network");
-  const direct = panel === "direct";
-  const [replies, save] = useState<Reply[]>([]);
+  const [panel, setPanel] = useState<"network" | "topics">("network");
   const [detail, showDetail] = useState(false);
   const ranked = [...pairs].sort((a, b) => b.c_ab - a.c_ab).slice(0, 12);
   const active = pair || ranked[0];
-  function excerpts(g: string) {
-    return [
-      ...new Map(
-        records
-          .filter(
-            (r) =>
-              r.g === g &&
-              r.date_utc >= low &&
-              r.date_utc < high &&
-              (!topic || r.topics?.split(" ").includes(topic)) &&
-              r.excerpt,
-          )
-          .map((r) => [r.body_hash, r]),
-      ).values(),
-    ];
-  }
+  const samplesByTopic = useMemo(()=>{
+    const index = new Map<string,Row[]>();
+    if (mode !== 2 && mode !== 0) return index;
+    const keys = mode === 2 ? ["", ...topics.map(t=>t.topic)] : [topic];
+    for (const key of keys) for (const g of ["L","C"]) {
+      const distinct = new Map<string,Row>();
+      for (const r of records) {
+        if (r.g===g && r.date_utc>=low && r.date_utc<high && r.excerpt &&
+            (!key || r.topics?.split(" ").includes(key))) distinct.set(r.body_hash,r);
+      }
+      index.set(g+key,[...distinct.values()]);
+    }
+    return index;
+  },[records,topics,low,high,mode,topic]);
+  function excerpts(g:string,key=topic) { return samplesByTopic.get(g+key) ?? []; }
+  const sizes = (key:string) => [excerpts("L",key).length,excerpts("C",key).length];
+  const suffix = (key:string) => mode===2 ? "（"+sizes(key).join(" / ")+"）" : "";
+  const matched = (g:string) => excerpts(g).filter(r=>!word || tokens(r).includes(word));
+  const hits = mode===2 ? [matched("L").length,matched("C").length] : [0,0];
+  const weakest = Math.min(...hits);
+  const phaseCounts = useMemo(()=>{
+    if (mode!==2 || !event) return [];
+    return [[wins[0],wins[0]],[wins[1],wins[1]],wins].map(([start,end])=>
+      ["L","C"].map(g=>new Set(records.filter(r=>r.g===g && r.date_utc>=start.window_start_utc &&
+        r.date_utc<end.window_end_utc && (!topic || r.topics?.split(" ").includes(topic))).map(r=>r.body_hash)).size).join("/"));
+  },[mode,event,topic,records,windows]);
+  const core = events.find(e=>e[0]===event)?.[2];
+  const suggestion = mode===2 && !word && weakest<10 && topics
+    .map(t=>({...t,min:Math.min(...sizes(t.topic))}))
+    .filter(t=>t.topic!==topic && t.min>weakest)
+    .sort((a,b)=>Number(b.topic===core)-Number(a.topic===core) || b.min-a.min)[0];
   function side(g: string) {
-    if (mode === 3 && !direct) {
+    if (mode === 3 && panel === "topics") return null;
+    if (mode === 3) {
       const left = g === "L",
         name = left ? active.a : active.b,
         size = left ? active.n_a : active.n_b;
@@ -4037,7 +4282,7 @@ function Desk({
               <circle cx="40" cy="40" r="32" pathLength="100" strokeLinecap="round"
                 strokeDasharray={100 * active.c_ab / size + " 100"} transform="rotate(-90 40 40)" />
             </svg>
-            <div><small>共同参与占比</small><h2>{pct(active.c_ab / size)}</h2></div>
+            <div><small>共同参与占比</small><h2><AnimatedRate value={active.c_ab / size}/></h2></div>
           </div>
           <small>本社区 {size.toLocaleString()} 名活跃用户中，{active.c_ab.toLocaleString()} 人也参与了 r/{left ? active.b : active.a}</small>
           <h4>关联社区 <small>共同人数 · 前六</small></h4>
@@ -4057,36 +4302,6 @@ function Desk({
         </aside>
       );
     }
-    if (mode === 3 && direct) {
-      const totals = new Map<string, number>();
-      for (const r of replies) {
-        if (r.date < low || r.date >= high || (topic && r.topic !== topic))
-          continue;
-        const key = g === "L" ? r.liberal : r.conservative;
-        totals.set(key, (totals.get(key) || 0) + r.count);
-      }
-      return (
-        <aside style={{ color: g === "L" ? "var(--camp-l, #70b5ff)" : "var(--camp-c, #ff8174)" }}>
-          <strong>{g === "L" ? "自由派" : "保守派"} · 跨倾向回复</strong>
-          <h2>{totals.size ? totals.size + " 个社区" : "—"}</h2>
-          <small>
-            {!replies.length
-              ? "等待导入回复数据"
-              : totals.size
-                ? "按参与回复次数排序"
-                : "当前范围无记录"}
-          </small>
-          {[...totals]
-            .sort((a, b) => b[1] - a[1])
-            .map(([name, n]) => (
-              <p className="arow" key={name}>
-                {name}
-                <b>{n} 次</b>
-              </p>
-            ))}
-        </aside>
-      );
-    }
     const left = g === "L",
       key = left ? "nL" : "nC",
       neg = left ? "neg_rate_L" : "neg_rate_C";
@@ -4100,48 +4315,39 @@ function Desk({
     const list = selected.filter((p) =>
       left ? p.shareByGroup.liberal : p.shareByGroup.conservative,
     );
+    const sample = mode === 2 ? matched(g) : [];
+    const sentiments = ["positive", "neutral", "negative"].map(sent =>
+      sample.filter(r => r.sentiment === sent).length);
     return (
-      <aside style={{ color: left ? "var(--camp-l, #70b5ff)" : "var(--camp-c, #ff8174)" }}>
+      <aside className={mode === 2 ? "glassRail toneRail" : "glassRail changeRail"} style={{ color: left ? "var(--camp-l, #70b5ff)" : "var(--camp-c, #ff8174)" }}>
         <strong>● {left ? "自由派" : "保守派"}社区</strong>
         {mode === 2 ? (
           <>
-            <h2>
-              {
-                excerpts(g).filter((r) => !word || tokens(r).includes(word))
-                  .length
-              }{" "}
-              篇
-            </h2>
-            <small>A6 去重摘录 · {word || label}</small>
-            {["positive", "neutral", "negative"].map((sent, i) => {
-              const sample = excerpts(g).filter(
-                (r) => !word || tokens(r).includes(word),
-              );
-              const n = sample.filter((r) => r.sentiment === sent).length;
-              return (
-                <div key={sent} className="ametric">
-                  {["正向", "中性", "负向"][i]}　{n} 篇　
-                  {pct(n / sample.length)}
-                  <br />
-                  <i style={{ width: pct(n / (sample.length || 1)) }} />
-                </div>
-              );
-            })}
+            <div className="toneSummary">
+              <svg viewBox="0 0 80 80" aria-hidden="true">
+                <circle cx="40" cy="40" r="32" opacity=".1" />
+                {sample.length > 0 && sentiments.map((n,i) =>
+                  <circle key={i} cx="40" cy="40" r="32" pathLength={sample.length}
+                    strokeDasharray={n + " " + sample.length}
+                    strokeDashoffset={-sentiments.slice(0,i).reduce((a,b) => a+b,0)}
+                    transform="rotate(-90 40 40)" opacity={[1,.52,.24][i]} />)}
+              </svg>
+              <div><h2>{sample.length} 篇</h2><small>A6 有效摘录 · {word || label}</small></div>
+            </div>
+            {sentiments.map((n,i) => (
+              <div key={i} className="toneRow">
+                <span><i style={{opacity:[1,.52,.24][i]}} />{["正向","中性","负向"][i]}</span>
+                <span>{n} 篇</span><b>{sample.length ? pct(n/sample.length) : "—"}</b>
+              </div>
+            ))}
             <p>来源 · 前五</p>
-            {[...new Set(excerpts(g).map((r) => r.source))]
-              .map((src) => ({
-                src,
-                n: excerpts(g).filter(
-                  (r) =>
-                    r.source === src && (!word || tokens(r).includes(word)),
-                ).length,
-              }))
-              .filter((r) => r.n)
+            {[...new Set(sample.map(r => r.source))]
+              .map(src => ({src,n: sample.filter(r => r.source === src).length}))
               .sort((a, b) => b.n - a.n)
               .slice(0, 5)
               .map(({ src, n }) => (
-                <p key={src}>
-                  {src}　{n}
+                <p className="sourceRow" key={src}>
+                  {src}<b>{n}</b>
                 </p>
               ))}
           </>
@@ -4802,6 +5008,11 @@ function Desk({
       <div className="fusionHeader">
         <a href="#atlas" className="fusionHome"><span className="obsBrandOrb">RV</span>政治社区观察 ↑</a>
         {navigation}
+        <div className="figureActions">
+          {mode!==4 && <>
+            <button disabled={!canUndo} onClick={undoFilters} title="撤销本板块上一次筛选">↶ 撤销</button>
+            {!(mode===3 && panel==="topics") && <button onClick={()=>F(fold===3?0:3)}>{fold===3?"展开":"沉浸"} · F</button>}
+          </>}
         <button
           type="button"
           className="obsPillBtn"
@@ -4811,6 +5022,7 @@ function Desk({
         >
           {isDark ? "☀ 日间" : "☾ 夜间"}
         </button>
+        </div>
       </div>
       {mode === 4 ? (
         <EvidenceSpace
@@ -4862,11 +5074,11 @@ function Desk({
               <button type="button" title="清除事件筛选，恢复原时间范围"
                 aria-label="清除事件筛选" onClick={() => focus("")}>×</button>
             )}
-            <select value={topic} onChange={(e) => select(e.target.value)}>
-              <option value="">全部主题</option>
+            <select title={mode===2?"A6 有效摘录 · 自由派 / 保守派":undefined} value={topic} onChange={(e) => select(e.target.value)}>
+              <option value="">全部主题{suffix("")}</option>
               {topics.map((t) => (
                 <option key={t.topic} value={t.topic}>
-                  {t.label}
+                  {t.label}{suffix(t.topic)}
                 </option>
               ))}
             </select>
@@ -4886,14 +5098,14 @@ function Desk({
                     W("");
                   }}
                 >
-                  {v}
+                  {v} <small title="主题有效篇数 · 自由派 / 保守派">{phaseCounts[i]}</small>
                 </button>
               ))}
             <button onClick={resetAll}>重置</button>
           </header>
           <main className={"atlasRails fold" + fold}>
             {side("L")}
-            {grips}
+            {(mode !== 3 || panel === "network") && grips}
             <article key={mode} className={"study" + mode}>
               <div className="research">
                 <b>{mode === 2 ? "01" : mode === 1 ? "02" : "03"}</b>
@@ -4904,6 +5116,8 @@ function Desk({
                       ? "重大事件前后，两组的话题占比和分享活跃度如何变化？"
                       : "社区关系与跨倾向讨论"}
                 </strong>
+                {((mode===2 && !detail && !(contexts && word)) || (mode===1 && !ranking) || (mode===3 && panel==="network")) &&
+                  <FigureDownload dark={isDark} title={mode===3?"2024 · 社区共同参与（非直接回复）":label+" · "+low+" 至 "+new Date(Date.parse(high)-86400000).toISOString().slice(0,10)+(mode===1?" · "+method:" · A6 自由派 / 保守派 "+suffix(topic))}/>}
                 {mode === 2 && (
                   <button onClick={() => page(4)}>核对摘录 →</button>
                 )}
@@ -5049,6 +5263,7 @@ function Desk({
                   ) : (
                     <Replay
                       key={event + topic + ":" + resetView}
+                      method={method}
                       all={projected}
                       wins={wins}
                       visible={shown}
@@ -5097,18 +5312,17 @@ function Desk({
                     {word && <button onClick={() => W("")}>{word} ×</button>}
                   </div>
                   <small>
-                    {Math.min(excerpts("L").length, excerpts("C").length) <
-                      10 && (
-                      <b className="sampleAlert">
-                        至少一组不足 10 篇，仅供举例
-                      </b>
-                    )}
-                    A6 摘录按组去重 · 情感仅指新闻文本 ·{" "}
-                    {detail
-                      ? "点击词语核对摘录"
-                      : contexts
-                        ? "点击任一行，返回对应摘录"
-                        : "字号表示组内覆盖率，点击词云或摘录内高亮词联动筛选"}
+                    {weakest<10 && <b className="sampleAlert">{weakest?"不足 10 篇 · 仅供举例":"缺少样本 · 无法对比"}</b>}
+                    {word && <span> 关键词命中 {hits.join(" / ")} 篇 · 主题共 {sizes(topic).join(" / ")} 篇 </span>}
+                    {!word && core && phase===2 && automatic===event+":"+topic ?
+                      <span role="status">原主题一侧无摘录，已切换至{label}{suffix(topic)}
+                        <button className="sampleAction" onClick={()=>select(core)}>恢复{topics.find(t=>t.topic===core)?.label}{suffix(core)}</button>
+                      </span> : suggestion && <button className="sampleAction" onClick={()=>select(suggestion.topic)}>
+                      推荐 · {suggestion.label}{suffix(suggestion.topic)}
+                    </button>}
+                    {weakest<10 && (event || range[0] || range[1]!==quarters.length-1) ?
+                      <button className="sampleAction" onClick={()=>{focus("");R([0,quarters.length-1]);W("");}}>查看全期</button> : null}
+                    A6 有效摘录 · 组内去重 · 自由派 / 保守派 · 情感仅指新闻文本
                   </small>
                   <Contrast
                     detail={detail}
@@ -5121,13 +5335,14 @@ function Desk({
                     }}
                   />
                   {!detail && (
-                    <div className="asplit clouds">
+                    <div className={"asplit clouds"+(contexts && word?"":" withStage")}>
+                      {!(contexts && word) && <CloudStage theme={theme} a={excerpts("L")} b={excerpts("C")} word={word} choose={W} />}
                       {(["L", "C"] as const).map((g) => (
                         <section
                           key={g}
                           style={{ color: g === "L" ? "var(--camp-l, #70b5ff)" : "var(--camp-c, #ff8174)" }}
                         >
-                          <b>{g === "L" ? "自由派" : "保守派"} · 摘录样本</b>
+                          {contexts && word && <b>{g === "L" ? "自由派" : "保守派"} · 摘录样本</b>}
                           <Words
                             key={word + low + high + topic}
                             group={g}
@@ -5153,18 +5368,14 @@ function Desk({
               ) : (
                 <>
                   <div className="networkModes">
-                    {(["network","topics","direct"] as const).map((id,i) =>
+                    {(["network","topics"] as const).map((id,i) =>
                       <button key={id} aria-pressed={panel === id}
                         className={panel === id ? "on" : ""}
                         onClick={() => setPanel(id)}>
-                        {["社区网络","跨阵营话题",replies.length ? "跨倾向回复" : "导入回复"][i]}
+                        {["社区网络","跨阵营话题"][i]}
                       </button>)}
                   </div>
-                  {panel === "topics" ? <AtlasCrossParticipation /> : direct ? (
-                    <Replies
-                      {...{ topics, low, high, topic, rows: replies, save }}
-                    />
-                  ) : (
+                  {panel === "topics" ? <AtlasCrossParticipation /> : (
                     <>
                       <Orbit
                         ranked={
@@ -5201,7 +5412,7 @@ function Desk({
                   {n}
                 </button>
               ))}
-              　<small>全局背景 · 拖选季度联动主图与摘录，点击色带筛主题</small>
+              　<small>{mode===1 ? riverNote || "拖选季度定位事件 · 前后各 28 天 · 点击色带筛主题" : "全局背景 · 拖选季度联动主图与摘录，点击色带筛主题"}</small>
             </div>
             <svg
               viewBox="0 0 1000 115"
@@ -5226,11 +5437,24 @@ function Desk({
                   if (id) select(topic === id ? "" : id);
                   return;
                 }
+                if (mode===1) {
+                  const lo=date(Math.min(a,b)), hi=date(Math.max(a,b)+1);
+                  const mid=(Date.parse(lo)+Date.parse(hi))/2;
+                  const candidates=events.filter(([id])=>id>=lo && id<hi)
+                    .sort(([a],[b])=>Math.abs(Date.parse(a)-mid)-Math.abs(Date.parse(b)-mid));
+                  if (!candidates.length) noteRiver("所选季度没有重大事件，保留当前对比");
+                  else {
+                    const [id,name]=candidates[0];
+                    if(id!==event) applyEvent(id);
+                    noteRiver((candidates.length>1?"已选区间中心最近事件 · ":"已定位 · ")+name+" · 前后各 28 天");
+                  }
+                  return;
+                }
                 R([Math.min(a, b), Math.max(a, b)]);
                 E("");
                 P(2);
                 W("");
-                if (mode === 1) m(0);
+
               }}
             >
               {topics.map((t, j) => {
