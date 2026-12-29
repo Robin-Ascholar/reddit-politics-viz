@@ -46,12 +46,17 @@ type Dot = ReturnType<typeof arrange>[number]["dots"][number];
 import Projection from "./Projection";
 export default function Explorer(){return new URLSearchParams(location.search).get("space")==="a7"?<Projection/>:<EvidenceSpace/>}
 let evidenceCache: Entry[] | undefined;
-export function EvidenceSpace({scope,rails,folded=0}:{rails?:React.ReactNode;folded?:number;scope?:{low:string;high:string;topic:string;word:string;group:string;caption:string}}) {
-  const [linked,link]=useState(!!scope)
+export function EvidenceSpace({scope,rails,folded=0}:{rails?:React.ReactNode;folded?:number;scope?:{low:string;high:string;topic:string;word:string;group:string;source:string;limited:boolean}}) {
+  const [dated, setDated] = useState(!!scope?.limited);
+  const [linkedWord, setLinkedWord] = useState(scope?.word || "");
+  const [inherited, setInherited] = useState(!!scope?.topic);
+  const period = dated && scope
+    ? scope.low + " 至 " + new Date(Date.parse(scope.high)-86400000).toISOString().slice(0,10)
+    : "";
 
   const [rows, setRows] = useState<Entry[]>(()=>evidenceCache || []),
     [error, fail] = useState(""),
-    [tag, select] = useState(""),
+    [tag, select] = useState(scope?.topic || ""),
     [g, group] = useState(scope?.group||""),
     [q, search] = useState(""),
     [year, setYear] = useState(""),
@@ -62,7 +67,7 @@ export function EvidenceSpace({scope,rails,folded=0}:{rails?:React.ReactNode;fol
     [picked, pick] = useState<Dot[]>(),
     [hover, over] = useState<Dot>(),
     [index, page] = useState(0);
-  const drag = useRef<{ p: XY; v: typeof initial; d?: Dot }>();
+  const drag = useRef<{ p: XY; v: typeof initial; topic?: string; d?: Dot }>();
   useEffect(() => {
     if(evidenceCache)return;
     const c = new AbortController();
@@ -91,31 +96,9 @@ export function EvidenceSpace({scope,rails,folded=0}:{rails?:React.ReactNode;fol
   }, [wide]);
   const width = wide ? 1060 : 800;
   const layout = useMemo(() => arrange(rows, width), [rows, width]);
-  useEffect(() => {
-    if (run) {
-      const timer = setTimeout(() => {
-        if (+year >= 2021) {
-          play(false);
-          return;
-        }
-        over(undefined);
-        page(0);
-        setYear(String(+year + 1));
-      }, 1400);
-      return () => clearTimeout(timer);
-    }
-  }, [run, year]);
-
-  const context = useMemo(
-    () =>
-      layout
-        .flatMap((t) => t.dots)
-        .filter(
-          ({ r, id }) =>
-            (!linked || !scope || (r.date_utc>=scope.low && r.date_utc<scope.high &&
-              (!scope.topic || r.topics?.split(/\s+/).includes(scope.topic)) &&
-              (!scope.word || r.excerpt?.toLowerCase().match(/[a-z]+/g)?.includes(scope.word)))) &&
-            (!tag || id === tag) &&
+  // Facet counts exclude the selected topic. Playback also ignores the incoming dates.
+  const pool = useMemo(() => layout.flatMap(t => t.dots).filter(({r}) =>
+            (!linkedWord || r.excerpt?.toLowerCase().match(/[a-z]+/g)?.includes(linkedWord)) &&
             (!g || g === r.g) &&
             (!event ||
               (r.event_id === event && (!phase || phase === r.phase))) &&
@@ -124,12 +107,34 @@ export function EvidenceSpace({scope,rails,folded=0}:{rails?:React.ReactNode;fol
               .toLowerCase()
               .includes(q.trim().toLowerCase()),
         ),
-    [layout, tag, g, event, phase, q, linked, scope],
+    [layout, g, event, phase, q, linkedWord],
   );
-  const active = useMemo(
-    () => context.filter((d) => d.r.date_utc.startsWith(year)),
-    [context, year],
-  );
+  const inPeriod = (d: Dot) => !dated || !scope ||
+    (d.r.date_utc >= scope.low && d.r.date_utc < scope.high);
+  const available = pool.filter(d => inPeriod(d) && d.r.date_utc.startsWith(year));
+  const matching = pool.filter(d => !tag || (inherited
+    ? d.r.topics?.split(/\s+/).includes(tag) : d.id === tag));
+  const context = matching.filter(inPeriod);
+  const years = [...new Set(matching.map(d=>d.r.date_utc.slice(0,4)))].sort();
+  const nextYear = years.find(y => y > year);
+  useEffect(() => {
+    if (!run) return;
+    const timer = setTimeout(() => {
+      if (!nextYear) { play(false); return; }
+      over(undefined);
+      page(0);
+      setYear(nextYear);
+    }, 1400);
+    return () => clearTimeout(timer);
+  }, [run, year, nextYear]);
+
+  function toggleTopic(id:string) {
+    clear();
+    setInherited(false);
+    select(tag === id ? "" : id);
+    view(initial);
+  }
+  const active = context.filter(d => d.r.date_utc.startsWith(year));
   const set = new Set(active),
     chosen = picked ?? active,
     lit = new Set(chosen),
@@ -156,7 +161,7 @@ export function EvidenceSpace({scope,rails,folded=0}:{rails?:React.ReactNode;fol
     line([]);
   }
   function reset() {
-    link(false);
+    setDated(false); setLinkedWord(""); setInherited(false);
     encode(false);
     clear();
     view(initial);
@@ -215,14 +220,23 @@ export function EvidenceSpace({scope,rails,folded=0}:{rails?:React.ReactNode;fol
     <div className="atlas">
       <header className="eTitle">
         <strong>摘录探索 <small>　A6 预选摘录 · 按记录计数，正文可重复</small></strong>
-        {linked && scope && <button onClick={reset}>{scope.caption}　×</button>}
+        <div>
+          {scope && (period || inherited || linkedWord || (g && g===scope.group)) && (
+            <button title="清除筛选并查看全部摘录，不影响原页面" onClick={reset}>
+              来自{scope.source} · 解除联动
+            </button>
+          )}
+          {period && <button onClick={()=>{clear();setDated(false)}}>{period} ×</button>}
+          {tag && <button onClick={()=>toggleTopic(tag)}>{labels[tag]} ×</button>}
+          {linkedWord && <button onClick={()=>{clear();setLinkedWord("")}}>{linkedWord} ×</button>}
+        </div>
       </header>
       <Compare
         dots={chosen}
         pause={() => play(false)}
         description={
           [
-            linked && scope?.caption,
+            period, linkedWord,
             event,
             phase === "before" ? "事件前" : phase === "after" ? "事件后" : "",
             year,
@@ -247,6 +261,7 @@ export function EvidenceSpace({scope,rails,folded=0}:{rails?:React.ReactNode;fol
             value={event}
             onChange={(e) => {
               clear();
+              setDated(false); setLinkedWord(""); setInherited(false);
               eventSet(e.target.value);
               phaseSet("");
               setYear("");
@@ -303,10 +318,11 @@ export function EvidenceSpace({scope,rails,folded=0}:{rails?:React.ReactNode;fol
             value={year}
             onChange={(e) => {
               clear();
+              setDated(false);
               setYear(e.target.value);
             }}
           >
-            <option value="">全部年份 · UTC</option>
+            <option value="">{dated ? "联动时段 · UTC" : "全部年份 · UTC"}</option>
             {[...new Set(rows.map((r) => r.date_utc.slice(0, 4)))]
               .sort()
               .reverse()
@@ -334,14 +350,10 @@ export function EvidenceSpace({scope,rails,folded=0}:{rails?:React.ReactNode;fol
               className="item"
               key={t.id}
               aria-pressed={tag === t.id}
-              onClick={() => {
-                clear();
-                select(tag === t.id ? "" : t.id);
-                view(initial);
-              }}
+              onClick={() => toggleTopic(t.id)}
             >
               {labels[t.id]}{" "}
-              <span>{chosen.filter((d) => d.id === t.id).length}</span>
+              <span>{available.filter((d) => d.id === t.id).length}</span>
             </button>
           ))}
           <Words dots={chosen} drill={drill} />
@@ -393,7 +405,8 @@ export function EvidenceSpace({scope,rails,folded=0}:{rails?:React.ReactNode;fol
                 if (e.button !== 0) return;
                 if (brush === "free") line([pos(e)]);
                 play(false);
-                drag.current = { p: pos(e), v, d: hover };
+                const topic = (e.target as Element).closest("[data-topic]")?.getAttribute("data-topic");
+                drag.current = { p: pos(e), v, d: hover, topic: topic || undefined };
                 over(undefined);
                 e.currentTarget.setPointerCapture(e.pointerId);
               }}
@@ -432,7 +445,8 @@ export function EvidenceSpace({scope,rails,folded=0}:{rails?:React.ReactNode;fol
                 } else if (b.width + b.height < 5) {
                   view(a.v);
                   clear();
-                  if (a.d) pick([a.d]);
+                  if (a.d && set.has(a.d)) pick([a.d]);
+                  else if (!brush && a.topic) toggleTopic(a.topic);
                 } else if (brush) {
                   page(0);
                   back([]);
@@ -453,7 +467,8 @@ export function EvidenceSpace({scope,rails,folded=0}:{rails?:React.ReactNode;fol
             >
               <g transform={`translate(${v.x} ${v.y}) scale(${v.k})`}>
                 {layout.map((t) => (
-                  <g key={t.id}>
+                  <g key={t.id} data-topic={t.id}>
+                    {!brush && <circle cx={t.x} cy={t.y} r={62} fill="transparent" cursor="pointer" />}
                     {sparse && t.dots.some((d) => lit.has(d)) && (
                       <circle
                         cx={t.x}
@@ -507,6 +522,11 @@ export function EvidenceSpace({scope,rails,folded=0}:{rails?:React.ReactNode;fol
                     <text
                       x={t.x}
                       y={t.y + 75}
+                      role="button" tabIndex={0} aria-pressed={tag===t.id}
+                      style={{cursor:"pointer"}}
+                      onKeyDown={e=>{
+                        if(e.key==="Enter" || e.key===" "){e.preventDefault(); toggleTopic(t.id)}
+                      }}
                       textAnchor="middle"
                       fontSize="14"
                       opacity={t.dots.some((d) => lit.has(d)) ? 1 : 0.46}
@@ -534,34 +554,39 @@ export function EvidenceSpace({scope,rails,folded=0}:{rails?:React.ReactNode;fol
           </div>
           {!event && (
             <div className="clock">
-              <button
+              <button disabled={!years.length}
+                title="按年播放会解除联动日期，保留主题、社区和关键词，跳过无匹配的年份"
                 onClick={() => {
                   if (run) {
                     play(false);
                     return;
                   }
                   clear();
-                  if (!year || year === "2021") setYear("2010");
-                  play(true);
+                  setDated(false);
+                  setYear(year && nextYear ? nextYear : years[0]);
+                  play(years.length > 1);
                 }}
               >
-                {run ? "Ⅱ 暂停" : "▶ 按年播放"}
+                {run ? "Ⅱ 暂停" : !years.length ? "无匹配年份" : years.length===1 ? "仅 "+years[0]+" 年" : "▶ 按年播放"}
               </button>
-              <b>{year || "全期"}</b>
+              <b style={{color:"var(--camp-l)"}} aria-live="polite">{year || (dated ? "联动时段" : "全期")}</b>
               <input
                 type="range"
                 aria-label="播放年份"
-                min="2010"
-                max="2021"
-                value={year || 2010}
+                min={0}
+                max={years.length}
+                aria-valuetext={year || period || "全期"}
+                value={year ? years.indexOf(year)+1 : 0}
                 onChange={(e) => {
                   clear();
-                  setYear(e.target.value);
+                  setDated(false);
+                  setYear(years[Number(e.target.value)-1] || "");
                 }}
               />
               <button
                 onClick={() => {
                   clear();
+                  setDated(false);
                   setYear("");
                 }}
               >
@@ -582,7 +607,7 @@ export function EvidenceSpace({scope,rails,folded=0}:{rails?:React.ReactNode;fol
             }}
           />
           <footer>
-            <span>套索在当前结果内圈选 · 框选重新选区 · 点击空白取消选择</span>
+            <span>点击主题名切换分组 · 点击亮点查看摘录 · 点击空白取消选择</span>
             <svg
               width="108"
               viewBox={`0 0 ${width} 620`}
@@ -612,6 +637,13 @@ export function EvidenceSpace({scope,rails,folded=0}:{rails?:React.ReactNode;fol
           <span style={{ whiteSpace: "nowrap" }}>
             条 · {new Set(chosen.map((d) => d.r.share_id)).size} 条分享
           </span>
+          {!chosen.length && <div role="status">
+            {picked ? "选区内没有摘录" : "当前筛选下暂无摘录"}{" "}
+            {picked ? <button onClick={clear}>清除选区</button>
+              : matching.length && (dated || year)
+                ? <button onClick={()=>{clear();setDated(false);setYear("")}}>查看全期 · {matching.length} 条</button>
+                : <button onClick={reset}>查看全部摘录</button>}
+          </div>}
           <div
             className="ratio"
             style={{ background: chosen.length ? colors.C : "#eee" }}
@@ -666,7 +698,7 @@ export function EvidenceSpace({scope,rails,folded=0}:{rails?:React.ReactNode;fol
                 {r.source} ↗
               </a>
               <p key={r.evidence_id}>
-                {highlightedParts(r.excerpt || "", keyword || q || (linked ? scope?.word : "")).map(
+                {highlightedParts(r.excerpt || "", keyword || q || linkedWord).map(
                   (part, i) => (i % 2 ? <mark key={i}>{part}</mark> : part),
                 )}
               </p>
